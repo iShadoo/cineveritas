@@ -1,0 +1,104 @@
+/* 测试汇报专属增强样式：右上角 5 主题实时切换器 + 底表进度条 + 清洗瀑布 + 零轴正负条 + 盲区卡 */
+
+/* 右上角悬浮主题测试切换器（点击即可实时验证开源引擎 5 套主题） */
+#cd-theme-tester {
+  position: absolute;
+  right: 36px;
+  top: 22px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(9, 13, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12.5px;
+  color: var(--cd-sub);
+  transition: opacity 0.3s;
+}
+.cd-clean #cd-theme-tester { opacity: 0; pointer-events: none; }
+#cd-theme-tester span { margin-right: 4px; letter-spacing: 0.06em; color: var(--cd-muted); }
+#cd-theme-tester button {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s, border-color 0.2s;
+}
+#cd-theme-tester button:hover { transform: scale(1.18); }
+#cd-theme-tester button.is-active { border-color: #fff; transform: scale(1.22); box-shadow: 0 0 10px rgba(255,255,255,0.45); }
+
+/* 1. 底表规模页 */
+.st-scope-left { width: 640px; flex-shrink: 0; padding-top: 18px; }
+.st-mega b { font-size: 148px; font-weight: 200; line-height: 1; color: var(--cd-accent); display: block; }
+.st-mega span { font-size: 23px; color: var(--cd-sub); margin-top: 8px; display: block; }
+.st-scope-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: 38px; }
+.st-scope-chips div { padding: 14px 18px; border-radius: 10px; border: 1px solid var(--cd-border); background: rgba(8, 12, 17, 0.58); color: var(--cd-sub); font-size: 17px; }
+.st-scope-chips b { font-size: 40px; font-weight: 300; color: var(--cd-ink); display: block; margin-bottom: 4px; }
+.st-scope-right { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 10px 0 18px; }
+.st-ledger-row { display: grid; grid-template-columns: 1fr 190px; grid-template-areas: "nm val" "bar bar" "nt nt"; row-gap: 7px; align-items: end; }
+.st-ledger-row strong { grid-area: nm; font-size: 21px; font-weight: 500; }
+.st-ledger-row b { grid-area: val; text-align: right; font-size: 30px; font-weight: 400; color: var(--cd-accent); line-height: 1; }
+.st-ledger-rail { grid-area: bar; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+.st-ledger-rail i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cd-accent-dark), var(--cd-accent)); transition: width 1.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.st-ledger-row.is-grown .st-ledger-rail i { width: var(--w); }
+.st-ledger-row p { grid-area: nt; margin: 0; font-size: 14.5px; color: var(--cd-muted); }
+
+/* 2. 清洗瀑布图 */
+.st-wf { position: relative; height: 520px; }
+.st-wf-col { position: absolute; top: 0; bottom: 0; }
+.st-wf-bar { position: absolute; left: 50%; width: 152px; margin-left: -76px; border-radius: 4px; background: var(--cd-slate); transform: scaleY(0); transform-origin: bottom; transition: transform 0.95s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.st-wf-col.is-cut .st-wf-bar { background: repeating-linear-gradient(-45deg, rgba(255, 107, 99, 0.9) 0 6px, rgba(255, 107, 99, 0.48) 6px 12px); transform-origin: top; }
+.st-wf-col.is-final .st-wf-bar { background: linear-gradient(180deg, var(--cd-accent), var(--cd-accent-dark)); box-shadow: 0 0 52px rgba(var(--cd-accent-rgb), 0.35); }
+.st-wf-col.is-shown .st-wf-bar { transform: none; }
+.st-wf-val { position: absolute; left: 0; right: 0; text-align: center; font-size: 30px; opacity: 0; transition: opacity 0.5s 0.4s; }
+.st-wf-col.is-cut .st-wf-val { color: var(--cd-coral); }
+.st-wf-col.is-final .st-wf-val { color: var(--cd-accent); font-size: 38px; font-weight: 500; }
+.st-wf-name { position: absolute; left: 0; right: 0; bottom: 56px; text-align: center; font-size: 19px; font-weight: 500; opacity: 0; transition: opacity 0.5s 0.2s; }
+.st-wf-desc { position: absolute; left: 12px; right: 12px; bottom: 8px; text-align: center; font-size: 14px; color: var(--cd-muted); line-height: 1.45; opacity: 0; transition: opacity 0.5s 0.3s; }
+.st-wf-col.is-shown .st-wf-val, .st-wf-col.is-shown .st-wf-name, .st-wf-col.is-shown .st-wf-desc { opacity: 1; }
+
+/* 3. 盲区与统计红线卡 */
+.st-blind-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.st-blind-card { padding: 24px 28px; border: 1px solid var(--cd-border); border-radius: 14px; background: rgba(8, 12, 17, 0.66); min-height: 286px; }
+.st-blind-card.is-key { border-color: rgba(247, 178, 73, 0.52); background: rgba(247, 178, 73, 0.06); }
+.st-blind-card > span { font-size: 15px; letter-spacing: 0.1em; color: var(--cd-blue); font-weight: 500; }
+.st-blind-card.is-key > span { color: var(--cd-amber); }
+.st-blind-card h3 { font-size: 24px; margin: 12px 0; line-height: 1.35; }
+.st-blind-card p { font-size: 17px; line-height: 1.65; color: var(--cd-sub); margin: 0; }
+
+/* 4. 零轴正负毛利拆解 */
+.st-diverge-wrap { width: 980px; flex-shrink: 0; }
+.st-div-row { display: grid; grid-template-columns: 260px 1fr 130px; align-items: center; gap: 18px; height: 66px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.st-div-name strong { display: block; font-size: 18.5px; font-weight: 500; }
+.st-div-name small { font-size: 13.5px; color: var(--cd-muted); margin: 0; }
+.st-div-rail { position: relative; height: 24px; background: rgba(255,255,255,0.035); border-radius: 4px; }
+.st-div-rail::before { content: ""; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 1.5px; background: rgba(255,255,255,0.38); }
+.st-div-bar { position: absolute; top: 3px; bottom: 3px; width: 0; border-radius: 3px; transition: width 1.05s cubic-bezier(0.2, 0.8, 0.2, 1), left 1.05s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* 5. 漏斗左侧兼容 */
+.st-fn-side { width: 420px; flex-shrink: 0; }
+.st-fn-side .st-fn-lbl { font-size: 22px; color: var(--cd-sub); }
+.st-fn-side .st-fn-big { font-size: 102px; font-weight: 200; line-height: 1.06; transition: color 0.6s; }
+.st-fn-side .st-fn-big.is-acc { color: var(--cd-accent); }
+.st-fn-side .st-fn-pct { font-size: 27px; color: var(--cd-amber); min-height: 36px; }
+.st-fn-side .st-fn-desc { font-size: 17.5px; color: var(--cd-sub); line-height: 1.55; min-height: 52px; margin: 8px 0 0; }
+.st-fn-list { list-style: none; padding: 0; margin: 22px 0 0; font-size: 15.5px; color: var(--cd-sub); }
+.st-fn-list li { display: flex; gap: 14px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.07); opacity: 0.32; transition: opacity 0.45s, color 0.45s; }
+.st-fn-list li.is-done { opacity: 0.75; }
+.st-fn-list li.is-cur { opacity: 1; color: var(--cd-ink); }
+.st-fn-list b { width: 72px; text-align: right; flex-shrink: 0; }
+
+/* 6. 董事会问答定性胶囊 */
+.st-faq-pill { align-self: flex-start; font-size: 13.5px; padding: 3px 11px; border-radius: 999px; margin-bottom: 12px; display: inline-block; }
+.st-faq-pill.acc { background: rgba(var(--cd-accent-rgb), 0.14); color: var(--cd-accent); border: 1px solid rgba(var(--cd-accent-rgb), 0.35); }
+.st-faq-pill.warn { background: rgba(247, 178, 73, 0.14); color: var(--cd-amber); border: 1px solid rgba(247, 178, 73, 0.35); }
+.st-faq-pill.bad { background: rgba(255, 107, 99, 0.14); color: var(--cd-coral); border: 1px solid rgba(255, 107, 99, 0.35); }
+.st-faq-pill.blue { background: rgba(94, 174, 253, 0.14); color: var(--cd-blue); border: 1px solid rgba(94, 174, 253, 0.35); }
+
+/* 密集页面字幕微调防压字 */
+#cd-stage[data-slide="region-shuffle"] #cd-caption,
+#cd-stage[data-slide="action-plan"] #cd-caption { bottom: 68px; font-size: 24px; padding: 6px 22px; }

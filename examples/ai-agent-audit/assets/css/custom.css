@@ -1,0 +1,290 @@
+/* 智穹智能 (AetherAI) AI Agent 生产审计专属增强样式 — License: MIT */
+
+/* 右上角五套主题实时切换器 */
+#cd-theme-switcher {
+  position: absolute;
+  right: 36px;
+  top: 22px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(8, 11, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  font-size: 12.5px;
+  color: var(--cd-sub);
+  transition: opacity 0.3s;
+}
+.cd-clean #cd-theme-switcher { opacity: 0; pointer-events: none; }
+#cd-theme-switcher span { margin-right: 4px; letter-spacing: 0.06em; color: var(--cd-muted); }
+#cd-theme-switcher button {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.26);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s, border-color 0.2s;
+}
+#cd-theme-switcher button:hover { transform: scale(1.18); }
+#cd-theme-switcher button.is-active {
+  border-color: #fff;
+  transform: scale(1.22);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+}
+
+/* 1. 底盘规模与四套台账对齐页 */
+.ai-scope-left { width: 650px; flex-shrink: 0; padding-top: 12px; }
+.ai-mega-num b {
+  font-size: 132px;
+  font-weight: 200;
+  line-height: 1;
+  color: var(--cd-accent);
+  display: inline-block;
+}
+.ai-mega-num small {
+  font-size: 34px;
+  color: var(--cd-ink);
+  margin-left: 12px;
+  font-weight: 300;
+}
+.ai-mega-num > span {
+  font-size: 21px;
+  color: var(--cd-sub);
+  margin-top: 10px;
+  display: block;
+}
+.ai-chip-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  margin-top: 34px;
+}
+.ai-chip-box {
+  padding: 15px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--cd-border);
+  background: rgba(9, 12, 20, 0.62);
+  color: var(--cd-sub);
+  font-size: 16.5px;
+}
+.ai-chip-box b {
+  font-size: 38px;
+  font-weight: 300;
+  color: var(--cd-ink);
+  display: block;
+  margin-bottom: 4px;
+}
+.ai-scope-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 0 16px;
+}
+.ai-ledger-item {
+  display: grid;
+  grid-template-columns: 1fr 190px;
+  grid-template-areas: "nm val" "bar bar" "nt nt";
+  row-gap: 7px;
+  align-items: end;
+}
+.ai-ledger-item strong { grid-area: nm; font-size: 20px; font-weight: 500; }
+.ai-ledger-item b { grid-area: val; text-align: right; font-size: 27px; font-weight: 400; color: var(--cd-accent); line-height: 1; }
+.ai-ledger-track { grid-area: bar; height: 8px; background: rgba(255, 255, 255, 0.06); border-radius: 4px; overflow: hidden; }
+.ai-ledger-track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--cd-accent-dark), var(--cd-accent));
+  transition: width 1.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ai-ledger-item.is-filled .ai-ledger-track i { width: var(--fill-w); }
+.ai-ledger-item p { grid-area: nt; margin: 0; font-size: 14.5px; color: var(--cd-muted); }
+
+/* 2. Token 泡沫清洗瀑布图 */
+.ai-waterfall { position: relative; height: 520px; }
+.ai-wf-lane { position: absolute; top: 0; bottom: 0; }
+.ai-wf-pillar {
+  position: absolute;
+  left: 50%;
+  width: 154px;
+  margin-left: -77px;
+  border-radius: 5px;
+  background: var(--cd-slate);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.92s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ai-wf-lane.is-cut .ai-wf-pillar {
+  background: repeating-linear-gradient(-45deg, rgba(255, 107, 99, 0.88) 0 6px, rgba(255, 107, 99, 0.46) 6px 12px);
+  transform-origin: top;
+}
+.ai-wf-lane.is-final .ai-wf-pillar {
+  background: linear-gradient(180deg, var(--cd-accent), var(--cd-accent-dark));
+  box-shadow: 0 0 54px rgba(var(--cd-accent-rgb), 0.36);
+}
+.ai-wf-lane.is-active .ai-wf-pillar { transform: none; }
+.ai-wf-num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 29px;
+  opacity: 0;
+  transition: opacity 0.48s 0.36s;
+}
+.ai-wf-lane.is-cut .ai-wf-num { color: var(--cd-coral); }
+.ai-wf-lane.is-final .ai-wf-num { color: var(--cd-accent); font-size: 36px; font-weight: 500; }
+.ai-wf-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 58px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.48s 0.2s;
+}
+.ai-wf-note {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--cd-muted);
+  line-height: 1.45;
+  opacity: 0;
+  transition: opacity 0.48s 0.3s;
+}
+.ai-wf-lane.is-active .ai-wf-num,
+.ai-wf-lane.is-active .ai-wf-title,
+.ai-wf-lane.is-active .ai-wf-note { opacity: 1; }
+
+/* 3. 三大统计红线卡 */
+.ai-redline-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.ai-redline-card {
+  padding: 26px 28px;
+  border: 1px solid var(--cd-border);
+  border-radius: 14px;
+  background: rgba(9, 12, 20, 0.68);
+  min-height: 296px;
+}
+.ai-redline-card.is-primary {
+  border-color: rgba(247, 178, 73, 0.56);
+  background: rgba(247, 178, 73, 0.065);
+}
+.ai-redline-card > span { font-size: 14.5px; letter-spacing: 0.09em; color: var(--cd-blue); font-weight: 600; }
+.ai-redline-card.is-primary > span { color: var(--cd-amber); }
+.ai-redline-card h3 { font-size: 24px; margin: 14px 0 12px; line-height: 1.36; }
+.ai-redline-card p { font-size: 17px; line-height: 1.66; color: var(--cd-sub); margin: 0; }
+
+/* 4. 粒子漏斗左侧控制台 */
+.ai-funnel-side { width: 430px; flex-shrink: 0; }
+.ai-funnel-side .ai-fn-stage { font-size: 21px; color: var(--cd-sub); }
+.ai-funnel-side .ai-fn-big { font-size: 96px; font-weight: 200; line-height: 1.08; transition: color 0.55s; }
+.ai-funnel-side .ai-fn-big.is-gold { color: var(--cd-accent); }
+.ai-funnel-side .ai-fn-rate { font-size: 27px; color: var(--cd-amber); min-height: 36px; }
+.ai-funnel-side .ai-fn-caption { font-size: 17px; color: var(--cd-sub); line-height: 1.55; min-height: 52px; margin: 8px 0 0; }
+.ai-fn-steps { list-style: none; padding: 0; margin: 20px 0 0; font-size: 15.5px; color: var(--cd-sub); }
+.ai-fn-steps li {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  opacity: 0.3;
+  transition: opacity 0.45s, color 0.45s;
+}
+.ai-fn-steps li.is-passed { opacity: 0.76; }
+.ai-fn-steps li.is-focus { opacity: 1; color: var(--cd-ink); }
+.ai-fn-steps b { width: 74px; text-align: right; flex-shrink: 0; }
+
+/* 5. 零轴正负双向毛利率演进图 */
+.ai-margin-board { width: 1020px; flex-shrink: 0; }
+.ai-margin-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--cd-muted);
+  padding: 0 138px 8px 278px;
+}
+.ai-margin-row {
+  display: grid;
+  grid-template-columns: 260px 1fr 120px;
+  align-items: center;
+  gap: 18px;
+  height: 68px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.ai-margin-label strong { display: block; font-size: 18.5px; font-weight: 500; }
+.ai-margin-label small { font-size: 13.5px; color: var(--cd-muted); }
+.ai-margin-axis {
+  position: relative;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.035);
+  border-radius: 4px;
+}
+.ai-margin-axis::before {
+  content: "";
+  position: absolute;
+  left: 35%;
+  top: -7px;
+  bottom: -7px;
+  width: 1.5px;
+  background: rgba(255, 255, 255, 0.42);
+}
+.ai-margin-bar {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 0;
+  border-radius: 3px;
+  transition: width 1.02s cubic-bezier(0.2, 0.8, 0.2, 1), left 1.02s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.5s;
+}
+.ai-margin-val { text-align: right; font-size: 22px; font-weight: 500; }
+
+/* 6. 投委会 2x2 问答矩阵与胶囊 */
+.ai-faq-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.ai-faq-item {
+  padding: 24px 28px;
+  border: 1px solid var(--cd-border);
+  border-radius: 14px;
+  background: rgba(9, 12, 20, 0.7);
+}
+.ai-faq-badge {
+  font-size: 13px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  display: inline-block;
+}
+.ai-faq-badge.acc { background: rgba(var(--cd-accent-rgb), 0.15); color: var(--cd-accent); border: 1px solid rgba(var(--cd-accent-rgb), 0.38); }
+.ai-faq-badge.warn { background: rgba(247, 178, 73, 0.15); color: var(--cd-amber); border: 1px solid rgba(247, 178, 73, 0.38); }
+.ai-faq-badge.bad { background: rgba(255, 107, 99, 0.15); color: var(--cd-coral); border: 1px solid rgba(255, 107, 99, 0.38); }
+.ai-faq-badge.blue { background: rgba(94, 174, 253, 0.15); color: var(--cd-blue); border: 1px solid rgba(94, 174, 253, 0.38); }
+.ai-faq-item h3 { font-size: 21px; margin: 4px 0 10px; line-height: 1.4; }
+.ai-faq-item p { font-size: 16px; line-height: 1.65; color: var(--cd-sub); margin: 0; }
+
+/* 7. 铁律卡 + 90 天路线图双层紧凑排版 */
+.ai-iron-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+.ai-iron-card {
+  padding: 18px 22px;
+  border-radius: 12px;
+  border: 1px solid var(--cd-border);
+  background: rgba(9, 12, 20, 0.68);
+}
+.ai-iron-card span { font-size: 13px; letter-spacing: 0.1em; color: var(--cd-accent); font-family: var(--cd-font-num); }
+.ai-iron-card h3 { font-size: 19px; margin: 6px 0 6px; line-height: 1.38; }
+.ai-iron-card p { font-size: 14.5px; line-height: 1.55; color: var(--cd-sub); margin: 0; }
+
+#cd-stage[data-slide="cluster-rank"] #cd-caption,
+#cd-stage[data-slide="action-roadmap"] #cd-caption,
+#cd-stage[data-slide="board-faq"] #cd-caption {
+  bottom: 66px;
+  font-size: 24px;
+  padding: 6px 22px;
+}
