@@ -131,7 +131,7 @@ window.SlideComposer = (function () {
         '<div class="cd-hero-scrim"></div>' +
         '<div class="cd-hero-block">' +
           '<div class="cd-kicker cd-enter">' + D.meta.kicker + "</div>" +
-          '<h1 class="cd-hero-title cd-enter cd-blur">智穹智能 2026<br>Agent 生产与推理审计<small class="cd-num">' + D.meta.badge + "</small></h1>" +
+          '<h1 class="cd-hero-title cd-enter cd-blur">智穹智能 2026<br>推理与闭环审计<small class="cd-num">' + D.meta.badge + "</small></h1>" +
           '<p class="cd-hero-sub cd-enter">' + D.meta.subtitle + "</p>" +
           '<div class="cd-hero-kpis">' +
             '<div class="cd-enter"><b class="cd-num is-accent">428 亿</b><span>Q4 月均网关原始 Token</span></div>' +
@@ -163,7 +163,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 01 · AUDIT SCOPE & FOUR LEDGERS",
-        title: "月均 <em>428 亿 Token</em> 流过网关，但推理账单背后藏着四本错位台账",
+        title: "月均 <em>428 亿 Token</em> 背后，潜伏着四本错位台账",
         lead: "不打通工单终态与人工复联台账，任何“调用量暴涨”都可能是死循环噪音",
         split: true
       });
@@ -234,7 +234,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 01 · TOKEN BLOAT DECONTAMINATION",
-        title: "剔除死循环重试与提示词复读后，真正闭环的 <em>有效净 Token 仅占 23.5%</em>",
+        title: "剔除重试与复读泡沫后，<em>有效净 Token 仅占 23.5%</em>",
         lead: "近六成算力消耗在 JSON 格式重试与无缓存万字 System Prompt 的机械复读上"
       });
       const wrap = SlideComposer.card("2026 Q4 月均网关推理 Token 脱水对账瀑布（单位：亿 Token）", "注：有效净 Token = 达成业务工单终态闭环且 24h 内未触发人工重办的会话净消耗");
@@ -289,7 +289,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 01 · STATISTICAL RED-LINES",
-        title: "离线榜单跑分与真实生产闭环之间，横亘着 <em>53 个百分点</em> 的评测鸿沟",
+        title: "离线高分与线上真闭环之间，横亘着 <em>53 个百分点</em> 鸿沟",
         lead: "在阅读后续各集群指标前，投委会与产研团队必须对齐以下三条反虚荣红线"
       });
       const grid = make("div", "ai-redline-grid");
@@ -343,7 +343,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 02 · HEADLINE INFLATION VS FIXED COHORT",
-        title: "全站网关吞吐狂飙 540%，但首批付费老租户的 <em>有效闭环单量</em> 全年仅增 38%",
+        title: "全站吞吐狂飙 540%，但首批老客<em>真闭环单量</em>仅增 38%",
         lead: "7–9 月免费算力券大促拉出了陡峭的虚线繁荣，而锁定老客同口径后增速平缓收敛",
         split: true
       });
@@ -412,7 +412,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 02 · MEAN VS MEDIAN & P99 TAIL LATENCY",
-        title: "端到端耗时均值 2.4 秒看似达标，但 <em>P99 飙至 26.4 秒</em> 吞噬了六成弃用会话",
+        title: "平均耗时 2.4 秒看似达标，但 <em>P99 飙至 26.4 秒</em> 致六成弃用",
         lead: "单轮寒暄拉低了算术均值；多跳工具编排一旦串行阻塞，用户体验瞬间崩塌",
         split: true
       });
@@ -480,7 +480,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 02 · INTRA-MODEL DISPERSION",
-        title: "调用同一旗舰基座大模型，不同行业套件的 <em>一次办结率极差高达 53 个百分点</em>",
+        title: "同一旗舰基座下，不同行业套件<em>办结率极差达 53%</em>",
         lead: "决定生产成败的从来不是基座参数规模，而是领域工具 Schema 收敛度与边界定义",
         split: true
       });
@@ -539,7 +539,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 03 · 184M SESSIONS FIVE-STAGE FUNNEL",
-        title: "1.84 亿次生产会话逐层过滤后，仅 <em>41.2%</em> 达成零幻觉且 24h 无复联真闭环",
+        title: "1.84 亿会话五层穿透后，仅 <em>41.2%</em> 达成无复联真闭环",
         lead: "表面未转人工的 61.8% 中，仍藏着 20.6 个百分点的“答非所问与次日重办”水分",
         split: true
       });
@@ -659,7 +659,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 03 · ROOT-CAUSE ATTRIBUTION OF 70.29M FAILURES",
-        title: "近半数生产事故源于 <em>RAG 知识切片腐化</em>，纯基座推理失误仅占 10.4%",
+        title: "近半数事故源于 <em>RAG 切片腐化</em>，纯基座失误仅占 10.4%",
         lead: "产研主观问卷把 65% 的锅甩给“模型不够大”，而全链路 Trace 盲审给出了相反答案",
         split: true
       });
@@ -726,7 +726,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 03 · PARETO CONCENTRATION & MODEL OVERKILL",
-        title: "头部 <em>8% 的失控实例</em> 烧掉全站 63% 算力，把高频简单查询全扔给了旗舰模型",
+        title: "头部 <em>8% 失控实例</em>烧掉 63% 算力，简单查询全调旗舰模型",
         lead: "缺乏前置语义分流导致“杀鸡用牛刀”，78% 的查物流与改地址请求直连昂贵百亿基座",
         split: true
       });
@@ -811,7 +811,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 04 · UNIT ECONOMICS & GROSS MARGIN REVERSAL",
-        title: "全量直连旗舰模型致四大云<em>毛利倒挂</em>，四级语义路由将单单成本压降 83%",
+        title: "直连旗舰致四大云<em>毛利倒挂</em>，四级路由压降成本 83%",
         lead: "零轴左侧为旧架构算力亏损泥潭，零轴右侧为切换四级级联路由后的软件级高毛利",
         split: true
       });
@@ -903,7 +903,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 05 · MULTI-METRIC CLUSTER LEADERBOARD",
-        title: "按 Token 消耗夺冠的华东金融集群，切到 <em>真闭环率与净毛利</em> 后跌出前七",
+        title: "Token 夺冠的华东金融，切到<em>真闭环与净毛利</em>后跌出前七",
         lead: "点击右上角 1–4 编号可手动切换考核标尺，实时观察 12 大交付集群的名次洗牌",
         compact: true,
         split: true
@@ -1045,7 +1045,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 05 · INVESTMENT COMMITTEE FAQ",
-        title: "直面投委会四大尖锐拷问：<em>API 降价与盲目微调</em> 救不了失控工程架构",
+        title: "投委会四问：<em>API 降价与盲目微调</em>救不了失控架构",
         lead: "所有回答均绑定前文线上 Trace 实测证据与真实财务对账单，拒绝概念空谈",
         compact: true
       });
@@ -1094,7 +1094,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       const canvas = SlideComposer.scaffold(el, {
         kicker: "ACT 06 · IRON LAWS & 90-DAY EXECUTION ROADMAP",
-        title: "废除 Token 虚荣指标，90 天内将全站真闭环率拉升至 <em>58%+</em>、毛利率稳态 <em>68%+</em>",
+        title: "废除 Token 虚荣考核，90 天拉升<em>真闭环 58%+ · 毛利 68%+</em>",
         lead: "每一阶段均绑定可自动审计的网关硬指标，未达标集群自动冻结扩容预算",
         compact: true
       });

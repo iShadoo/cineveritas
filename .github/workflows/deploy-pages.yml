@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/
+          cp -R assets _site/assets
           cp -R examples _site/examples
 
       - name: Configure Pages
