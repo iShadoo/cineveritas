@@ -3,6 +3,7 @@
 > **Cinema-grade HTML stage for unvarnished data truth.**  
 > **面向 AI 编程智能体的纪录片级、反虚荣指标、零依赖离线直开（`file://`）高管数据审计汇报技能**
 
+[![CI Quality Gate](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml/badge.svg)](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a794ff.svg)](./LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live_Showcase-GitHub_Pages-e879f9.svg)](https://ishadoo.github.io/cineveritas/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-2dd48f.svg)](#core-capabilities--核心能力)
@@ -130,8 +131,14 @@ cineveritas/
 ├── SKILL.md                                # Agent skill specification & 6 iron rules
 ├── index.html                              # Interactive showcase gallery (GitHub Pages ready)
 ├── LICENSE                                 # MIT License
+├── CONTRIBUTING.md                         # Architecture & IP red-lines for contributors
 ├── README.md                               # Bilingual documentation
-├── .github/workflows/deploy-pages.yml      # Automatic GitHub Pages deployment
+├── .github/
+│   ├── CODEOWNERS                          # Maintainer review ownership (@iShadoo)
+│   ├── PULL_REQUEST_TEMPLATE.md            # Contributor self-audit checklist
+│   └── workflows/
+│       ├── ci.yml                          # Automated PR Zero-CORS & VM smoke gate
+│       └── deploy-pages.yml                # Automatic GitHub Pages deployment
 ├── references/
 │   ├── narrative-playbook.md               # 6-act arc & anti-vanity statistical guide
 │   └── architecture-and-theming.md         # Viewport grid, theme tokens & PlotKit API
@@ -151,6 +158,12 @@ cineveritas/
     ├── omnichannel-retail-review/          # Flagship #2: 18-slide Retail & Margin Review
     └── saas-quickstart/                    # Starter #3: 7-slide minimal developer template
 ```
+
+---
+
+## Contributing / 参与贡献
+
+Contributions, bug fixes, and new synthetic industry showcases (`examples/`) are welcome! Every PR is verified by our automated Zero-CORS & headless execution gate. Please read **[CONTRIBUTING.md](./CONTRIBUTING.md)** before opening a Pull Request.
 
 ---
 
