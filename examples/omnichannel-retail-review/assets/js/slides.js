@@ -1,4 +1,5 @@
 /* 星澜零售 2026 全渠道经营复盘 · 开源版 Skill 全量组件验证场景脚本（18 页 / 45 步） */
+if (!window.__CD_LANG_EN) {
 window.SLIDE_LIST = window.SLIDE_LIST || [];
 window.SlideComposer = (function () {
   "use strict";
@@ -87,6 +88,7 @@ window.SlideComposer = (function () {
       bar.appendChild(btn);
     });
     stage.appendChild(bar);
+    if (window.__mountLangToggle) window.__mountLangToggle(bar, false);
   }
 
   /* ====================================================== 01. 序幕：星澜全渠道业务星轨 */
@@ -774,3 +776,4 @@ window.SlideComposer = (function () {
     },
   });
 })();
+}

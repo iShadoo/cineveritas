@@ -109,7 +109,7 @@ jobs:
             const ctx = {
               console, Math, Number, String, Array, Object, Float32Array, Uint8Array, Promise, URLSearchParams, Element,
               innerWidth: 1920, innerHeight: 1080, devicePixelRatio: 2,
-              location: { search: "?manual=1", hash: "" },
+              location: { search: "?manual=1", pathname: "/index.html", hash: "" },
               performance: { now: () => 1000 },
               requestAnimationFrame: () => {},
               setTimeout: () => 1, clearTimeout: () => {},
@@ -130,7 +130,7 @@ jobs:
             ctx.window = ctx;
             vm.createContext(ctx);
 
-            for (const f of ["data.js", "data-extra.js", "timeline.js", "core.js", "plots.js", "cosmos.js", "slides.js", "player.js"]) {
+            for (const f of ["data.js", "data-extra.js", "timeline.js", "core.js", "plots.js", "cosmos.js", "en-pack.js", "slides.js", "player.js"]) {
               const p = path.join(dir, "assets/js", f);
               if (fs.existsSync(p)) {
                 vm.runInContext(fs.readFileSync(p, "utf8"), ctx, { filename: `${entry.name}/${f}` });

@@ -511,3 +511,7 @@ small {
 }
 .cd-gate-meta { margin-top: 32px; font-size: 19px; color: var(--cd-sub); }
 .cd-gate-keys { margin-top: 18px; font-size: 14.5px; color: var(--cd-muted); }
+
+/* English typography single-line fit */
+html[lang="en"] .cd-title { font-size: 42px; }
+html[lang="en"] .cd-hero-title small { white-space: nowrap; }

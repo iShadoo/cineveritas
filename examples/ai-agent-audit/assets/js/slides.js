@@ -1,5 +1,6 @@
 /* 智穹智能 (AetherAI) 2026 企业级 AI Agent 生产落地与推理经济学审计 — 18 页 45 步叙事编排
  * 洁净室开源示例 (Clean-Room Synthetic AI Showcase) · License: MIT */
+if (!window.__CD_LANG_EN) {
 window.SLIDE_LIST = [];
 
 window.SlideComposer = (function () {
@@ -101,6 +102,7 @@ window.SlideComposer = (function () {
     });
     bar.innerHTML = html;
     stageEl.appendChild(bar);
+    if (window.__mountLangToggle) window.__mountLangToggle(bar, false);
 
     bar.querySelectorAll("button").forEach(function (btn) {
       btn.addEventListener("click", function (ev) {
@@ -1185,3 +1187,4 @@ window.SlideComposer = (function () {
     }
   });
 })();
+}

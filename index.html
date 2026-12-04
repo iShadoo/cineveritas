@@ -277,8 +277,10 @@
       </article>
 
       <article class="card violet">
-        <a href="./examples/ai-agent-audit/index.html"><img class="thumb" src="./assets/previews/ai-analytics.jpg" alt="AetherAI Agent Economics Audit"></a>
-        <span class="badge" data-lang="en">FLAGSHIP 01 · AI &amp; TOKEN ECONOMICS (Violet · 中文)</span>
+        <a data-href-en="./examples/ai-agent-audit/index.html?lang=en" data-href-zh="./examples/ai-agent-audit/index.html" href="./examples/ai-agent-audit/index.html?lang=en">
+          <img class="thumb" data-src-en="./assets/previews/ai-analytics-en.jpg" data-src-zh="./assets/previews/ai-analytics.jpg" src="./assets/previews/ai-analytics-en.jpg" alt="AetherAI Agent Economics Audit">
+        </a>
+        <span class="badge" data-lang="en">FLAGSHIP 01 · AI &amp; TOKEN ECONOMICS (Violet · EN)</span>
         <span class="badge" data-lang="zh">旗舰案例 01 · AI 智能体与推理经济学 (科技紫 · 中文)</span>
         <h2 data-lang="en">AetherAI 2026 Enterprise Agent &amp; Token Economics Audit</h2>
         <h2 data-lang="zh">智穹智能 2026 企业级 AI Agent 生产与推理经济学审计</h2>
@@ -286,33 +288,35 @@
         <p data-lang="zh">直击 AI 圈“Token 繁荣幻觉”：将 428 亿原始网关吞吐脱水至 23.5% 有效净产出，拆解 26.4s P99 长尾延迟与四级语义路由毛利逆转。</p>
         <ul class="meta-list" data-lang="en">
           <li>• <strong>Scale:</strong> 18 Slides · 45 Animated Steps (~8m 43s)</li>
-          <li>• <strong>Interactive:</strong> Live 5-theme switcher dots in top-right corner</li>
+          <li>• <strong>Interactive:</strong> Live 5-theme &amp; EN/中文 switcher in top-right</li>
         </ul>
         <ul class="meta-list" data-lang="zh">
           <li>• <strong>规模：</strong>18 页 · 45 个动画步（约 8 分 43 秒）</li>
-          <li>• <strong>交互：</strong>右上角内置 5 套主题实时秒切圆点</li>
+          <li>• <strong>交互：</strong>右上角内置 5 套主题与中英切换圆点</li>
         </ul>
-        <a class="btn" href="./examples/ai-agent-audit/index.html" data-lang="en">▶ Launch AI Economics Flagship</a>
+        <a class="btn" href="./examples/ai-agent-audit/index.html?lang=en" data-lang="en">▶ Launch AI Economics Flagship (EN)</a>
         <a class="btn" href="./examples/ai-agent-audit/index.html" data-lang="zh">▶ 启动 AI 推理审计旗舰案例</a>
       </article>
 
       <article class="card emerald">
-        <a href="./examples/omnichannel-retail-review/index.html"><img class="thumb" src="./assets/previews/retail-showcase.jpg" alt="StellarRetail Omnichannel Review"></a>
-        <span class="badge" data-lang="en">FLAGSHIP 02 · OMNICHANNEL COMMERCE (Emerald · 中文)</span>
+        <a data-href-en="./examples/omnichannel-retail-review/index.html?lang=en" data-href-zh="./examples/omnichannel-retail-review/index.html" href="./examples/omnichannel-retail-review/index.html?lang=en">
+          <img class="thumb" data-src-en="./assets/previews/retail-showcase-en.jpg" data-src-zh="./assets/previews/retail-showcase.jpg" src="./assets/previews/retail-showcase-en.jpg" alt="StellarRetail Omnichannel Review">
+        </a>
+        <span class="badge" data-lang="en">FLAGSHIP 02 · OMNICHANNEL COMMERCE (Emerald · EN)</span>
         <span class="badge" data-lang="zh">旗舰案例 02 · 全渠道零售与毛利归因 (翡翠绿 · 中文)</span>
         <h2 data-lang="en">StellarRetail 2026 Omnichannel Revenue &amp; Margin Review</h2>
         <h2 data-lang="zh">星澜零售 2026 全渠道经营复盘与净毛利归因</h2>
-        <p data-lang="en">Cross-industry CFO audit showcase: strips return &amp; subsidy bloat from 6.84B GMV, isolates 490 same-store cohorts, Black-Card retention, and 12-region rank shuffles.</p>
+        <p data-lang="en">Cross-industry CFO audit showcase: strips return &amp; subsidy bloat from $6.84B GMV, isolates 490 same-store cohorts, Black-Card retention, and 12-region rank shuffles.</p>
         <p data-lang="zh">跨行业传统经营审计验证：戳破 68.4 亿账面 GMV 水分，锁定 490 家存量同店队列、黑卡会员粒子漏斗与 12 战区四维排行榜。</p>
         <ul class="meta-list" data-lang="en">
           <li>• <strong>Scale:</strong> 18 Slides · 45 Animated Steps (~9m 11s)</li>
-          <li>• <strong>Interactive:</strong> Instant keyboard step-rewind for boardroom Q&amp;A</li>
+          <li>• <strong>Interactive:</strong> Instant keyboard step-rewind &amp; EN/中文 toggle</li>
         </ul>
         <ul class="meta-list" data-lang="zh">
           <li>• <strong>规模：</strong>18 页 · 45 个动画步（约 9 分 11 秒）</li>
           <li>• <strong>交互：</strong>支持自动语音字幕演播与键盘瞬时回跳答疑</li>
         </ul>
-        <a class="btn" href="./examples/omnichannel-retail-review/index.html" data-lang="en">▶ Launch Retail CFO Flagship</a>
+        <a class="btn" href="./examples/omnichannel-retail-review/index.html?lang=en" data-lang="en">▶ Launch Retail CFO Flagship (EN)</a>
         <a class="btn" href="./examples/omnichannel-retail-review/index.html" data-lang="zh">▶ 启动全渠道零售旗舰案例</a>
       </article>
     </div>
@@ -363,6 +367,12 @@
         });
         var copyBtn = document.getElementById("copy-btn");
         copyBtn.textContent = copyBtn.getAttribute("data-" + norm);
+        document.querySelectorAll("[data-src-" + norm + "]").forEach(function (img) {
+          img.src = img.getAttribute("data-src-" + norm);
+        });
+        document.querySelectorAll("[data-href-" + norm + "]").forEach(function (a) {
+          a.href = a.getAttribute("data-href-" + norm);
+        });
       }
       applyLang(initial);
       document.querySelectorAll("[data-set-lang]").forEach(function (btn) {

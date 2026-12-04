@@ -15,15 +15,15 @@
 [![Agent Skill](https://img.shields.io/badge/SKILL.md-Claude_Code_%7C_Antigravity_%7C_Cursor-4ba3ff.svg)](#installation)
 
 <p align="center">
-  <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/">
-    <img src="./assets/previews/saas-showcase.jpg" alt="CineVeritas English SaaS Executive Audit Stage" width="100%" />
+  <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/?lang=en">
+    <img src="./assets/previews/ai-cover-en.jpg" alt="CineVeritas AetherAI Token Economics Stage (English UI)" width="100%" />
   </a>
 </p>
 <p align="center">
   <b>👉 <a href="https://ishadoo.github.io/cineveritas/?lang=en">Open Live Showcase Gallery</a></b> &nbsp;·&nbsp;
-  <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/">▶ English SaaS Demo</a> &nbsp;·&nbsp;
-  <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/">▶ AI Token Audit Flagship</a> &nbsp;·&nbsp;
-  <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/">▶ Omnichannel Retail Flagship</a>
+  <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/?lang=en">▶ AI Token Audit Flagship (EN)</a> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/?lang=en">▶ Omnichannel Retail Flagship (EN)</a> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/">▶ SaaS Quickstart Starter (EN)</a>
 </p>
 
 ---
@@ -47,50 +47,53 @@ Click any preview below to launch the live interactive stage in your browser via
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/">
-        <img src="./assets/previews/saas-showcase.jpg" alt="NovaCloud English SaaS Audit" width="100%" />
+      <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/?lang=en">
+        <img src="./assets/previews/ai-analytics-en.jpg" alt="AI Agent & Token Economics Audit (English UI)" width="100%" />
       </a>
-      <h4>01 · NovaCloud FY26 Enterprise ARR &amp; Cohort Audit (English UI)</h4>
-      <p><b>Theme:</b> <code>cobalt</code> · <b>7 Slides / 16 Steps</b> (~3m 05s)<br/>
-      Clean ~150-line English starter: reconciles $79.2M ending ARR against stalling H2 legacy cohorts, 2,400-account particle funnel, and 8-territory NDR rank shuffles.</p>
+      <h4>01 · AetherAI 2026 Agent Production &amp; Token Economics Audit</h4>
+      <p><b>Theme:</b> <code>violet</code> · <b>18 Slides / 45 Steps</b> (~8m 43s · EN / 中文 Toggle)<br/>
+      Decontaminates 42.8B raw gateway tokens down to 23.5% net closed-ticket output, exposes 26.4s P99 latency tails, and models 4-tier semantic router margin reversal (-24% → +74%).</p>
       <p>
-        <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/"><b>▶ Launch Live Deck</b></a> &nbsp;|&nbsp;
-        <a href="./examples/saas-quickstart">Browse Source</a>
+        <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/?lang=en"><b>▶ Launch Live Deck (English)</b></a> &nbsp;|&nbsp;
+        <a href="./examples/ai-agent-audit">Browse Source</a>
       </p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/">
-        <img src="./assets/previews/ai-analytics.jpg" alt="AI Agent & Token Economics Audit" width="100%" />
+      <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/?lang=en">
+        <img src="./assets/previews/retail-showcase-en.jpg" alt="Omnichannel Retail & Margin Review (English UI)" width="100%" />
       </a>
-      <h4>02 · AetherAI 2026 Agent Production &amp; Token Economics Audit</h4>
-      <p><b>Theme:</b> <code>violet</code> · <b>18 Slides / 45 Steps</b> (~8m 43s · CJK Flagship)<br/>
-      Decontaminates 42.8B raw gateway tokens down to 23.5% net closed-ticket output, exposes 26.4s P99 latency tails, and models 4-tier semantic router margin reversal (-24% → +74%).</p>
+      <h4>02 · StellarRetail 2026 Omnichannel Revenue &amp; Margin Review</h4>
+      <p><b>Theme:</b> <code>emerald</code> · <b>18 Slides / 45 Steps</b> (~9m 11s · EN / 中文 Toggle)<br/>
+      Cross-industry CFO audit showcase: strips return &amp; subsidy bloat from $6.84B GMV, isolates 490 same-store cohorts, Black-Card retention, and 12-region leaderboards.</p>
       <p>
-        <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/"><b>▶ Launch Live Deck</b></a> &nbsp;|&nbsp;
-        <a href="./examples/ai-agent-audit">Browse Source</a>
+        <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/?lang=en"><b>▶ Launch Live Deck (English)</b></a> &nbsp;|&nbsp;
+        <a href="./examples/omnichannel-retail-review">Browse Source</a>
       </p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/">
-        <img src="./assets/previews/retail-showcase.jpg" alt="Omnichannel Retail & Margin Review" width="100%" />
+      <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/">
+        <img src="./assets/previews/saas-showcase.jpg" alt="NovaCloud English SaaS Audit" width="100%" />
       </a>
-      <h4>03 · StellarRetail 2026 Omnichannel Revenue &amp; Margin Review</h4>
-      <p><b>Theme:</b> <code>emerald</code> · <b>18 Slides / 45 Steps</b> (~9m 11s · CJK Flagship)<br/>
-      Cross-industry CFO audit showcase: strips return &amp; subsidy bloat from 6.84B GMV, isolates 490 same-store cohorts, Black-Card retention, and 12-region leaderboards.</p>
+      <h4>03 · NovaCloud FY26 Enterprise ARR &amp; Cohort Starter</h4>
+      <p><b>Theme:</b> <code>cobalt</code> · <b>7 Slides / 16 Steps</b> (~3m 05s · Minimal Starter)<br/>
+      Clean ~150-line English starter: reconciles $79.2M ending ARR against stalling H2 legacy cohorts, 2,400-account particle funnel, and 8-territory NDR rank shuffles.</p>
       <p>
-        <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/"><b>▶ Launch Live Deck</b></a> &nbsp;|&nbsp;
-        <a href="./examples/omnichannel-retail-review">Browse Source</a>
+        <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/"><b>▶ Launch Live Deck (English)</b></a> &nbsp;|&nbsp;
+        <a href="./examples/saas-quickstart">Browse Source</a>
       </p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/">
-        <img src="./assets/previews/ai-cover.jpg" alt="5 Semantic Dark Themes" width="100%" />
-      </a>
-      <h4>🎨 5 Built-In Semantic Dark Themes</h4>
-      <p>Switch via a single <code>data-theme</code> attribute (or test live using the top-right color dots in the 18-slide flagships):<br/>
-      <code>violet</code> (AI/Tech) · <code>emerald</code> (Growth/Commerce) · <code>cobalt</code> (Enterprise/Finance) · <code>amber</code> (Supply Chain/Cost) · <code>crimson</code> (Security/Risk).</p>
+      <h4>🎨 5 Built-In Semantic Dark Themes &amp; Live Language Switch</h4>
+      <ul>
+        <li><code>violet</code> — AI Systems, Token Economics &amp; Frontier Tech</li>
+        <li><code>emerald</code> — Omnichannel Commerce, Growth &amp; CFO Reviews</li>
+        <li><code>cobalt</code> — Enterprise SaaS, Cloud Infra &amp; Strategy</li>
+        <li><code>amber</code> — Supply Chain, Monetization &amp; Cost Audits</li>
+        <li><code>crimson</code> — Security, Risk Control &amp; Compliance Red-Lines</li>
+      </ul>
+      <p><i>Tip: Click the top-right color dots or <code>EN / 中文</code> pill inside either 18-slide flagship to switch themes and UI languages on the fly.</i></p>
       <p><a href="https://ishadoo.github.io/cineveritas/?lang=en"><b>👉 Open Interactive Showcase Hub</b></a></p>
     </td>
   </tr>
