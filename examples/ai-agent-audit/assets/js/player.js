@@ -55,11 +55,23 @@ window.PlayerEngine = (function () {
     return (list && list[kIdx]) || null;
   }
 
+  function isEnglishDoc() {
+    return /^en/i.test((document.documentElement && document.documentElement.lang) || "");
+  }
+
   function selectPreferredVoice() {
     if (!window.speechSynthesis || !speechSynthesis.getVoices) return null;
     const voices = speechSynthesis.getVoices() || [];
+    if (isEnglishDoc()) {
+      return (
+        voices.find((v) => /Samantha|Daniel|Ava|Guy|Aria|Google US English/i.test(v.name)) ||
+        voices.find((v) => /^en[-_]?US/i.test(v.lang)) ||
+        voices.find((v) => /^en/i.test(v.lang)) ||
+        null
+      );
+    }
     return (
-      voices.find((v) => /Tingting|Yunxi|Xiaoxiao|Samantha/i.test(v.name)) ||
+      voices.find((v) => /Tingting|Yunxi|Xiaoxiao/i.test(v.name)) ||
       voices.find((v) => /^zh[-_]?CN/i.test(v.lang)) ||
       voices.find((v) => /^zh/i.test(v.lang)) ||
       null
@@ -177,7 +189,7 @@ window.PlayerEngine = (function () {
       if (atFinal) {
         stepTimer = setTimeout(function () {
           toggleAuto(false);
-          playStateEl.textContent = "演示结束";
+          playStateEl.textContent = isEnglishDoc() ? "End of Briefing" : "演示结束";
         }, 1100);
         return;
       }
@@ -207,8 +219,8 @@ window.PlayerEngine = (function () {
         try {
           speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(cue.text);
-          utter.lang = "zh-CN";
-          utter.rate = 1.06;
+          utter.lang = isEnglishDoc() ? "en-US" : "zh-CN";
+          utter.rate = isEnglishDoc() ? 1.02 : 1.06;
           const voice = selectPreferredVoice();
           if (voice) utter.voice = voice;
           utter.onend = function () {
@@ -260,9 +272,11 @@ window.PlayerEngine = (function () {
       let idx = 0;
       while (idx < stops.length - 1 && ratio > stops[idx]) idx += 1;
       updateCaption(ratio >= 0 && ratio < 1.05 ? clauses[idx] : "");
-      playStateEl.textContent =
-        "自动演播" + (muted ? " (静音)" : "") + " · " +
-        formatClock(baseOffset + performance.now() - enteredAt) + " / " + formatClock(totalDurationMs) + " · P 暂停";
+      playStateEl.textContent = isEnglishDoc()
+        ? "Auto-Play" + (muted ? " (Muted)" : "") + " · " +
+          formatClock(baseOffset + performance.now() - enteredAt) + " / " + formatClock(totalDurationMs) + " · P Pause"
+        : "自动演播" + (muted ? " (静音)" : "") + " · " +
+          formatClock(baseOffset + performance.now() - enteredAt) + " / " + formatClock(totalDurationMs) + " · P 暂停";
     }, 100);
 
     let nextS = slideIdx, nextK = stepIdx + 1;
@@ -291,13 +305,18 @@ window.PlayerEngine = (function () {
 
   function toggleAuto(enable) {
     autoMode = !!enable;
-    playStateEl.textContent = autoMode ? "自动演播 · P 暂停" : hasStarted ? "已暂停 · P 继续" : "";
+    if (isEnglishDoc()) {
+      playStateEl.textContent = autoMode ? "Auto-Play · P Pause" : hasStarted ? "Paused · P Resume" : "";
+    } else {
+      playStateEl.textContent = autoMode ? "自动演播 · P 暂停" : hasStarted ? "已暂停 · P 继续" : "";
+    }
     if (autoMode) scheduleNarration(getCue(slideIdx, stepIdx));
     else { clearTimeout(stepTimer); haltMedia(); updateCaption(""); }
   }
 
   function openLaunchGate() {
     if (!gateEl) {
+      const en = isEnglishDoc();
       const meta = (window.DECK_DATA && window.DECK_DATA.meta) || {
         title: "Executive Data Deck",
         badge: "v1.0",
@@ -307,12 +326,15 @@ window.PlayerEngine = (function () {
         "div",
         "",
         '<div class="cd-gate-card">' +
-          '<div class="cd-gate-kicker">' + (meta.kicker || "DOCUMENTARY DATA BRIEFING · 离线配音与字幕") + "</div>" +
+          '<div class="cd-gate-kicker">' + (meta.kicker || (en ? "DOCUMENTARY DATA BRIEFING · OFFLINE NARRATION" : "DOCUMENTARY DATA BRIEFING · 离线配音与字幕")) + "</div>" +
           "<h1>" + meta.title + '<small class="cd-num">' + meta.badge + "</small></h1>" +
           "<p>" + meta.subtitle + "</p>" +
-          '<button id="cd-gate-start" type="button"><i></i>开始播放</button>' +
-          '<div class="cd-gate-meta">全程约 <b class="cd-num">' + formatClock(totalDurationMs) + "</b> · 共 " + SLIDES.length + " 页 · 支持随时按键答疑</div>" +
-          '<div class="cd-gate-keys"><kbd>P</kbd> 暂停/继续 <kbd>M</kbd> 静音 <kbd>C</kbd> 字幕 <kbd>F</kbd> 全屏 <kbd>←</kbd><kbd>→</kbd> 步进</div>' +
+          '<button id="cd-gate-start" type="button"><i></i>' + (en ? "Play Briefing" : "开始播放") + "</button>" +
+          (en
+            ? '<div class="cd-gate-meta">Runtime <b class="cd-num">' + formatClock(totalDurationMs) + "</b> · " + SLIDES.length + " Slides · Interactive Q&A Ready</div>" +
+              '<div class="cd-gate-keys"><kbd>P</kbd> Play/Pause <kbd>M</kbd> Mute <kbd>C</kbd> Captions <kbd>F</kbd> Fullscreen <kbd>←</kbd><kbd>→</kbd> Step</div>'
+            : '<div class="cd-gate-meta">全程约 <b class="cd-num">' + formatClock(totalDurationMs) + "</b> · 共 " + SLIDES.length + " 页 · 支持随时按键答疑</div>" +
+              '<div class="cd-gate-keys"><kbd>P</kbd> 暂停/继续 <kbd>M</kbd> 静音 <kbd>C</kbd> 字幕 <kbd>F</kbd> 全屏 <kbd>←</kbd><kbd>→</kbd> 步进</div>') +
         "</div>"
       );
       gateEl.id = "cd-launch-gate";

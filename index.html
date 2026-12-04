@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +15,6 @@
     --violet: #a794ff;
     --emerald: #2dd48f;
     --cobalt: #4ba3ff;
-    --amber: #f7b249;
   }
   * { box-sizing: border-box; }
   body {
@@ -29,7 +28,14 @@
     font-family: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Segoe UI", sans-serif;
     line-height: 1.6;
   }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 64px 28px 80px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 48px 28px 80px; }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
   .eyebrow {
     display: inline-flex;
     align-items: center;
@@ -43,25 +49,49 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .gh-link {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13px;
+    transition: border-color 0.2s;
+  }
+  .gh-link:hover { border-color: var(--violet); }
+  .lang-switch {
+    display: inline-flex;
+    border-radius: 999px;
+    padding: 3px;
+    background: rgba(9, 13, 21, 0.9);
+    border: 1px solid var(--border);
+  }
+  .lang-switch button {
+    border: 0;
+    background: transparent;
+    color: var(--sub);
+    font-size: 12.5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .lang-switch button.is-active {
+    background: var(--violet);
+    color: #090614;
+  }
   h1 {
     font-size: clamp(38px, 5vw, 60px);
     font-weight: 650;
     letter-spacing: -0.02em;
-    margin: 20px 0 14px;
+    margin: 22px 0 14px;
     line-height: 1.12;
   }
-  h1 span {
-    font-weight: 300;
-    color: var(--sub);
-    font-size: 0.62em;
-    margin-left: 10px;
-  }
-  .lead {
-    max-width: 820px;
-    font-size: 19px;
-    color: var(--sub);
-    margin: 0 0 32px;
-  }
+  h1 span { font-weight: 300; color: var(--sub); font-size: 0.62em; margin-left: 10px; }
+  .lead { max-width: 840px; font-size: 19px; color: var(--sub); margin: 0 0 30px; }
   .install-bar {
     display: flex;
     flex-wrap: wrap;
@@ -71,8 +101,8 @@
     border-radius: 12px;
     background: rgba(9, 13, 21, 0.9);
     border: 1px solid var(--border);
-    max-width: 820px;
-    margin-bottom: 52px;
+    max-width: 840px;
+    margin-bottom: 50px;
   }
   .install-bar code {
     flex: 1;
@@ -94,7 +124,7 @@
   }
   .install-bar button:hover { background: rgba(167, 148, 255, 0.2); border-color: var(--violet); }
   .sec-title {
-    font-size: 14px;
+    font-size: 13.5px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
@@ -108,37 +138,42 @@
   .card {
     display: flex;
     flex-direction: column;
-    padding: 28px;
+    padding: 26px;
     border-radius: 16px;
     background: var(--panel);
     border: 1px solid var(--border);
     transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
   }
-  .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
-  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45); }
   .card.violet:hover { border-color: rgba(167, 148, 255, 0.55); }
   .card.emerald:hover { border-color: rgba(45, 212, 143, 0.55); }
   .card.cobalt:hover { border-color: rgba(75, 163, 255, 0.55); }
+  .thumb {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 16px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
   .badge {
     align-self: flex-start;
     font-size: 12px;
     font-weight: 600;
     padding: 3px 10px;
     border-radius: 999px;
-    margin-bottom: 14px;
-    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+    letter-spacing: 0.04em;
   }
   .violet .badge { background: rgba(167, 148, 255, 0.14); color: var(--violet); border: 1px solid rgba(167, 148, 255, 0.35); }
   .emerald .badge { background: rgba(45, 212, 143, 0.14); color: var(--emerald); border: 1px solid rgba(45, 212, 143, 0.35); }
   .cobalt .badge { background: rgba(75, 163, 255, 0.14); color: var(--cobalt); border: 1px solid rgba(75, 163, 255, 0.35); }
-  .card h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.35; }
-  .card p { margin: 0 0 18px; color: var(--sub); font-size: 15px; }
+  .card h2 { margin: 0 0 10px; font-size: 21px; line-height: 1.35; }
+  .card p { margin: 0 0 16px; color: var(--sub); font-size: 14.5px; }
   .meta-list {
     list-style: none;
     padding: 14px 0 0;
-    margin: auto 0 22px;
+    margin: auto 0 20px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
     font-size: 13.5px;
     color: var(--sub);
@@ -153,12 +188,12 @@
     text-decoration: none;
     font-weight: 600;
     font-size: 14.5px;
-    transition: opacity 0.2s, transform 0.2s;
+    transition: opacity 0.2s;
   }
   .btn:hover { opacity: 0.92; }
   .violet .btn { background: var(--violet); color: #090614; }
   .emerald .btn { background: var(--emerald); color: #04130c; }
-  .cobalt .btn { background: rgba(75, 163, 255, 0.16); color: var(--cobalt); border: 1px solid rgba(75, 163, 255, 0.4); }
+  .cobalt .btn { background: var(--cobalt); color: #04111f; }
   .pillars {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -184,96 +219,167 @@
     justify-content: space-between;
     gap: 12px;
   }
+  [data-lang] { display: none; }
+  html[data-ui="en"] [data-lang="en"] { display: revert; }
+  html[data-ui="zh"] [data-lang="zh"] { display: revert; }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">MIT Open-Source Agent Skill · file:// Zero-Dependency</div>
+    <div class="topbar">
+      <div class="eyebrow">MIT Open-Source Agent Skill · file:// Zero-Dependency</div>
+      <div class="top-actions">
+        <a class="gh-link" href="https://github.com/iShadoo/cineveritas">★ GitHub Repository</a>
+        <div class="lang-switch">
+          <button type="button" data-set-lang="en">EN</button>
+          <button type="button" data-set-lang="zh">中文</button>
+        </div>
+      </div>
+    </div>
+
     <h1>CineVeritas <span>· 真影</span></h1>
-    <p class="lead">
-      面向 Claude Code、Antigravity 与 Cursor 的<strong>纪录片级高管数据审计汇报技能</strong>。<br>
-      零第三方前端依赖、双击 <code>index.html</code> 离线即播，内置反虚荣统计护栏、同页多步形态演变图表库与句级配音字幕同步引擎。
+    <p class="lead" data-lang="en">
+      Documentary-grade, anti-vanity executive data storytelling skill for <strong>Claude Code, Google Antigravity &amp; Cursor</strong>.<br>
+      Zero external runtime dependencies, instant offline <code>file://</code> playback, morphing SVG/Canvas charts, and sentence-synced voiceover narration.
+    </p>
+    <p class="lead" data-lang="zh">
+      面向 <strong>Claude Code、Google Antigravity 与 Cursor</strong> 的纪录片级、反虚荣指标高管数据审计汇报技能。<br>
+      零外部前端依赖、双击 <code>index.html</code> 离线即播，内置同页多步形态演变图表库与句级配音字幕同步引擎。
     </p>
 
     <div class="install-bar">
-      <code id="cmd">git clone https://github.com/iShadoo/cineveritas.git ~/.claude/skills/cineveritas</code>
-      <button type="button" id="copy-btn">复制安装命令</button>
+      <code id="cmd">npx skills add iShadoo/cineveritas</code>
+      <button type="button" id="copy-btn" data-en="Copy Install Command" data-zh="复制安装命令">Copy Install Command</button>
     </div>
 
-    <div class="sec-title">Interactive Live Showcases · 在线旗舰案例双擎演示（点击即播）</div>
+    <div class="sec-title" data-lang="en">Interactive Live Showcases · Click Any Stage to Launch in Browser</div>
+    <div class="sec-title" data-lang="zh">在线交互展厅 · 点击任意卡片直接在浏览器全屏演播</div>
+
     <div class="grid">
-      <article class="card violet">
-        <span class="badge">FLAGSHIP 01 · AI &amp; TOKEN ECONOMICS (科技紫主题)</span>
-        <h2>智穹智能 2026 企业级 AI Agent 生产落地与推理经济学审计</h2>
-        <p>直击 AI 圈最痛的“Token 繁荣幻觉”：将 428 亿网关原始吞吐脱水至 23.5% 有效净产出，拆解 P99 长尾延迟与四级语义路由毛利逆转。</p>
-        <ul class="meta-list">
-          <li>• <strong>规模：</strong>18 页 · 45 个叙事动画步（约 8 分 43 秒）</li>
-          <li>• <strong>亮点：</strong>3,600 粒子五级漏斗、RAG 故障盲审对账、零轴负转正毛利条、12 集群四维动态洗牌</li>
-          <li>• <strong>交互：</strong>右上角内置 5 套主题实时切换圆点</li>
+      <article class="card cobalt">
+        <a href="./examples/saas-quickstart/index.html"><img class="thumb" src="./assets/previews/saas-showcase.jpg" alt="NovaCloud English SaaS Audit"></a>
+        <span class="badge" data-lang="en">ENGLISH DEMO · B2B SAAS COHORT AUDIT (Cobalt)</span>
+        <span class="badge" data-lang="zh">纯英文演示案例 · B2B SAAS 净留存审计 (钴海蓝)</span>
+        <h2 data-lang="en">NovaCloud FY2026 Enterprise ARR &amp; Cohort Audit</h2>
+        <h2 data-lang="zh">NovaCloud FY2026 企业级 SaaS 营收与留存审计 (English UI)</h2>
+        <p data-lang="en">Full English UI &amp; voiceover starter: reconciles $79.2M headline ARR against stalling H2 legacy cohorts, 2,400-account particle funnel, and 8-territory NDR rank shuffle.</p>
+        <p data-lang="zh">全英文界面与英文语音朗读样板：仅约 150 行 <code>slides.js</code> 拆解 $79.2M ARR 存量真相、2,400 客户粒子漏斗与八大战区净留存动态重排。</p>
+        <ul class="meta-list" data-lang="en">
+          <li>• <strong>Scale:</strong> 7 Slides · 16 Animated Steps (~3m 05s)</li>
+          <li>• <strong>Language:</strong> Native English UI, Subtitles &amp; Web Speech TTS</li>
         </ul>
-        <a class="btn" href="./examples/ai-agent-audit/index.html">▶ 启动 AI 推理审计旗舰演示</a>
+        <ul class="meta-list" data-lang="zh">
+          <li>• <strong>规模：</strong>7 页 · 16 个动画步（约 3 分 05 秒）</li>
+          <li>• <strong>语言：</strong>原生纯英文界面、单行字幕与英文 TTS 朗读</li>
+        </ul>
+        <a class="btn" href="./examples/saas-quickstart/index.html" data-lang="en">▶ Launch English SaaS Deck</a>
+        <a class="btn" href="./examples/saas-quickstart/index.html" data-lang="zh">▶ 启动纯英文 SaaS 演示</a>
+      </article>
+
+      <article class="card violet">
+        <a href="./examples/ai-agent-audit/index.html"><img class="thumb" src="./assets/previews/ai-analytics.jpg" alt="AetherAI Agent Economics Audit"></a>
+        <span class="badge" data-lang="en">FLAGSHIP 01 · AI &amp; TOKEN ECONOMICS (Violet · 中文)</span>
+        <span class="badge" data-lang="zh">旗舰案例 01 · AI 智能体与推理经济学 (科技紫 · 中文)</span>
+        <h2 data-lang="en">AetherAI 2026 Enterprise Agent &amp; Token Economics Audit</h2>
+        <h2 data-lang="zh">智穹智能 2026 企业级 AI Agent 生产与推理经济学审计</h2>
+        <p data-lang="en">Exposes the "Token Bloat Illusion": decontaminates 42.8B raw gateway tokens down to 23.5% net useful output, P99 tail latency, and 4-tier semantic router margin reversal.</p>
+        <p data-lang="zh">直击 AI 圈“Token 繁荣幻觉”：将 428 亿原始网关吞吐脱水至 23.5% 有效净产出，拆解 26.4s P99 长尾延迟与四级语义路由毛利逆转。</p>
+        <ul class="meta-list" data-lang="en">
+          <li>• <strong>Scale:</strong> 18 Slides · 45 Animated Steps (~8m 43s)</li>
+          <li>• <strong>Interactive:</strong> Live 5-theme switcher dots in top-right corner</li>
+        </ul>
+        <ul class="meta-list" data-lang="zh">
+          <li>• <strong>规模：</strong>18 页 · 45 个动画步（约 8 分 43 秒）</li>
+          <li>• <strong>交互：</strong>右上角内置 5 套主题实时秒切圆点</li>
+        </ul>
+        <a class="btn" href="./examples/ai-agent-audit/index.html" data-lang="en">▶ Launch AI Economics Flagship</a>
+        <a class="btn" href="./examples/ai-agent-audit/index.html" data-lang="zh">▶ 启动 AI 推理审计旗舰案例</a>
       </article>
 
       <article class="card emerald">
-        <span class="badge">FLAGSHIP 02 · OMNICHANNEL COMMERCE (翡翠绿主题)</span>
-        <h2>星澜零售 2026 全渠道经营复盘与净毛利归因</h2>
-        <p>验证跨行业传统经营审计能力：戳破 68.4 亿账面 GMV 泡沫，锁定存量同店队列增速、黑卡会员复购贡献与仓配履约极差。</p>
-        <ul class="meta-list">
-          <li>• <strong>规模：</strong>18 页 · 45 个叙事动画步（约 9 分 11 秒）</li>
-          <li>• <strong>亮点：</strong>GMV 退货补贴清洗瀑布、同店剪刀差折线、品类毛利正负拆解、12 战区四维排行榜</li>
-          <li>• <strong>交互：</strong>支持自动语音字幕演播与键盘随时回跳答疑</li>
+        <a href="./examples/omnichannel-retail-review/index.html"><img class="thumb" src="./assets/previews/retail-showcase.jpg" alt="StellarRetail Omnichannel Review"></a>
+        <span class="badge" data-lang="en">FLAGSHIP 02 · OMNICHANNEL COMMERCE (Emerald · 中文)</span>
+        <span class="badge" data-lang="zh">旗舰案例 02 · 全渠道零售与毛利归因 (翡翠绿 · 中文)</span>
+        <h2 data-lang="en">StellarRetail 2026 Omnichannel Revenue &amp; Margin Review</h2>
+        <h2 data-lang="zh">星澜零售 2026 全渠道经营复盘与净毛利归因</h2>
+        <p data-lang="en">Cross-industry CFO audit showcase: strips return &amp; subsidy bloat from 6.84B GMV, isolates 490 same-store cohorts, Black-Card retention, and 12-region rank shuffles.</p>
+        <p data-lang="zh">跨行业传统经营审计验证：戳破 68.4 亿账面 GMV 水分，锁定 490 家存量同店队列、黑卡会员粒子漏斗与 12 战区四维排行榜。</p>
+        <ul class="meta-list" data-lang="en">
+          <li>• <strong>Scale:</strong> 18 Slides · 45 Animated Steps (~9m 11s)</li>
+          <li>• <strong>Interactive:</strong> Instant keyboard step-rewind for boardroom Q&amp;A</li>
         </ul>
-        <a class="btn" href="./examples/omnichannel-retail-review/index.html">▶ 启动全渠道零售旗舰演示</a>
-      </article>
-
-      <article class="card cobalt">
-        <span class="badge">DEVELOPER STARTER · 7 SLIDES (钴海蓝主题)</span>
-        <h2>NovaCloud 2026 SaaS ARR 极简入门样板</h2>
-        <p>专为开发者阅读源码设计的轻量脚手架示例：仅约 150 行 <code>slides.js</code> 代码即可跑通星环封面、趋势对账、粒子漏斗与动态重排榜。</p>
-        <ul class="meta-list">
-          <li>• <strong>规模：</strong>7 页 · 16 个叙事动画步（3 分钟速览）</li>
-          <li>• <strong>定位：</strong>二开调试与理解 <code>PlotKit</code> 组件接口的最佳起点</li>
-          <li>• <strong>依赖：</strong>0 外部库 · 纯原生 SVG + Canvas</li>
+        <ul class="meta-list" data-lang="zh">
+          <li>• <strong>规模：</strong>18 页 · 45 个动画步（约 9 分 11 秒）</li>
+          <li>• <strong>交互：</strong>支持自动语音字幕演播与键盘瞬时回跳答疑</li>
         </ul>
-        <a class="btn" href="./examples/saas-quickstart/index.html">▶ 打开 7 页极简入门模板</a>
+        <a class="btn" href="./examples/omnichannel-retail-review/index.html" data-lang="en">▶ Launch Retail CFO Flagship</a>
+        <a class="btn" href="./examples/omnichannel-retail-review/index.html" data-lang="zh">▶ 启动全渠道零售旗舰案例</a>
       </article>
     </div>
 
     <div class="pillars">
       <div class="pillar">
-        <strong>01 · 真正双击离线即播 (file://)</strong>
-        <span>禁用 ES Module 与本地 fetch，高管微信/飞书收到压缩包解压双击即看，断网不白屏。</span>
+        <strong data-lang="en">01 · True file:// Offline Playback</strong>
+        <strong data-lang="zh">01 · 真正双击离线直开 (file://)</strong>
+        <span data-lang="en">Zero ES modules, zero fetch(), zero CDNs. Zip a folder and double-click index.html anywhere offline.</span>
+        <span data-lang="zh">禁用 ES Module 与本地 fetch，微信/飞书发送压缩包解压双击即看，断网不白屏。</span>
       </div>
       <div class="pillar">
-        <strong>02 · 冷峻审计官统计纪律</strong>
-        <span>强制断言式标题、均值配中位数/P99、总量拆固定队列（Cohort）、主观感知对账系统日志。</span>
+        <strong data-lang="en">02 · Anti-Vanity Statistical Discipline</strong>
+        <strong data-lang="zh">02 · 冷峻审计官统计纪律</strong>
+        <span data-lang="en">Enforces assertion-evidence headlines, mean vs. P50/P99 pairs, fixed-cohort baselines, and waterfall audits.</span>
+        <span data-lang="zh">强制断言式标题、均值配中位数/P99、总量拆同口径老客队列、主观感知对账系统日志。</span>
       </div>
       <div class="pillar">
-        <strong>03 · 原生多步变形图表库</strong>
-        <span>内置 7 类可逆动画原语与 2.5D 星环透视相机，代际令牌机制彻底杜绝快速翻页动画串台。</span>
+        <strong data-lang="en">03 · Language-Agnostic Runtime</strong>
+        <strong data-lang="zh">03 · 中英文多语种原生自适应</strong>
+        <span data-lang="en">One single SKILL.md generates native English or CJK decks automatically based on your prompt language.</span>
+        <span data-lang="zh">同一套 SKILL.md 根据提问语种自动生成纯英文或纯中文大屏汇报、自适应语速与语音引擎。</span>
       </div>
       <div class="pillar">
-        <strong>04 · 三级自适应配音与字幕</strong>
-        <span>无缝兼容预渲染 MP3、浏览器原生 Web Speech 离线朗读与音节加权单行字幕同步。</span>
+        <strong data-lang="en">04 · Deterministic Q&amp;A Replay</strong>
+        <strong data-lang="zh">04 · 代际令牌防串台与瞬时回退</strong>
+        <span data-lang="en">Generation-guarded animations prevent timer leaks and allow O(1) backward stepping during live Q&amp;A.</span>
+        <span data-lang="zh">单调代际令牌彻底消灭快速翻页动画串台，支持汇报中途随时暂停、回退与切换标尺。</span>
       </div>
     </div>
 
     <footer>
-      <span>数据合规声明：智穹智能（AetherAI）、星澜零售（StellarRetail）与 NovaCloud 均为 100% 随机合成的虚构测试数据集，如有雷同纯属巧合。</span>
+      <span data-lang="en">Synthetic Data Disclaimer: NovaCloud, AetherAI, and StellarRetail are 100% synthetic benchmarks created solely to showcase CineVeritas.</span>
+      <span data-lang="zh">数据合规声明：NovaCloud、智穹智能（AetherAI）与星澜零售（StellarRetail）均为 100% 随机合成的虚构测试数据集，如有雷同纯属巧合。</span>
       <span>CineVeritas · MIT License</span>
     </footer>
   </div>
   <script>
-    document.getElementById("copy-btn").addEventListener("click", function () {
-      var text = document.getElementById("cmd").textContent;
-      var btn = this;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          btn.textContent = "已复制 ✓";
-          setTimeout(function () { btn.textContent = "复制安装命令"; }, 1800);
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var initial = params.get("lang") || (/^zh/i.test(navigator.language || "") ? "zh" : "en");
+      function applyLang(lang) {
+        var norm = lang === "zh" ? "zh" : "en";
+        document.documentElement.setAttribute("data-ui", norm);
+        document.documentElement.lang = norm === "zh" ? "zh-CN" : "en";
+        document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-set-lang") === norm);
         });
+        var copyBtn = document.getElementById("copy-btn");
+        copyBtn.textContent = copyBtn.getAttribute("data-" + norm);
       }
-    });
+      applyLang(initial);
+      document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
+        btn.addEventListener("click", function () { applyLang(btn.getAttribute("data-set-lang")); });
+      });
+      document.getElementById("copy-btn").addEventListener("click", function () {
+        var text = document.getElementById("cmd").textContent;
+        var btn = this;
+        var cur = document.documentElement.getAttribute("data-ui") || "en";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = cur === "zh" ? "已复制 ✓" : "Copied ✓";
+            setTimeout(function () { btn.textContent = btn.getAttribute("data-" + cur); }, 1800);
+          });
+        }
+      });
+    })();
   </script>
 </body>
 </html>

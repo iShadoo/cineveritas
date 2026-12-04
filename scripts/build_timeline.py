@@ -57,18 +57,31 @@ def clause_weight(clause: str) -> float:
     return max(1.0, score)
 
 
-def segment_clauses(text: str, limit: int = 24) -> list[str]:
-    sentences = [p.strip() for p in re.split(r"[。！？；!?;]+", text.strip()) if p.strip()]
+def display_units(s: str) -> int:
+    return sum(2 if ord(ch) > 127 else 1 for ch in s)
+
+
+def segment_clauses(text: str, limit_units: int = 56) -> list[str]:
+    has_cjk = any("\u4e00" <= ch <= "\u9fff" for ch in text)
+    joiner = "，" if has_cjk else ", "
+    sentences = [p.strip() for p in re.split(r"(?:[。！？；!?;]+|\.(?=\s|$))", text.strip()) if p.strip()]
     out: list[str] = []
     for sent in sentences:
-        if len(sent) <= limit:
+        if display_units(sent) <= limit_units:
             out.append(sent)
             continue
-        parts = [c.strip() for c in re.split(r"[，：,:]+", sent) if c.strip()]
+        raw_parts = [c.strip() for c in re.split(r"[，：,:]\s*", sent) if c.strip()]
+        parts: list[str] = []
+        for rp in raw_parts:
+            if not has_cjk and display_units(rp) > 68:
+                sub = [x.strip() for x in re.split(r"\s+(?=(?:while|whereas|yet|with|across|before|into)\b)", rp) if x.strip()]
+                parts.extend(sub)
+            else:
+                parts.append(rp)
         acc = ""
         for part in parts:
-            merged = f"{acc}，{part}" if acc else part
-            if len(merged) <= limit or not acc:
+            merged = f"{acc}{joiner}{part}" if acc else part
+            if display_units(merged) <= limit_units or not acc:
                 acc = merged
             else:
                 out.append(acc)

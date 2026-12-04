@@ -132,8 +132,9 @@ def main() -> int:
                 if not f_audio.is_file() or f_audio.stat().st_size <= 512:
                     unbaked_mp3 += 1
             for cl in cue["segs"]:
-                if len(cl) > 32:
-                    overflow_clauses.append(f"{s['id']}#{idx} ({len(cl)} chars): {cl}")
+                vis_len = sum(2 if ord(ch) > 127 else 1 for ch in cl)
+                if vis_len > 68:
+                    overflow_clauses.append(f"{s['id']}#{idx} ({vis_len} width units): {cl}")
         if s["beam"]:
             runtime_ms += BEAM_MS
 

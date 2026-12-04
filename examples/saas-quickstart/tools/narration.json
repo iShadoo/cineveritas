@@ -1,80 +1,80 @@
 {
   "home": [
     {
-      "cue": "星轨展开，四大核心经营数字滚动",
-      "text": "欢迎体验开源演示样例。这是虚构云原生企业 NovaCloud 的年度复盘，覆盖全球五大业务群两千四百家付费企业。"
+      "cue": "Global SaaS constellation overview",
+      "text": "Welcome to the NovaCloud fiscal twenty-six audit. Our orbital map tracks twenty-four hundred enterprise accounts, spanning five global business units."
     },
     {
-      "cue": "镜头推进至华东企业战区",
-      "text": "推近看华东企业战区，贡献六百八十家客户，金额净留存率高达 118%，获客回本仅需 11 个月。"
+      "cue": "Zoom into US East Enterprise",
+      "text": "Zooming into US East Enterprise: six hundred eighty accounts deliver twenty-four million in ARR, with one hundred eighteen percent net retention."
     },
     {
-      "cue": "镜头拉回全景",
-      "text": "表面总收入涨势喜人，但接下来我们要拆开买量新签与存量老客，检验真实的经营成色。"
+      "cue": "Return to global view",
+      "text": "Zooming back out reveals a stark divergence, separating headline velocity from underlying cohort health."
     }
   ],
   "ch-revenue": [
     {
-      "cue": "光束扫屏进入第一章",
-      "text": "第一章，总盘扩张与存量真相。全年 ARR 增长 88.6%，但下半年存量老客环比只有 0.98 倍。"
+      "cue": "Chapter 1 transition",
+      "text": "Chapter One: separating paid acquisition, from our opening legacy customer cohort."
     }
   ],
   "rev-cohort": [
     {
-      "cue": "绘制全盘总 ARR 曲线",
-      "text": "先看总盘曲线，四个季度经常性收入从四千两百万美元，一路攀升到七千九百二十万美元。"
+      "cue": "Trace total ARR curve",
+      "text": "On the surface, ending ARR surged eighty-eight percent this year, climbing to seventy-nine point two million dollars."
     },
     {
-      "cue": "拆出新签蓝线与存量老客琥珀虚线",
-      "text": "但锁死年初老客户后真相浮现：全年净增九成二靠新签拉动，存量池在四季度反而环比缩水 2.4%。"
+      "cue": "Split new logos vs legacy pool",
+      "text": "Splitting out new logos exposes the risk: ninety-two percent of net growth came from new deals, while legacy cohorts dipped in Q4."
     },
     {
-      "cue": "点亮右下经营警示",
-      "text": "如果不解决首年深度激活，一旦明年缩减买量投放，表面高增长就会立刻失速。"
+      "cue": "Highlight onboarding warning",
+      "text": "Unless we fix first-quarter activation, top-line momentum will stall, the moment paid acquisition moderates."
     }
   ],
   "funnel-cloud": [
     {
-      "cue": "2,400 个客户光点铺满画布",
-      "text": "进入价值漏斗穿透。右侧每一个圆点代表一家真实付费企业，共计 2,400 家。"
+      "cue": "Seed 2400 account particles",
+      "text": "Each particle here represents one paying contract, across our twenty-four hundred customer base."
     },
     {
-      "cue": "过滤出 980 家完成首季激活的企业",
-      "text": "第一层筛选：签约 90 天内真正跑通核心自动化工作流的只有 980 家，近六成停留在浅层登录。"
+      "cue": "Filter to 90-day activated accounts",
+      "text": "Only forty point eight percent activate core workflows, within their first ninety days; over fourteen hundred accounts stall at basic logins."
     },
     {
-      "cue": "268 家全贯通客户向中央聚拢高亮",
-      "text": "最终实现跨部门协同并完成净增购的只有中央这 268 家企业，仅占 11.2%，却贡献了七成四的增购额。"
+      "cue": "Isolate 268 expansion champions",
+      "text": "Just two hundred sixty-eight accounts reach multi-team adoption, yet they drive seventy-four percent of expansion ARR."
     }
   ],
   "region-rank": [
     {
-      "cue": "标尺 1：按 ARR 增长倍数排名",
-      "text": "把八大战区放到三把标尺下检验。单看规模增速，亚太新兴市场以 2.42 倍夺冠，华东仅排第三。"
+      "cue": "Rank by YoY ARR multiple",
+      "text": "Ranking eight regions by ARR velocity, APAC leads at two point four times, with US East sitting third."
     },
     {
-      "cue": "切换标尺 2：按金额净留存率重排",
-      "text": "切到金额净留存率榜单立刻反转：华东跃居榜首，而刚才增速第一的亚太跌破枯荣线，只有 89%。"
+      "cue": "Re-rank by Net Dollar Retention",
+      "text": "Switching to Net Dollar Retention flips the board: US East leads at one hundred eighteen percent, while APAC sinks to eighty-nine percent."
     },
     {
-      "cue": "切换标尺 3：按获客回本周期升序重排",
-      "text": "再看获客回本周期：华东 11 个月回本，亚太长达 26 个月，证明单看规模极易掩盖高补贴流失黑洞。"
+      "cue": "Re-rank by CAC payback months",
+      "text": "Sorting by CAC payback confirms why: US East recovers CAC in eleven months, whereas APAC takes twenty-six months."
     }
   ],
   "roadmap": [
     {
-      "cue": "点亮前两个月度节点与前两项行动卡",
-      "text": "终章锁定三个月度节点：首月剥离一次性实施费口径，次月专项攻坚一千四百家未激活企业的首价值引导。"
+      "cue": "Light M1 and M2 milestones",
+      "text": "Our ninety-day plan locks recurring ledgers in Month One, and launches ninety-day activation playbooks in Month Two."
     },
     {
-      "cue": "点亮第三节点与后两项预算重配卡",
-      "text": "第三个月收紧高流失区折扣权限，并将低效渠道三成投放预算切回高留存战区。"
+      "cue": "Light M3 CAC reallocation",
+      "text": "By Month Three, we cap steep channel discounts, shifting thirty percent of CAC into high-retention regions."
     }
   ],
   "finale": [
     {
-      "cue": "光束扫屏进入结语页",
-      "text": "买量只能借来规模，激活与净留存才决定企业寿命。感谢体验本套零依赖开源汇报引擎。"
+      "cue": "Closing takeaway",
+      "text": "Paid acquisition only rents scale; workflow activation earns enterprise compounding. Thank you."
     }
   ]
 }

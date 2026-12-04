@@ -1,4 +1,4 @@
-window.SLIDE_LIST = window.SLIDE_LIST || [];
+window.SLIDE_LIST = [];
 window.SlideComposer = (function () {
   "use strict";
   function scaffold(container, spec) {
@@ -57,25 +57,25 @@ window.SlideComposer = (function () {
 
   /* 01. Prologue: Global SaaS Constellation */
   SlideComposer.register({
-    id: "home", section: "首页", label: "全球业务星轨", backdrop: "home", holds: [9000, 8000, 6500],
+    id: "home", section: "Overview", label: "Global Constellation", backdrop: "home", holds: [7600, 7200, 5600],
     mount: function (el) {
       OrbitalStage.focusNode(-1);
       const c = OrbitalStage.counts;
       el.innerHTML =
         '<div class="cd-hero-scrim"></div>' +
         '<div class="cd-hero-block">' +
-          '<div class="cd-kicker cd-enter">OPEN-SOURCE ENGINE DEMO · 虚构 SaaS 经营复盘</div>' +
-          '<h1 class="cd-hero-title cd-enter cd-blur">' + D.meta.title + '<small class="cd-num">' + D.meta.badge + "</small></h1>" +
-          '<p class="cd-hero-sub cd-enter">覆盖全球五大业务群 2,400 家付费企业 · 穿透总营收增长看真实留存闭环</p>' +
+          '<div class="cd-kicker cd-enter">' + D.meta.kicker + "</div>" +
+          '<h1 class="cd-hero-title cd-enter cd-blur">NovaCloud FY26<br>ARR &amp; Cohort Audit<small class="cd-num">' + D.meta.badge + "</small></h1>" +
+          '<p class="cd-hero-sub cd-enter">2,400 Active Enterprise Accounts Across 5 Global Clouds · Separating Paid Acquisition from True Net Retention</p>' +
           '<div class="cd-hero-kpis">' +
-            '<div class="cd-enter"><b class="cd-num is-accent" data-roll="79.2" data-dec="1" data-pre="$" data-suf="M">$0M</b><span>Q4 期末经常性收入 (ARR)</span></div>' +
-            '<div class="cd-enter"><b class="cd-num" data-roll="2400" data-dec="0">0</b><span>经审计活跃付费企业</span></div>' +
-            '<div class="cd-enter"><b class="cd-num" data-roll="106.4" data-dec="1" data-suf="%">0%</b><span>全盘金额净留存率 (NDR)</span></div>' +
-            '<div class="cd-enter"><b class="cd-num" data-roll="268" data-dec="0">0</b><span>跑通全链路自动化核心客户</span></div>' +
+            '<div class="cd-enter"><b class="cd-num is-accent" data-roll="79.2" data-dec="1" data-pre="$" data-suf="M">$0M</b><span>Q4 Ending Recurring ARR</span></div>' +
+            '<div class="cd-enter"><b class="cd-num" data-roll="2400" data-dec="0">0</b><span>Audited Paying Accounts</span></div>' +
+            '<div class="cd-enter"><b class="cd-num" data-roll="106.4" data-dec="1" data-suf="%">0%</b><span>Blended Net Dollar Retention</span></div>' +
+            '<div class="cd-enter"><b class="cd-num" data-roll="268" data-dec="0">0</b><span>Full-Workflow Power Customers</span></div>' +
           "</div>" +
         "</div>" +
-        '<div class="cd-hero-spot cd-enter cd-from-left"><div class="cd-kicker">核心战区聚焦</div><h3></h3><p></p></div>' +
-        '<div class="cd-hero-key cd-enter"><span>胶囊 = 大区业务群 <b class="cd-num">' + c.l1 + '</b></span><span>亮点 = 行业战区 <b class="cd-num">' + c.l2 + "</b></span><span>悬停胶囊可查看战区 ARR 与净留存明细，点击可推近镜头</span></div>";
+        '<div class="cd-hero-spot cd-enter cd-from-left"><div class="cd-kicker">TERRITORY SPOTLIGHT</div><h3></h3><p></p></div>' +
+        '<div class="cd-hero-key cd-enter"><span>Clusters = Business Units <b class="cd-num">' + c.l1 + '</b></span><span>Nodes = Vertical Pods <b class="cd-num">' + c.l2 + "</b></span><span>Click any orbital cluster to zoom camera &amp; inspect unit economics</span></div>";
 
       const heroBlock = el.querySelector(".cd-hero-block");
       const spot = el.querySelector(".cd-hero-spot");
@@ -83,23 +83,24 @@ window.SlideComposer = (function () {
       return [
         function () {
           OrbitalStage.playBoot();
-          reveal(el.querySelectorAll(".cd-hero-block > .cd-enter, .cd-hero-kpis > .cd-enter"), { delay: 700, stagger: 160 });
+          OrbitalStage.setProtectedZones([{ l: 96, t: 150, r: 900, b: 920 }]);
+          reveal(el.querySelectorAll(".cd-hero-block > .cd-enter, .cd-hero-kpis > .cd-enter"), { delay: 600, stagger: 150 });
           el.querySelectorAll("[data-roll]").forEach(function (node, i) {
             rollNumber(node, Number(node.getAttribute("data-roll")), {
               decimals: Number(node.getAttribute("data-dec") || 0),
               prefix: node.getAttribute("data-pre") || "",
               suffix: node.getAttribute("data-suf") || "",
-              delay: 900 + i * 180,
+              delay: 800 + i * 170,
             });
           });
-          reveal(el.querySelector(".cd-hero-key"), { delay: 2200 });
+          reveal(el.querySelector(".cd-hero-key"), { delay: 1900 });
         },
         function () {
-          OrbitalStage.focusNode("华东企业战区");
+          OrbitalStage.focusNode("US East Enterprise");
           heroBlock.classList.add("is-pushed");
-          after(380, function () {
-            spot.querySelector("h3").textContent = "华东企业战区";
-            spot.querySelector("p").textContent = "贡献 680 家付费企业与 $24.6M 经常性收入，金额净留存率高达 118%，获客回本周期仅 11 个月，是全公司内生增长压舱石。";
+          after(360, function () {
+            spot.querySelector("h3").textContent = "US East Enterprise";
+            spot.querySelector("p").textContent = "Anchors 680 enterprise accounts and $24.6M in ending ARR with a 118% Net Dollar Retention rate and an 11-month CAC payback period.";
             reveal(spot);
           });
         },
@@ -114,35 +115,35 @@ window.SlideComposer = (function () {
 
   /* 02. Chapter 01 */
   SlideComposer.addChapter({
-    id: "ch-revenue", section: "增长真相", num: "01", title: "总盘扩张与存量真相",
-    metricsHtml: '<b class="cd-num">+88.6%</b><span>全年 ARR 表面增速</span><b class="cd-num">0.98×</b><span>下半年存量老客环比</span>',
-    summary: "把买量新签与存量续费拆开，才能看清增长究竟靠补贴拉新还是产品内生留存。",
+    id: "ch-revenue", section: "Cohort Reality", num: "CHAPTER 01", title: "Headline Growth vs. <em>Legacy Cohort</em>",
+    metricsHtml: '<span>Headline ARR Growth <b class="cd-num">+88.6%</b></span><span>H2 Legacy Cohort QoQ <b class="cd-num">0.98×</b></span>',
+    summary: "Splitting paid new-logo acquisition from fixed opening cohorts reveals whether expansion is organic or rented.",
   });
 
   /* 03. TrendLine: Total ARR vs Legacy Cohort */
   SlideComposer.register({
-    id: "rev-cohort", section: "增长真相", label: "总盘与存量拆解", holds: [7000, 8000, 7500],
+    id: "rev-cohort", section: "Cohort Reality", label: "ARR vs. Legacy Cohort", holds: [6400, 7200, 6600],
     mount: function (el) {
       const cv = SlideComposer.scaffold(el, {
-        kicker: "第一章 · 增长真相 · 1 / 1",
-        title: "全年 ARR 跃升 88.6%，但下半年<em>存量老客池</em>已停止扩张",
-        lead: "Q1 至 Q4 总经常性收入从 $42.0M 增至 $79.2M；扣除当年新签客户后，存量池在 Q3 见顶回落",
+        kicker: "ACT 01 · HEADLINE INFLATION VS FIXED COHORT",
+        title: "Total ARR jumped 88.6%, yet <em>legacy cohort expansion</em> stalled in H2",
+        lead: "Ending ARR climbed from $42.0M to $79.2M, but stripping new logos shows opening cohorts plateaued in Q3",
         split: true,
       });
       const chart = PlotKit.trendLine({
         width: 1100, height: 530, categories: D.quarters, maxY: 90, unit: "M", decimals: 1,
-        yCaption: "季度末 ARR（百万美元）",
+        yCaption: "Ending Quarterly ARR ($M USD)",
         series: [
-          { name: "全盘总 ARR", values: D.arrAll, color: PALETTE.ink, strokeWidth: 4.5, pointLabels: true },
-          { name: "当年新签贡献", values: D.arrNewLogo, color: PALETTE.accent, strokeWidth: 4, fillArea: true, pointLabels: true },
-          { name: "期初存量老客池", values: D.arrLegacy, color: PALETTE.amber, strokeWidth: 3.5, dashed: true, pointLabels: "under" },
+          { name: "Total Ending ARR", values: D.arrAll, color: PALETTE.ink, strokeWidth: 4.5, pointLabels: true },
+          { name: "FY26 New Logo ARR", values: D.arrNewLogo, color: PALETTE.accent, strokeWidth: 4, fillArea: true, pointLabels: true },
+          { name: "Opening Legacy Cohort", values: D.arrLegacy, color: PALETTE.amber, strokeWidth: 3.5, dashed: true, pointLabels: "under" },
         ],
-        callouts: [{ index: 3, value: 36.4, dx: -130, dy: 52, color: PALETTE.amber, text: "Q4 存量池环比微缩 2.4%" }],
+        callouts: [{ index: 3, value: 36.4, dx: -135, dy: 52, color: PALETTE.amber, text: "Q4 Legacy Pool -2.4% QoQ" }],
       });
       const aside = make("div", "cd-aside",
-        '<div class="cd-stat-hero cd-enter"><b class="cd-num" id="dm-new">0%</b><span>全年净增 $37.2M 中由新签客户贡献的比例</span></div>' +
-        '<p class="cd-enter">只看总盘曲线一片繁荣；但<b>锁定年初已签约的同批老客户</b>后，下半年续费扩张已被席位缩减抵消。</p>' +
-        '<div class="cd-callout cd-enter"><b>经营警示：</b>若不修复首年激活率，明年买量预算一旦放缓，总盘增速将直接失速。</div>'
+        '<div class="cd-stat-hero cd-enter"><b class="cd-num" id="dm-new">0%</b><span>Share of $37.2M Net New ARR Driven by New Logos</span></div>' +
+        '<p class="cd-enter">Headline ARR looks exponential, yet <b>locking the Q1 opening customer cohort</b> reveals seat down-sells offset upsells in Q4.</p>' +
+        '<div class="cd-callout cd-enter"><b>Audit Warning:</b> Without fixing 90-day onboarding activation, top-line growth will stall the moment paid CAC moderates.</div>'
       );
       cv.appendChild(chart.el);
       cv.appendChild(aside);
@@ -163,23 +164,23 @@ window.SlideComposer = (function () {
 
   /* 04. Particle Cloud Funnel: 2,400 Accounts */
   SlideComposer.register({
-    id: "funnel-cloud", section: "价值漏斗", label: "2400 客户贯通漏斗", beam: true, holds: [6500, 7500, 8000],
+    id: "funnel-cloud", section: "Activation Funnel", label: "2,400-Account Funnel", beam: true, holds: [6200, 7000, 7200],
     mount: function (el) {
       const cv = SlideComposer.scaffold(el, {
-        kicker: "第二章 · 价值闭环漏斗",
-        title: "2,400 家付费企业里，真正跑通全自动工作流的仅<em>268 家</em>",
-        lead: "每一个圆点代表一家签约企业；穿过核心模块激活与多部门协同时，近九成停留在浅层使用",
+        kicker: "ACT 02 · WORKFLOW ADOPTION FUNNEL",
+        title: "Out of 2,400 paying accounts, only <em>268</em> automated multi-team workflows",
+        lead: "Each particle represents one enterprise contract; nearly 89% stall before cross-department expansion",
         split: true,
       });
       const left = make("div", "cd-fn-side fn-left cd-enter",
-        '<div class="fn-label" id="fc-lbl">经审计活跃付费企业</div>' +
+        '<div class="fn-label" id="fc-lbl">Audited Paying Accounts</div>' +
         '<div class="fn-num cd-num" id="fc-num">2,400</div>' +
         '<div class="fn-pct cd-num" id="fc-pct">100.0%</div>' +
-        '<p class="fn-sub" id="fc-sub">覆盖五大业务群全部有效订阅合同。</p>' +
+        '<p class="fn-sub" id="fc-sub">Active subscription contracts across all five global business units.</p>' +
         '<ul class="fn-steps">' +
-          '<li class="on cur"><b class="cd-num">2,400</b><span>有效付费企业全集（100%）</span></li>' +
-          '<li><b class="cd-num">980</b><span>90 天内完成核心工作流激活（40.8%）</span></li>' +
-          '<li><b class="cd-num" style="color:var(--cd-accent)">268</b><span>跨部门深度协同且净增购客户（11.2%）</span></li>' +
+          '<li class="on cur"><b class="cd-num">2,400</b><span>Total Active Enterprise Contracts (100%)</span></li>' +
+          '<li><b class="cd-num">980</b><span>90-Day Core Workflow Activated (40.8%)</span></li>' +
+          '<li><b class="cd-num" style="color:var(--cd-accent)">268</b><span>Multi-Team Net Expansion Champions (11.2%)</span></li>' +
         "</ul>"
       );
       const W = 1200, H = 540, N = 2400, COLS = 60, ROWS = 40;
@@ -204,14 +205,14 @@ window.SlideComposer = (function () {
       return [
         function () { SlideComposer.revealHeader(el); reveal(left, { delay: 280 }); },
         function () {
-          setStage(1, "完成 90 天首价值激活", 980, "占全盘 40.8%", "1,420 家企业在采购后仅停留在基础登录，未配置自动化触发器。", false);
+          setStage(1, "90-Day Core Workflow Activated", 980, "40.8% of Accounts", "1,420 accounts remain stuck at manual dashboard logins without automated triggers.", false);
           cloud.morphTo((i) => ({
             x: gx(i), y: gy(i), alpha: i < 980 ? 0.9 : 0.12, size: i < 980 ? 7.0 : 4.0,
             colorIdx: i < 980 ? 1 : 3, phase: (i % COLS) / COLS,
           }));
         },
         function () {
-          setStage(2, "深度协同且实现净增购", 268, "仅占全盘 11.2%", "这 268 家标杆客户贡献了全公司 74% 的扩容增购金额。", true);
+          setStage(2, "Multi-Team Expansion Champions", 268, "11.2% of Accounts", "These 268 power accounts generate 74% of company-wide expansion ARR.", true);
           cloud.morphTo(function (i) {
             if (i < 268) {
               const c = i % 20, r = Math.floor(i / 20);
@@ -224,25 +225,25 @@ window.SlideComposer = (function () {
     },
   });
 
-  /* 05. Multi-Metric Leaderboard: 8 Regions */
+  /* 05. Multi-Metric Leaderboard: 8 Territories */
   SlideComposer.register({
-    id: "region-rank", section: "多维横评", label: "八大战区三尺洗牌", holds: [7500, 7500, 8000],
+    id: "region-rank", section: "Territory Audit", label: "3-Lens Rank Shuffle", holds: [7000, 7000, 7400],
     mount: function (el) {
       const cv = SlideComposer.scaffold(el, {
-        kicker: "第三章 · 多标尺组织横评",
-        title: "八个战区换三把标尺：<em>增速第一</em>恰恰是流失重灾区",
-        lead: "依次切换「ARR 增长倍数」「金额净留存 NDR」「获客回本周期」，观察前排立即洗牌",
+        kicker: "ACT 03 · MULTI-METRIC TERRITORY LEADERBOARD",
+        title: "Re-ranking 8 territories: our <em>fastest ARR grower</em> leads in net churn",
+        lead: "Switch between ARR Growth Multiple, Net Dollar Retention, and CAC Payback Months",
         split: true,
       });
       const board = PlotKit.rankBoard({
-        width: 1120, rowHeight: 58, nameWidth: 210,
+        width: 1120, rowHeight: 58, nameWidth: 225,
         entries: D.regions.map((r) => ({ name: r.name, note: r.note })),
       });
       const side = make("div", "cd-aside cd-enter",
         '<div class="cd-lens-tabs"><button type="button">1</button><button type="button">2</button><button type="button">3</button></div>' +
-        '<h3 style="font-size:30px;margin:24px 0 10px" id="rk-h"></h3>' +
+        '<h3 style="font-size:28px;margin:24px 0 10px" id="rk-h"></h3>' +
         '<p id="rk-p"></p>' +
-        '<div class="cd-callout is-accent" style="margin-top:24px"><b>横评准则：</b>单一规模指标会奖励高补贴买量；必须联合净留存与回本周期综合授奖。</div>'
+        '<div class="cd-callout is-accent" style="margin-top:24px"><b>Comp Rule Change:</b> Sales incentives now weight Net Dollar Retention and <15m Payback equally alongside gross new ARR.</div>'
       );
       cv.appendChild(board.el);
       cv.appendChild(side);
@@ -250,19 +251,19 @@ window.SlideComposer = (function () {
       const btns = Array.from(side.querySelectorAll("button"));
       const lenses = [
         {
-          h: "标尺 1 · 年度 ARR 增长倍数",
-          p: "单看规模增速，亚太新兴市场（2.42×）与北美云原生部（2.15×）高居榜首，华东仅排第三。",
-          cfg: { values: D.regions.map((r) => r.arrMult), maxVal: 2.8, decimals: 2, unit: "×", baseline: { value: 1.0, label: "1.0× 持平线" }, highlightColor: (i) => (D.regions[i].arrMult > 2 ? PALETTE.accent : PALETTE.blue) },
+          h: "Lens 1 · YoY ARR Growth Multiple",
+          p: "Measured purely on top-line velocity, APAC Emerging (2.42×) and US West (2.15×) top the leaderboard while US East sits third.",
+          cfg: { values: D.regions.map((r) => r.arrMult), maxVal: 2.8, decimals: 2, unit: "×", baseline: { value: 1.0, label: "1.0× Flat" }, highlightColor: (i) => (D.regions[i].arrMult > 2 ? PALETTE.accent : PALETTE.blue) },
         },
         {
-          h: "标尺 2 · 金额净留存率 (NDR)",
-          p: "切到净留存率立刻反转：华东（118%）跃居第一，而刚才增速夺冠的亚太跌至垫底（89%，低于 100% 枯荣线）。",
-          cfg: { values: D.regions.map((r) => r.ndr), maxVal: 130, decimals: 0, unit: "%", baseline: { value: 100, label: "100% 留存红线" }, highlightColor: (i) => (D.regions[i].ndr >= 110 ? PALETTE.accent : D.regions[i].ndr < 100 ? PALETTE.coral : PALETTE.blue) },
+          h: "Lens 2 · Net Dollar Retention (NDR)",
+          p: "Switching to NDR flips the table: US East surges to #1 (118%), while APAC drops to last place (89% — net contracting).",
+          cfg: { values: D.regions.map((r) => r.ndr), maxVal: 130, decimals: 0, unit: "%", baseline: { value: 100, label: "100% Floor" }, highlightColor: (i) => (D.regions[i].ndr >= 110 ? PALETTE.accent : D.regions[i].ndr < 100 ? PALETTE.coral : PALETTE.blue) },
         },
         {
-          h: "标尺 3 · 获客成本回收期（越短越优）",
-          p: "再看 CAC 回收月数（升序）：华东仅需 11 个月回本，亚太长达 26 个月——买量补贴尚未收回即发生流失。",
-          cfg: { values: D.regions.map((r) => r.payback), maxVal: 30, decimals: 0, unit: "月", direction: "asc", baseline: { value: 18, label: "18个月警戒线" }, highlightColor: (i) => (D.regions[i].payback <= 13 ? PALETTE.accent : D.regions[i].payback > 20 ? PALETTE.coral : PALETTE.blue) },
+          h: "Lens 3 · CAC Payback Period (Lower = Better)",
+          p: "Sorting ascending by CAC payback months exposes the subsidy trap: US East pays back in 11m vs. 26m in APAC.",
+          cfg: { values: D.regions.map((r) => r.payback), maxVal: 30, decimals: 0, unit: "m", direction: "asc", baseline: { value: 18, label: "18m Limit" }, highlightColor: (i) => (D.regions[i].payback <= 13 ? PALETTE.accent : D.regions[i].payback > 20 ? PALETTE.coral : PALETTE.blue) },
         },
       ];
       function applyLens(k) {
@@ -286,12 +287,12 @@ window.SlideComposer = (function () {
 
   /* 06. Action Roadmap */
   SlideComposer.register({
-    id: "roadmap", section: "行动路线", label: "三节点整改闭环", beam: true, holds: [7000, 7500],
+    id: "roadmap", section: "Action Plan", label: "90-Day Execution", beam: true, holds: [6600, 7000],
     mount: function (el) {
       const cv = SlideComposer.scaffold(el, {
-        kicker: "终章 · 可核验行动路线图",
-        title: "围绕<em>三个月度里程碑</em>，把增长重心从买量切回首季激活",
-        lead: "所有整改动作均绑定财务双口径底表与客户成功系统回执，无回执不销项",
+        kicker: "ACT 04 · VERIFIABLE 90-DAY ROADMAP",
+        title: "Three monthly gates to shift focus from <em>paid volume</em> to 90-day activation",
+        lead: "Every workstream binds directly to audited finance ledgers and automated telemetry sign-offs",
         compact: true,
       });
       let rmHtml = '<div class="cd-roadmap-rail"><i></i></div>';
@@ -302,7 +303,7 @@ window.SlideComposer = (function () {
       const grid = make("div", "cd-action-grid");
       D.actions.forEach(function (a) {
         grid.appendChild(make("div", "cd-action-card cd-enter",
-          "<span>" + a.code + "</span><h3>" + a.title + "</h3><p>" + a.desc + '</p><div class="cd-action-deliverable">交付物 · ' + a.out + "</div>"
+          "<span>" + a.code + "</span><h3>" + a.title + "</h3><p>" + a.desc + '</p><div class="cd-action-deliverable">Deliverable · ' + a.out + "</div>"
         ));
       });
       cv.appendChild(rm);
@@ -328,12 +329,12 @@ window.SlideComposer = (function () {
 
   /* 07. Finale */
   SlideComposer.register({
-    id: "finale", section: "行动路线", label: "结语", backdrop: "finale", beam: true, className: "is-finale", holds: [7500],
+    id: "finale", section: "Action Plan", label: "Verdict", backdrop: "finale", beam: true, className: "is-finale", holds: [7500],
     mount: function (el) {
       el.innerHTML =
-        '<h2 class="cd-finale-line cd-enter cd-blur">买量只能借来规模，<em>激活与净留存</em>才决定企业寿命。</h2>' +
-        '<p class="cd-finale-sub cd-enter">Cinematic Data Deck Open-Source Demo · 零依赖双击直开 · 支持任意领域数据复盘</p>' +
-        '<div class="cd-finale-foot cd-enter cd-fade-only">MIT Licensed · Built with Clean-Room PlotKit & OrbitalStage</div>';
+        '<h2 class="cd-finale-line cd-enter cd-blur">Paid acquisition rents scale; <em>workflow activation</em> earns enterprise compounding.</h2>' +
+        '<p class="cd-finale-sub cd-enter">NovaCloud FY2026 Synthetic Benchmark · Zero-Dependency Offline HTML Stage</p>' +
+        '<div class="cd-finale-foot cd-enter cd-fade-only">Powered by CineVeritas (MIT Open-Source Skill) · Native English &amp; CJK Support</div>';
       return [
         function () { reveal(el.querySelectorAll(".cd-enter"), { delay: 380, stagger: 320 }); },
       ];
