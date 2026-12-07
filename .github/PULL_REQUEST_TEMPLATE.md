@@ -13,7 +13,7 @@
 ## Compliance & Quality Checklist / 合规与质量自检清单
 
 - [ ] **Offline `file://` Verified**: Opened `index.html` directly via `file://` in a browser with zero console/CORS errors (no `fetch()`, no ES modules, no external CDN scripts/stylesheets).
-- [ ] **Zero Third-Party Dependencies**: No external JS/CSS libraries or non-stdlib Python dependencies added to core workflow.
+- [ ] **Local Runtime and Notices**: The core uses native browser APIs and the Python standard library. Any branded galaxy carries the bundled Three.js license with the local build.
 - [ ] **Audit Passed**: Ran `python3 scripts/audit_deck.py --root <deck-dir>` locally with `[PASS]` and zero warnings.
 - [ ] **Data & IP Cleanliness**: Any dataset or brand name added under `examples/` is 100% synthetic or public-domain (explicitly noted as synthetic in `defaultSource`), containing zero confidential corporate data or copyrighted assets.
 - [ ] **MIT License Agreement**: I confirm this contribution is my original work (or properly authorized) and I license it under the repository's [MIT License](./LICENSE).

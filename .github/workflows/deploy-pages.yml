@@ -24,12 +24,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Stage static showcase files
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Stage approved showcase files
         run: |
-          mkdir -p _site
-          cp index.html _site/
-          cp -R assets _site/assets
-          cp -R examples _site/examples
+          python3 -B scripts/rebuild_showcases.py --check
+          python3 -B scripts/stage_pages.py --out _site
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
