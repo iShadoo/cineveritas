@@ -22,8 +22,9 @@ const generated = arguments_.filter(value => !value.startsWith('--')).map(dir =>
 }));
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cineveritas-chromium-'));
 const chromium = spawn(process.env.CHROME_BIN || 'google-chrome', [
-  '--headless=new', '--no-sandbox', '--disable-background-networking', '--no-proxy-server',
-  '--host-resolver-rules=MAP * ~NOTFOUND', '--remote-debugging-pipe', '--single-process', '--no-zygote',
+  '--headless=new', '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
+  '--disable-background-networking', '--no-proxy-server', '--no-first-run', '--no-default-browser-check',
+  '--host-resolver-rules=MAP * ~NOTFOUND', '--remote-debugging-pipe',
   // The walk-through seeks hundreds of frames faster than Chromium's user-level history rate limit.
   '--disable-ipc-flooding-protection',
   '--user-data-dir=' + profile,
