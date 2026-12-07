@@ -29,6 +29,8 @@ def brand_data(spec, directory):
     path = Path(spec["path"])
     if path.is_absolute() or path.suffix.lower() != ".svg":
         raise ValueError("galaxy.brand.path must be a relative SVG file")
+    if not (directory / path).resolve().is_relative_to(Path(directory).resolve()):
+        raise ValueError("galaxy.brand.path must stay inside the plan directory")
     source = (directory / path).read_text(encoding="utf-8-sig")
     if re.search(r"<!\s*(DOCTYPE|ENTITY)\b", source, re.I):
         raise ValueError("galaxy SVG must contain local vector geometry only")
@@ -148,8 +150,11 @@ def compile_galaxy(spec, sources, metrics, directory):
         raise ValueError("galaxy requires exactly one countField or entityField separate from levels")
 
     source = sources[source_id]
+    source_path = Path(str(source.get("path", "")))
+    if source_path.is_absolute() or not (directory / source_path).resolve().is_relative_to(Path(directory).resolve()):
+        raise ValueError(f"galaxy source {source_id!r} path must stay inside the plan directory")
     try:
-        rows = read_source(directory / source["path"], source)
+        rows = read_source(directory / source_path, source)
     except csv.Error as error:
         raise ValueError(f"Cannot read galaxy source {source_id!r}: {error}") from error
     counts = path_counts(rows, fields, count_field, entity_field)

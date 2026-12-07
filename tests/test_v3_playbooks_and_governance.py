@@ -130,6 +130,19 @@ class V3PlaybooksAndGovernanceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires at least one 'ledger' block"):
             compile_plan(no_ledger, fixture)
 
+    def test_sources_cannot_escape_plan_directory(self):
+        fixture = ROOT / "examples/portable-retail"
+        with tempfile.TemporaryDirectory() as tmp:
+            plan_dir = Path(tmp) / "plan"
+            plan_dir.mkdir()
+            (Path(tmp) / "sales.csv").write_text((fixture / "sales.csv").read_text(encoding="utf-8"), encoding="utf-8")
+            plan_text = (fixture / "deck-plan.json").read_text(encoding="utf-8").replace('"sales.csv"', '"../sales.csv"')
+            self.assertIn('"../sales.csv"', plan_text)
+            (plan_dir / "deck-plan.json").write_text(plan_text, encoding="utf-8")
+            linted = run_cli("lint", "--plan", plan_dir / "deck-plan.json")
+            self.assertNotEqual(linted.returncode, 0)
+            self.assertIn("inside the plan directory", linted.stderr)
+
     def test_official_quadrant_governance_builds_audits_and_strips_secret_columns(self):
         fixture = ROOT / "examples/quadrant-governance"
         with tempfile.TemporaryDirectory() as tmp:
