@@ -5,3 +5,6 @@ __pycache__/
 *.swp
 .idea/
 .vscode/
+preview/
+_site/
+public-preview/

@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.gif  binary
+*.mp3  binary
+*.svg  text
+
+resources/vendor/** linguist-vendored
