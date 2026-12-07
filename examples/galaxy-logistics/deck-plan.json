@@ -1,0 +1,1235 @@
+{
+  "meta": {
+    "title": "岚衡物流 · 履约周报",
+    "subtitle": "区域 · 分拨 · 服务类型 ｜ 虚构业务数据",
+    "lang": "zh-CN",
+    "theme": "cobalt",
+    "style": "cinematic"
+  },
+  "brief": {
+    "audience": "三大区域运营负责人",
+    "decision": "确定下一次履约复盘的区域和分拨中心，并安排补齐归属数据",
+    "thesis": "华南逾期率 {{south_rate}} 高于另外两个区域。先查晚件最集中的南湾分拨，履约原因待补扫描节点验证。"
+  },
+  "sources": {
+    "weekly": {
+      "path": "parcels.csv",
+      "label": "岚衡物流周度汇总（虚构）",
+      "locator": "去重签收货件按唯一归属和服务类型分组"
+    },
+    "daily": {
+      "path": "daily-parcels.csv",
+      "label": "岚衡物流逐日签收台账（虚构）",
+      "locator": "按签收日汇总，逐区与周表对账"
+    }
+  },
+  "galaxy": {
+    "source": "weekly",
+    "levels": [
+      {
+        "field": "region",
+        "label": "运营区域"
+      },
+      {
+        "field": "hub",
+        "label": "分拨中心"
+      },
+      {
+        "field": "service",
+        "label": "服务类型"
+      }
+    ],
+    "countField": "parcels",
+    "entityLabel": "已签收货件",
+    "totalMetric": "parcel_total",
+    "brand": {
+      "path": "logo.svg",
+      "label": "岚衡物流",
+      "color": "#4CA7FF"
+    }
+  },
+  "metrics": {
+    "parcel_total": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "parcels",
+      "unit": " 票",
+      "expect": 1195
+    },
+    "late_total": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "late_parcels",
+      "unit": " 票",
+      "expect": 89
+    },
+    "unassigned": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": ""
+      },
+      "unit": " 票",
+      "expect": 21
+    },
+    "missing_service": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南",
+        "hub": "珠江分拨",
+        "service": ""
+      },
+      "unit": " 票",
+      "expect": 27
+    },
+    "late_rate": {
+      "op": "share",
+      "args": [
+        "late_total",
+        "parcel_total"
+      ],
+      "unit": "%",
+      "decimals": 1,
+      "expect": 7.4
+    },
+    "nanwan_share_south": {
+      "op": "share",
+      "args": [
+        "nanwan_late",
+        "south_late"
+      ],
+      "unit": "%",
+      "decimals": 1,
+      "expect": 76.8
+    },
+    "east_count": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华东"
+      },
+      "unit": " 票",
+      "expect": 380
+    },
+    "east_late": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华东"
+      },
+      "unit": " 票",
+      "expect": 11
+    },
+    "east_rate": {
+      "op": "share",
+      "args": [
+        "east_late",
+        "east_count"
+      ],
+      "unit": "%",
+      "decimals": 1,
+      "expect": 2.9
+    },
+    "south_count": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南"
+      },
+      "unit": " 票",
+      "expect": 427
+    },
+    "south_late": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华南"
+      },
+      "unit": " 票",
+      "expect": 56
+    },
+    "south_rate": {
+      "op": "share",
+      "args": [
+        "south_late",
+        "south_count"
+      ],
+      "unit": "%",
+      "decimals": 1,
+      "expect": 13.1
+    },
+    "north_count": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华北"
+      },
+      "unit": " 票",
+      "expect": 367
+    },
+    "north_late": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华北"
+      },
+      "unit": " 票",
+      "expect": 20
+    },
+    "north_rate": {
+      "op": "share",
+      "args": [
+        "north_late",
+        "north_count"
+      ],
+      "unit": "%",
+      "decimals": 1,
+      "expect": 5.4
+    },
+    "nanwan_count": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "hub": "南湾分拨"
+      },
+      "unit": " 票",
+      "expect": 223
+    },
+    "nanwan_late": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "hub": "南湾分拨"
+      },
+      "unit": " 票",
+      "expect": 43
+    },
+    "nanwan_rate": {
+      "op": "share",
+      "args": [
+        "nanwan_late",
+        "nanwan_count"
+      ],
+      "unit": "%",
+      "decimals": 1,
+      "expect": 19.3
+    },
+    "zhujiang_count": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "hub": "珠江分拨"
+      },
+      "unit": " 票",
+      "expect": 204
+    },
+    "zhujiang_late": {
+      "source": "weekly",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "hub": "珠江分拨"
+      },
+      "unit": " 票",
+      "expect": 13
+    },
+    "zhujiang_rate": {
+      "op": "share",
+      "args": [
+        "zhujiang_late",
+        "zhujiang_count"
+      ],
+      "unit": "%",
+      "decimals": 1,
+      "expect": 6.4
+    },
+    "north_1123_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-23"
+      },
+      "unit": " 票",
+      "expect": 51
+    },
+    "north_1123_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-23"
+      },
+      "unit": " 票",
+      "expect": 2
+    },
+    "north_1123_rate": {
+      "op": "share",
+      "args": [
+        "north_1123_late",
+        "north_1123_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "north_1124_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-24"
+      },
+      "unit": " 票",
+      "expect": 48
+    },
+    "north_1124_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-24"
+      },
+      "unit": " 票",
+      "expect": 3
+    },
+    "north_1124_rate": {
+      "op": "share",
+      "args": [
+        "north_1124_late",
+        "north_1124_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "north_1125_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-25"
+      },
+      "unit": " 票",
+      "expect": 53
+    },
+    "north_1125_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-25"
+      },
+      "unit": " 票",
+      "expect": 3
+    },
+    "north_1125_rate": {
+      "op": "share",
+      "args": [
+        "north_1125_late",
+        "north_1125_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "north_1126_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-26"
+      },
+      "unit": " 票",
+      "expect": 52
+    },
+    "north_1126_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-26"
+      },
+      "unit": " 票",
+      "expect": 3
+    },
+    "north_1126_rate": {
+      "op": "share",
+      "args": [
+        "north_1126_late",
+        "north_1126_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "north_1127_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-27"
+      },
+      "unit": " 票",
+      "expect": 54
+    },
+    "north_1127_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-27"
+      },
+      "unit": " 票",
+      "expect": 4
+    },
+    "north_1127_rate": {
+      "op": "share",
+      "args": [
+        "north_1127_late",
+        "north_1127_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "north_1128_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-28"
+      },
+      "unit": " 票",
+      "expect": 51
+    },
+    "north_1128_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-28"
+      },
+      "unit": " 票",
+      "expect": 2
+    },
+    "north_1128_rate": {
+      "op": "share",
+      "args": [
+        "north_1128_late",
+        "north_1128_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "north_1129_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-29"
+      },
+      "unit": " 票",
+      "expect": 58
+    },
+    "north_1129_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华北",
+        "date": "2026-11-29"
+      },
+      "unit": " 票",
+      "expect": 3
+    },
+    "north_1129_rate": {
+      "op": "share",
+      "args": [
+        "north_1129_late",
+        "north_1129_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "north_daily_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华北"
+      },
+      "unit": " 票"
+    },
+    "north_daily_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华北"
+      },
+      "unit": " 票"
+    },
+    "south_1123_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-23"
+      },
+      "unit": " 票",
+      "expect": 60
+    },
+    "south_1123_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-23"
+      },
+      "unit": " 票",
+      "expect": 5
+    },
+    "south_1123_rate": {
+      "op": "share",
+      "args": [
+        "south_1123_late",
+        "south_1123_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "south_1124_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-24"
+      },
+      "unit": " 票",
+      "expect": 59
+    },
+    "south_1124_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-24"
+      },
+      "unit": " 票",
+      "expect": 6
+    },
+    "south_1124_rate": {
+      "op": "share",
+      "args": [
+        "south_1124_late",
+        "south_1124_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "south_1125_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-25"
+      },
+      "unit": " 票",
+      "expect": 61
+    },
+    "south_1125_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-25"
+      },
+      "unit": " 票",
+      "expect": 7
+    },
+    "south_1125_rate": {
+      "op": "share",
+      "args": [
+        "south_1125_late",
+        "south_1125_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "south_1126_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-26"
+      },
+      "unit": " 票",
+      "expect": 60
+    },
+    "south_1126_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-26"
+      },
+      "unit": " 票",
+      "expect": 6
+    },
+    "south_1126_rate": {
+      "op": "share",
+      "args": [
+        "south_1126_late",
+        "south_1126_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "south_1127_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-27"
+      },
+      "unit": " 票",
+      "expect": 64
+    },
+    "south_1127_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-27"
+      },
+      "unit": " 票",
+      "expect": 13
+    },
+    "south_1127_rate": {
+      "op": "share",
+      "args": [
+        "south_1127_late",
+        "south_1127_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "south_1128_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-28"
+      },
+      "unit": " 票",
+      "expect": 62
+    },
+    "south_1128_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-28"
+      },
+      "unit": " 票",
+      "expect": 10
+    },
+    "south_1128_rate": {
+      "op": "share",
+      "args": [
+        "south_1128_late",
+        "south_1128_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "south_1129_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-29"
+      },
+      "unit": " 票",
+      "expect": 61
+    },
+    "south_1129_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华南",
+        "date": "2026-11-29"
+      },
+      "unit": " 票",
+      "expect": 9
+    },
+    "south_1129_rate": {
+      "op": "share",
+      "args": [
+        "south_1129_late",
+        "south_1129_count"
+      ],
+      "unit": "%",
+      "decimals": 1
+    },
+    "south_daily_count": {
+      "source": "daily",
+      "op": "sum",
+      "field": "parcels",
+      "where": {
+        "region": "华南"
+      },
+      "unit": " 票"
+    },
+    "south_daily_late": {
+      "source": "daily",
+      "op": "sum",
+      "field": "late_parcels",
+      "where": {
+        "region": "华南"
+      },
+      "unit": " 票"
+    }
+  },
+  "slides": [
+    {
+      "id": "galaxy",
+      "section": "履约全景",
+      "kind": "cover",
+      "layout": "galaxy",
+      "title": "岚衡物流履约周报",
+      "highlight": "履约周报",
+      "lead": "用同一颗粒度找出优先复盘的区域和分拨中心。",
+      "scope": "2026 年 11 月 23–29 日 · 已签收快件 · 虚构验证数据",
+      "claim": "observation",
+      "references": [
+        "weekly"
+      ],
+      "steps": [
+        {
+          "text": "先看全部已签收货件。接下来按运营区域、分拨中心和服务类型逐层查看。"
+        },
+        {
+          "text": "聚焦华南。本周华南有 {{south_count}}签收货件，可继续查看分拨和服务类型。",
+          "focus": "华南",
+          "hold": 5200,
+          "captions": [
+            {
+              "at": 0,
+              "text": "先看华南的归属情况。"
+            },
+            {
+              "at": 1240,
+              "text": "华南本周签收 {{south_count}}，依次可读到分拨与服务类型。"
+            }
+          ]
+        },
+        {
+          "text": "回到全部区域。汇总保留 {{unassigned}}没有区域归属的货件。",
+          "focus": null,
+          "hold": 4400,
+          "captions": [
+            {
+              "at": 0,
+              "text": "回到全部区域。"
+            },
+            {
+              "at": 1240,
+              "text": "汇总保留 {{unassigned}}未归属的货件。"
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "type": "kpis",
+          "items": [
+            {
+              "label": "已签收",
+              "value": "{{parcel_total}}"
+            },
+            {
+              "label": "逾期签收",
+              "value": "{{late_total}}"
+            },
+            {
+              "label": "整体逾期率",
+              "value": "{{late_rate}}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rate",
+      "section": "区域比较",
+      "layout": "split",
+      "title": "华南逾期率 {{south_rate}}，应优先复盘",
+      "highlight": "{{south_rate}}",
+      "lead": "同一周内，华北 {{north_rate}}，华东 {{east_rate}}。",
+      "scope": "2026 年 11 月 23–29 日 · 已签收快件 · 虚构验证数据 · 逾期率＝超承诺时效的货件 ÷ 已签收货件 · 三个有归属的运营区域",
+      "claim": "comparison",
+      "checks": [
+        {
+          "left": "south_rate",
+          "op": ">",
+          "right": "north_rate"
+        },
+        {
+          "left": "south_rate",
+          "op": ">",
+          "right": "east_rate"
+        }
+      ],
+      "steps": [
+        {
+          "text": "先按同一分母定义比较。华南的逾期率高于华北和华东。"
+        },
+        {
+          "text": "华南是 {{south_late}}逾期除以 {{south_count}}签收。未归属货件仍计入全局汇总。"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "rank",
+          "title": "同一口径下的区域逾期率",
+          "decimals": 1,
+          "unit": "%",
+          "max": 15,
+          "items": [
+            {
+              "label": "华东",
+              "value": "east_rate",
+              "color": "blue"
+            },
+            {
+              "label": "华南",
+              "value": "south_rate",
+              "color": "accent"
+            },
+            {
+              "label": "华北",
+              "value": "north_rate",
+              "color": "blue"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "复算用的签收与逾期数量",
+          "step": 2,
+          "columns": [
+            "区域",
+            "已签收",
+            "逾期"
+          ],
+          "rows": [
+            [
+              "华东",
+              "{{east_count}}",
+              "{{east_late}}"
+            ],
+            [
+              "华南",
+              "{{south_count}}",
+              "{{south_late}}"
+            ],
+            [
+              "华北",
+              "{{north_count}}",
+              "{{north_late}}"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daily-trend",
+      "section": "日趋势复盘",
+      "layout": "focus",
+      "title": "11/27 华南日逾期率达 {{south_1127_rate}}",
+      "highlight": "{{south_1127_rate}}",
+      "lead": "同一签收日口径下对比华北和华南，定位华南本周高点。",
+      "scope": "2026/11/23–29 · 华北、华南 · 逾期签收 ÷ 当日签收 · 虚构数据",
+      "claim": "comparison",
+      "checks": [
+        {
+          "left": "north_daily_count",
+          "op": "==",
+          "right": "north_count"
+        },
+        {
+          "left": "north_daily_late",
+          "op": "==",
+          "right": "north_late"
+        },
+        {
+          "left": "south_daily_count",
+          "op": "==",
+          "right": "south_count"
+        },
+        {
+          "left": "south_daily_late",
+          "op": "==",
+          "right": "south_late"
+        },
+        {
+          "left": "south_1127_rate",
+          "op": ">",
+          "right": "south_1123_rate"
+        },
+        {
+          "left": "south_1127_rate",
+          "op": ">",
+          "right": "south_1124_rate"
+        },
+        {
+          "left": "south_1127_rate",
+          "op": ">",
+          "right": "south_1125_rate"
+        },
+        {
+          "left": "south_1127_rate",
+          "op": ">",
+          "right": "south_1126_rate"
+        },
+        {
+          "left": "south_1127_rate",
+          "op": ">",
+          "right": "south_1128_rate"
+        },
+        {
+          "left": "south_1127_rate",
+          "op": ">",
+          "right": "south_1129_rate"
+        }
+      ],
+      "steps": [
+        {
+          "text": "先看华北的逐日基线。叠加华南曲线。11 月 27 日华南为 {{south_1127_late}}逾期、{{south_1127_count}}签收，逾期率 {{south_1127_rate}}。",
+          "hold": 6500,
+          "captions": [
+            {
+              "at": 0,
+              "text": "先看华北的逐日基线。"
+            },
+            {
+              "at": 1750,
+              "text": "叠加华南曲线。"
+            },
+            {
+              "at": 3700,
+              "text": "11/27 华南 {{south_1127_late}}逾期、{{south_1127_count}}签收，逾期率 {{south_1127_rate}}。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "reveal",
+              "target": "daily-rate",
+              "at": 0
+            },
+            {
+              "type": "trace",
+              "target": "daily-rate",
+              "series": 0,
+              "at": 320,
+              "duration": 1180
+            },
+            {
+              "type": "trace",
+              "target": "daily-rate",
+              "series": 1,
+              "at": 1750,
+              "duration": 1320
+            },
+            {
+              "type": "zone",
+              "target": "daily-rate",
+              "start": 4,
+              "end": 4,
+              "at": 3400
+            },
+            {
+              "type": "callout",
+              "target": "daily-rate",
+              "series": 1,
+              "index": 4,
+              "text": "11/27 · {{south_1127_rate}}",
+              "at": 3700
+            }
+          ]
+        },
+        {
+          "text": "华南 11 月 27 日值得优先复查。按分拨调取当日明细，补核扫描时间和承诺时效。",
+          "hold": 4600,
+          "captions": [
+            {
+              "at": 0,
+              "text": "华南 11/27 值得优先复查。"
+            },
+            {
+              "at": 1450,
+              "text": "调取当日分拨明细，补核扫描时间和承诺时效。"
+            }
+          ],
+          "actions": [
+            {
+              "type": "focus-series",
+              "target": "daily-rate",
+              "series": 1,
+              "at": 320
+            },
+            {
+              "type": "reveal",
+              "target": "daily-followup",
+              "at": 1450
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "daily-rate",
+          "type": "line",
+          "title": "逐日逾期率",
+          "categories": [
+            "11/23",
+            "11/24",
+            "11/25",
+            "11/26",
+            "11/27",
+            "11/28",
+            "11/29"
+          ],
+          "unit": "%",
+          "decimals": 1,
+          "max": 25,
+          "series": [
+            {
+              "name": "华北",
+              "values": [
+                "north_1123_rate",
+                "north_1124_rate",
+                "north_1125_rate",
+                "north_1126_rate",
+                "north_1127_rate",
+                "north_1128_rate",
+                "north_1129_rate"
+              ],
+              "color": "blue"
+            },
+            {
+              "name": "华南",
+              "values": [
+                "south_1123_rate",
+                "south_1124_rate",
+                "south_1125_rate",
+                "south_1126_rate",
+                "south_1127_rate",
+                "south_1128_rate",
+                "south_1129_rate"
+              ],
+              "color": "amber"
+            }
+          ]
+        },
+        {
+          "id": "daily-followup",
+          "type": "cards",
+          "step": 2,
+          "items": [
+            {
+              "title": "定位复盘入口",
+              "text": "先核对 11/27 的分拨明细，再解释逾期原因。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub",
+      "section": "分拨定位",
+      "layout": "split",
+      "title": "华南 {{nanwan_share_south}} 的逾期货件归在南湾分拨",
+      "highlight": "{{nanwan_share_south}}",
+      "lead": "这里看的是华南逾期货件构成，分母为华南的 {{south_late}}逾期。",
+      "scope": "2026 年 11 月 23–29 日 · 已签收快件 · 虚构验证数据 · 逾期率＝超承诺时效的货件 ÷ 已签收货件 · 华南辖内两个分拨中心",
+      "claim": "comparison",
+      "checks": [
+        {
+          "left": "nanwan_late",
+          "op": ">",
+          "right": "zhujiang_late"
+        }
+      ],
+      "steps": [
+        {
+          "text": "华南 {{south_late}}逾期中有 {{nanwan_late}}归在南湾分拨。"
+        },
+        {
+          "text": "回到各分拨签收数为分母，南湾逾期率 {{nanwan_rate}}，珠江 {{zhujiang_rate}}。"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "ring",
+          "title": "华南逾期货件的分拨构成",
+          "decimals": 0,
+          "items": [
+            {
+              "label": "南湾分拨",
+              "value": "nanwan_late",
+              "color": "accent"
+            },
+            {
+              "label": "珠江分拨",
+              "value": "zhujiang_late",
+              "color": "slate"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "南湾分拨",
+              "text": "逾期 {{nanwan_late}} / 签收 {{nanwan_count}}，逾期率 {{nanwan_rate}}。"
+            },
+            {
+              "title": "珠江分拨",
+              "text": "逾期 {{zhujiang_late}} / 签收 {{zhujiang_count}}，逾期率 {{zhujiang_rate}}。"
+            }
+          ],
+          "title": "原值与分拨逾期率",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "section": "履约边界",
+      "layout": "grid",
+      "title": "分类残缺和逾期原因需要补核",
+      "highlight": "需要补核",
+      "lead": "汇总可定位复盘先后，逐票节点时间还需补采。",
+      "scope": "2026 年 11 月 23–29 日 · 已签收快件 · 虚构验证数据",
+      "claim": "hypothesis",
+      "references": [
+        "weekly"
+      ],
+      "steps": [
+        {
+          "text": "有 {{unassigned}}未归属区域，另有 {{missing_service}}已归属珠江但未标注服务类型。"
+        },
+        {
+          "text": "需要核对逐票扫描时间、时效承诺和异常原因，判断延误集中在哪个环节。"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "区域未归属",
+              "text": "{{unassigned}}保留在外圈，计入全司签收总量。"
+            },
+            {
+              "title": "服务类型未标注",
+              "text": "{{missing_service}}保留在珠江分拨，不细分到实心节点。"
+            }
+          ],
+          "title": "保留缺失记录"
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "待采字段",
+              "text": "出库、到站、派送、签收的扫描时间戳及承诺时间。"
+            },
+            {
+              "title": "核对规则",
+              "text": "按运单号去重，核对逾期定义后定位耗时最集中的环节。"
+            }
+          ],
+          "title": "逐票验证",
+          "step": 2
+        }
+      ]
+    },
+    {
+      "id": "actions",
+      "section": "复盘安排",
+      "kind": "closing",
+      "title": "先查南湾分拨，再决定流程调整",
+      "highlight": "先查南湾分拨",
+      "lead": "将区域到分拨的判断变成可交付的复核任务。",
+      "steps": [
+        {
+          "text": "先核对南湾的 {{nanwan_late}}逾期记录，再依据实际瓶颈选择改动。"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "actions",
+          "items": [
+            {
+              "title": "补齐扫描链路",
+              "owner": "南湾分拨数据接口人",
+              "due": "复盘前",
+              "acceptance": "列出每票承诺时间、四个关键节点时间与缺失字段。"
+            },
+            {
+              "title": "回查区域和服务归属",
+              "owner": "运单主数据负责人",
+              "due": "下周报前",
+              "acceptance": "记录修复结果并对齐全司和区域签收总量。"
+            },
+            {
+              "title": "确认可改环节",
+              "owner": "华南运营负责人",
+              "due": "复盘结束时",
+              "acceptance": "确认是否具备证据支持调整流程，记下后续验证指标。"
+            }
+          ],
+          "title": "复盘交付"
+        }
+      ]
+    }
+  ]
+}

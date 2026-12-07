@@ -1,4 +1,4 @@
-/* StellarRetail 2026 Omnichannel Revenue & Margin Review — Native English Pack (?lang=en)
+/* Arelquay Retail 2026 Omnichannel Revenue & Margin Review — Native English Pack (?lang=en)
  * Zero-CORS file:// safe · License: MIT */
 (function () {
   "use strict";
@@ -34,7 +34,7 @@
   window.DECK_DATA = {
     theme: "emerald",
     meta: {
-      title: "StellarRetail FY26 Omnichannel Audit",
+      title: "Arelquay Retail FY26 Omnichannel Audit",
       badge: "FY2026 AUDIT",
       subtitle: "6 Business Units · 680 Stores & Dark-Stores · 42.8M Orders Reconciled Across Same-Store & Margin",
       kicker: "CINEVERITAS OMNICHANNEL COMMERCE FLAGSHIP · VOICEOVER & SUBTITLES"
@@ -45,7 +45,7 @@
       l2Label: "Regional Zones",
       leafLabel: "Direct Stores"
     },
-    defaultSource: "Source: StellarRetail 100% Synthetic Benchmark Dataset (POS receipts, Mini-App orders, WMS dispatch logs & audited GL, FY2026 365 days).",
+    defaultSource: "Source: Arelquay Retail 100% Synthetic Benchmark Dataset (POS receipts, Mini-App orders, WMS dispatch logs & audited GL, FY2026 365 days).",
 
     ledgers: [
       { name: "POS & Mini-App Raw Order Lines", val: 42.8, unit: "M", pct: 100, note: "Full-year transaction stream across 680 stores and direct e-commerce" },
@@ -229,7 +229,7 @@
 
   window.VOICE_TIMELINE = {
     "home": [
-      makeCue("Welcome to the StellarRetail fiscal twenty-six audit, tracking six hundred eighty stores and twelve point four million members.", 9500),
+      makeCue("Welcome to the Arelquay Retail fiscal twenty-six audit, tracking six hundred eighty stores and twelve point four million members.", 9500),
       makeCue("Zooming into East Flagship Zone: two hundred ten stores generate one point six four billion net revenue at nineteen point six percent net margin.", 8000),
       makeCue("In Direct Digital Mall, eighty-six hundred thousand Black-Card members renew at seventy-six percent, offsetting public livestream churn.", 8000),
       makeCue("Click the top-right dots anytime to switch themes. Let us start by stripping headline GMV bloat.", 6500)
@@ -320,56 +320,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupEnglishDom);
   else setupEnglishDom();
 
-  window.SLIDE_LIST = [];
-  window.SlideComposer = (function () {
-    function scaffold(container, spec) {
-      var fallbackSrc = (window.DECK_DATA && window.DECK_DATA.defaultSource) || "";
-      var canvasCls = "cd-canvas" + (spec.split ? " is-split" : "") + (spec.compact ? " is-compact" : "");
-      container.innerHTML =
-        '<header class="cd-header">' +
-        (spec.kicker ? '<div class="cd-kicker cd-enter">' + spec.kicker + "</div>" : "") +
-        '<h2 class="cd-title cd-enter cd-blur">' + spec.title + "</h2>" +
-        (spec.lead ? '<p class="cd-lead cd-enter">' + spec.lead + "</p>" : "") +
-        '</header><div class="' + canvasCls + '"></div>' +
-        '<footer class="cd-footnote cd-enter cd-fade-only">' + (spec.source || fallbackSrc) + "</footer>";
-      return container.querySelector(".cd-canvas");
-    }
-    function revealHeader(container) {
-      Animator.reveal(container.querySelectorAll(".cd-header .cd-enter"), { stagger: 120 });
-      Animator.reveal(container.querySelectorAll(".cd-footnote"), { delay: 600 });
-    }
-    function card(heading, caption, widthPx) {
-      var box = Animator.make(
-        "div", "cd-panel cd-enter",
-        '<h3 class="cd-panel-heading">' + heading + '</h3><div class="cd-panel-slot"></div>' +
-        (caption ? '<p class="cd-panel-caption">' + caption + "</p>" : "")
-      );
-      if (widthPx) box.style.width = widthPx + "px";
-      box.bodySlot = box.querySelector(".cd-panel-slot");
-      return box;
-    }
-    function addChapter(spec) {
-      window.SLIDE_LIST.push({
-        id: spec.id, section: spec.section, label: "", backdrop: "chapter", beam: true, className: "is-chapter", holds: [5200],
-        mount: function (container) {
-          container.innerHTML =
-            '<div class="cd-chap-num cd-enter cd-from-left">' + spec.num + '</div><i class="cd-chap-bar"></i>' +
-            '<h2 class="cd-chap-heading cd-enter cd-blur">' + spec.title + "</h2>" +
-            '<div class="cd-chap-metrics cd-enter">' + spec.metricsHtml + "</div>" +
-            '<p class="cd-chap-summary cd-enter">' + spec.summary + "</p>";
-          return [function () {
-            Animator.reveal(container.querySelectorAll(".cd-chap-num"), { delay: 300 });
-            Animator.after(300, function () { container.querySelector(".cd-chap-bar").classList.add("is-visible"); });
-            Animator.reveal(container.querySelectorAll(".cd-chap-heading"), { delay: 540 });
-            Animator.reveal(container.querySelectorAll(".cd-chap-metrics"), { delay: 1020 });
-            Animator.reveal(container.querySelectorAll(".cd-chap-summary"), { delay: 1400 });
-          }];
-        }
-      });
-    }
-    return { scaffold: scaffold, revealHeader: revealHeader, card: card, addChapter: addChapter, register: function (s) { window.SLIDE_LIST.push(s); } };
-  })();
-
   var D = window.DECK_DATA, X = window.DECK_EXTRA;
   var PALETTE = Animator.PALETTE, make = Animator.make, reveal = Animator.reveal, conceal = Animator.conceal, after = Animator.after, rollNumber = Animator.rollNumber;
 
@@ -415,7 +365,7 @@
         '<div class="cd-hero-scrim"></div>' +
         '<div class="cd-hero-block">' +
           '<div class="cd-kicker cd-enter">' + D.meta.kicker + "</div>" +
-          '<h1 class="cd-hero-title cd-enter cd-blur" style="font-size:66px">StellarRetail FY26<br>Margin Audit<small class="cd-num">' + D.meta.badge + "</small></h1>" +
+          '<h1 class="cd-hero-title cd-enter cd-blur" style="font-size:66px">Arelquay Retail FY26<br>Margin Audit<small class="cd-num">' + D.meta.badge + "</small></h1>" +
           '<p class="cd-hero-sub cd-enter">6 Business Units · 680 Stores &amp; Dark-Stores · 12.4M Verified Members<br>Stripping $6.84B Headline GMV Bloat to Isolate Same-Store &amp; Net Margin Truth</p>' +
           '<div class="cd-hero-kpis">' +
             '<div class="cd-enter"><b class="cd-num is-accent" data-v="4.82" data-d="2" data-p="$" data-s="B">$0B</b><span>Audited Net Revenue (Ex-Returns)</span></div>' +
@@ -923,7 +873,7 @@
       el.innerHTML =
         '<h2 class="cd-finale-line cd-enter cd-blur" style="font-size:64px">Store openings and subsidies only rent noise;<br><em>same-store repeat &amp; net margin</em> build enduring retail value.</h2>' +
         '<p class="cd-finale-sub cd-enter">Strip GMV bloat, protect Black-Card households, and flatten P90 delivery tails.</p>' +
-        '<div class="cd-finale-foot cd-enter cd-fade-only">StellarRetail FY2026 Synthetic Benchmark · Powered by CineVeritas (MIT Open-Source Skill)</div>';
+        '<div class="cd-finale-foot cd-enter cd-fade-only">Arelquay Retail FY2026 Synthetic Benchmark · Powered by CineVeritas (MIT Open-Source Skill)</div>';
       return [function () { reveal(el.querySelectorAll(".cd-enter"), { delay: 380, stagger: 320 }); }];
     }
   });

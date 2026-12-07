@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "title": "桥航 SaaS · 收入与存量留存复盘",
+    "subtitle": "2026Q2–Q3 · 帮助销售与客户成功团队排定核查顺序",
+    "lang": "zh-CN",
+    "theme": "cobalt"
+  },
+  "brief": {
+    "audience": "CRO 和客户成功负责人",
+    "decision": "在下季度客户成功团队投入资源前，决定先核查哪个订阅档位",
+    "thesis": "Q3 期末 ARR 增长 {{quarterly_growth}}，季初客户的净收入留存率为 {{q3_nrr}}。成长版的存量 ARR 净减额大于自助版，建议优先核查成长版。"
+  },
+  "sources": {
+    "cohorts": {
+      "path": "cohorts.json",
+      "label": "桥航虚构 ARR 季度明细",
+      "locator": "2026Q2–Q3 × 企业版、成长版、自助版"
+    },
+    "brief": {
+      "path": "brief.md",
+      "label": "复盘任务与口径说明",
+      "locator": "指标定义、销售判断及数据边界"
+    }
+  },
+  "metrics": {
+    "q2_open": {"source":"cohorts","op":"sum","field":"opening_arr","where":{"quarter":"2026Q2"},"unit":"万元","expect":1000},
+    "q2_total": {"source":"cohorts","op":"sum","field":"closing_arr","where":{"quarter":"2026Q2"},"unit":"万元","expect":1116},
+    "q2_existing": {"source":"cohorts","op":"sum","field":"closing_existing_arr","where":{"quarter":"2026Q2"},"unit":"万元","expect":1006},
+    "q3_open": {"source":"cohorts","op":"sum","field":"opening_arr","where":{"quarter":"2026Q3"},"unit":"万元","expect":1116},
+    "q3_total": {"source":"cohorts","op":"sum","field":"closing_arr","where":{"quarter":"2026Q3"},"unit":"万元","expect":1242},
+    "q3_existing": {"source":"cohorts","op":"sum","field":"closing_existing_arr","where":{"quarter":"2026Q3"},"unit":"万元","expect":1090},
+    "q3_new": {"source":"cohorts","op":"sum","field":"new_logo_arr","where":{"quarter":"2026Q3"},"unit":"万元","expect":152},
+    "q3_existing_reconciled": {"op":"difference","args":["q3_total","q3_new"],"unit":"万元","expect":1090},
+    "q3_existing_change": {"op":"difference","args":["q3_existing","q3_open"],"unit":"万元","expect":-26},
+    "quarterly_growth": {"op":"changePct","args":["q3_total","q2_total"],"unit":"%","decimals":1,"expect":11.3},
+    "nrr_threshold": {"op":"share","args":["q3_open","q3_open"],"unit":"%","decimals":1,"expect":100},
+    "q2_nrr": {"op":"share","args":["q2_existing","q2_open"],"unit":"%","decimals":1,"expect":100.6},
+    "q3_nrr": {"op":"share","args":["q3_existing","q3_open"],"unit":"%","decimals":1,"expect":97.7},
+    "enterprise_open": {"source":"cohorts","op":"sum","field":"opening_arr","where":{"quarter":"2026Q3","segment":"企业版"},"unit":"万元","expect":570},
+    "enterprise_existing": {"source":"cohorts","op":"sum","field":"closing_existing_arr","where":{"quarter":"2026Q3","segment":"企业版"},"unit":"万元","expect":592},
+    "enterprise_nrr": {"op":"share","args":["enterprise_existing","enterprise_open"],"unit":"%","decimals":1,"expect":103.9},
+    "enterprise_change": {"op":"difference","args":["enterprise_existing","enterprise_open"],"unit":"万元","expect":22},
+    "growth_open": {"source":"cohorts","op":"sum","field":"opening_arr","where":{"quarter":"2026Q3","segment":"成长版"},"unit":"万元","expect":351},
+    "growth_existing": {"source":"cohorts","op":"sum","field":"closing_existing_arr","where":{"quarter":"2026Q3","segment":"成长版"},"unit":"万元","expect":324},
+    "growth_nrr": {"op":"share","args":["growth_existing","growth_open"],"unit":"%","decimals":1,"expect":92.3},
+    "growth_change": {"op":"difference","args":["growth_existing","growth_open"],"unit":"万元","expect":-27},
+    "self_open": {"source":"cohorts","op":"sum","field":"opening_arr","where":{"quarter":"2026Q3","segment":"自助版"},"unit":"万元","expect":195},
+    "self_existing": {"source":"cohorts","op":"sum","field":"closing_existing_arr","where":{"quarter":"2026Q3","segment":"自助版"},"unit":"万元","expect":174},
+    "self_nrr": {"op":"share","args":["self_existing","self_open"],"unit":"%","decimals":1,"expect":89.2},
+    "self_change": {"op":"difference","args":["self_existing","self_open"],"unit":"万元","expect":-21}
+  },
+  "slides": [
+    {
+      "id": "decision",
+      "section": "议题",
+      "kind": "cover",
+      "title": "下季度续留核查，先从哪一档开始？",
+      "lead": "先对账，再区分净留存率和绝对减额，最后确定下季度的核查顺序。",
+      "scope": "虚构业务案例。每行是一季、一个订阅档位。",
+      "references": ["brief"],
+      "steps": [
+        {"text":"今天只决定一件事，客户成功团队先核查哪个订阅档位。", "hold":4800}
+      ]
+    },
+    {
+      "id": "revenue",
+      "section": "收入对账",
+      "layout": "split",
+      "claim": "comparison",
+      "title": "Q3 期末 ARR 达到 {{q3_total}}，环比增长 {{quarterly_growth}}",
+      "lead": "Q2 期末余额与 Q3 期初余额对齐；新增客户与季初客户分开看。",
+      "scope": "覆盖三个订阅档位。期末 ARR 含新增客户与当季期初客户的期末 ARR。",
+      "checks": [
+        {"left":"q3_total","op":">","right":"q2_total"},
+        {"left":"q3_open","op":"==","right":"q2_total"},
+        {"left":"q3_existing_reconciled","op":"==","right":"q3_existing"}
+      ],
+      "steps": [
+        {"text":"两季期末 ARR 分别是 {{q2_total}} 和 {{q3_total}}。", "hold":5200},
+        {"text":"Q3 的新增客户 ARR 为 {{q3_new}}。扣除后，与季初同一批客户的期末 ARR 为 {{q3_existing}}。", "hold":6500}
+      ],
+      "blocks": [
+        {"type":"bar","title":"按季度看期末 ARR","categories":["2026Q2","2026Q3"],"series":[{"name":"期末 ARR","values":["q2_total","q3_total"],"color":"blue"}],"unit":"万元","caption":"季度末快照，使用共同零点。"},
+        {"type":"table","title":"Q3 期末余额核对","step":2,"columns":["构成","ARR"],"rows":[["季初客户的期末余额","{{q3_existing}}"],["新增客户的期末余额","{{q3_new}}"],["期末合计","{{q3_total}}"]]}
+      ]
+    },
+    {
+      "id": "retention",
+      "section": "续留判断",
+      "layout": "split",
+      "claim": "comparison",
+      "title": "Q3 净收入留存率降至 {{q3_nrr}}",
+      "lead": "用金额合计计算，Q3 季初客户的 ARR 净变动是 {{q3_existing_change}}。",
+      "scope": "每季固定当季期初客户，跨季度的在册客户成员可变。净留存率＝同批客户期末 ARR ÷ 期初 ARR；不包含新增。",
+      "references": ["brief"],
+      "checks": [
+        {"left":"q3_nrr","op":"<","right":"q2_nrr"},
+        {"left":"q3_nrr","op":"<","right":"nrr_threshold"},
+        {"left":"q3_existing","op":"<","right":"q3_open"}
+      ],
+      "steps": [
+        {"text":"每季锁定该季的期初客户。Q2 净收入留存率是 {{q2_nrr}}，Q3 是 {{q3_nrr}}。", "hold":5800},
+        {"text":"Q3 同一批客户的余额从 {{q3_open}} 变为 {{q3_existing}}。这项对账可以核查销售材料的判断。", "hold":6300}
+      ],
+      "blocks": [
+        {"type":"bar","title":"整体净收入留存率与持平线","categories":["2026Q2","2026Q3"],"series":[{"name":"金额加权净留存率","values":["q2_nrr","q3_nrr"],"color":"accent"},{"name":"存量余额持平","values":["nrr_threshold","nrr_threshold"],"color":"slate"}],"unit":"%","decimals":1,"max":120,"caption":"先合计 ARR 再相除，三个订阅档位的百分比不单独取平均。"},
+        {"type":"cards","title":"Q3 存量客户对账","step":2,"items":[{"title":"期初到期末","text":"{{q3_open}} → {{q3_existing}}，净变动 {{q3_existing_change}}。"},{"title":"范围","text":"留存率含同批客户的增购、降档和流失。季度汇总无法识别客户级原因。"}]}
+      ]
+    },
+    {
+      "id": "priority",
+      "section": "续留判断",
+      "layout": "split",
+      "claim": "comparison",
+      "title": "自助版净留存率最低，成长版净减额最大",
+      "lead": "按受影响的 ARR 规模排查，建议先核查成长版，并给自助版单列跟进。",
+      "scope": "2026Q3；每档季初客户的同批期末余额。金额差异包含增购对降档及流失的抵消。",
+      "checks": [
+        {"left":"self_nrr","op":"<","right":"growth_nrr"},
+        {"left":"self_nrr","op":"<","right":"enterprise_nrr"},
+        {"left":"growth_change","op":"<","right":"self_change"},
+        {"left":"growth_change","op":"<","right":"enterprise_change"}
+      ],
+      "steps": [
+        {"text":"先看净留存率，自助版 {{self_nrr}}，低于成长版的 {{growth_nrr}}。", "hold":5700},
+        {"text":"再看金额，成长版的同批客户余额净变动 {{growth_change}}，自助版 {{self_change}}。按金额优先核查成长版。", "hold":6600}
+      ],
+      "blocks": [
+        {"type":"rank","title":"各档位净收入留存率","items":[{"label":"企业版","value":"enterprise_nrr","color":"blue"},{"label":"成长版","value":"growth_nrr","color":"amber"},{"label":"自助版","value":"self_nrr","color":"coral"}],"unit":"%","decimals":1,"max":120,"caption":"先识别相对收缩更明显的档位。"},
+        {"type":"table","title":"各档位存量 ARR 规模","step":2,"columns":["档位","期初","期末同批","净变动"],"rows":[["企业版","{{enterprise_open}}","{{enterprise_existing}}","{{enterprise_change}}"],["成长版","{{growth_open}}","{{growth_existing}}","{{growth_change}}"],["自助版","{{self_open}}","{{self_existing}}","{{self_change}}"]],"caption":"净变动为期末同批 ARR 减期初 ARR。"}
+      ]
+    },
+    {
+      "id": "review",
+      "section": "核查行动",
+      "kind": "closing",
+      "layout": "focus",
+      "title": "先核查成长版的续留减额",
+      "lead": "取得客户级续约、降档与交付记录后，再决定是否调整服务投入。",
+      "scope": "以下为拟定核查计划，季度汇总只用于排定核查顺序。",
+      "references": ["brief"],
+      "steps": [
+        {"text":"第一轮核查对齐成长版 ARR 明细，单列增购、降档与流失。", "hold":4900},
+        {"text":"自助版并行追踪。两次核查都汇总缺失原因，再由 CRO 复核投入顺序。", "hold":5300}
+      ],
+      "blocks": [
+        {"type":"actions","items":[{"title":"核对成长版客户级减额","owner":"客户成功负责人、营收运营","due":"下季度第 2 周","acceptance":"逐户桥接表与 {{growth_change}} 的净变动一致；登记未归因余额。"}]},
+        {"type":"actions","step":2,"items":[{"title":"复核自助版与投入顺序","owner":"自助增长负责人、CRO","due":"下季度第 4 周","acceptance":"用同一口径复算自助版净留存；提交两档优先级和待补证据。"}]}
+      ]
+    }
+  ]
+}

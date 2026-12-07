@@ -1,13 +1,13 @@
-/* 智穹智能 (AetherAI) 2026 企业级 AI Agent 生产落地与推理经济学审计 — 离线主数据层
+/* 绎衡矩阵 (Kintavrel AI) 2026 企业级 AI Agent 生产落地与推理经济学审计 — 离线主数据层
  * 声明：100% 虚构合成测试数据集 (Synthetic Benchmark Dataset)，仅用于展示开源引擎能力，与任何真实企业无关
  * License: MIT */
 window.DECK_DATA = {
   theme: "violet",
   meta: {
-    title: "智穹智能 2026 企业级 AI Agent 生产落地与推理经济学审计",
+    title: "绎衡矩阵 2026 企业级 AI Agent 生产落地与推理经济学审计",
     badge: "AI AUDIT",
     subtitle: "6 大行业 Agent 云 · 1,860 家企业租户 · 428 亿月度网关 Token 对账与成本重构",
-    kicker: "AETHER-AI · 2026 PRODUCTION AGENT & TOKEN ECONOMICS BENCHMARK"
+    kicker: "KINTAVREL AI · 2026 PRODUCTION AGENT & TOKEN ECONOMICS BENCHMARK"
   },
   cosmos: {
     emblem: "AI26",
@@ -16,7 +16,7 @@ window.DECK_DATA = {
     l3Label: "工作流簇",
     leafLabel: "生产 Agent 实例"
   },
-  defaultSource: "口径声明：智穹智能（AetherAI）纯虚构合成测试数据集（6 大行业云 · 12 交付集群 · FY2026 审计模拟），如有雷同纯属巧合",
+  defaultSource: "口径声明：绎衡矩阵（Kintavrel AI）纯虚构合成测试数据集（6 大行业云 · 12 交付集群 · FY2026 审计模拟），如有雷同纯属巧合",
 
   /* 1. 审计底盘与四套台账对齐水位 */
   ledgerScope: {

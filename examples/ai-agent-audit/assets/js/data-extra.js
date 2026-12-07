@@ -1,8 +1,8 @@
-/* 智穹智能 (AetherAI) 2026 扩展拓扑与 12 大交付集群多维重排矩阵 — 离线扩展层
+/* 绎衡矩阵 (Kintavrel AI) 2026 扩展拓扑与 12 大交付集群多维重排矩阵 — 离线扩展层
  * 声明：100% 虚构合成测试数据集 (Synthetic Benchmark Dataset)
  * License: MIT */
 window.DECK_EXTRA = {
-  /* 6 大行业 Agent 云 -> 32 个场景套件 -> 12,400 个活跃 Agent 实例 */
+  /* 6 大行业 Agent 云 -> 31 个场景套件 -> 12,400 个活跃 Agent 实例 */
   hierarchy: [
     {
       name: "全渠道客服云",

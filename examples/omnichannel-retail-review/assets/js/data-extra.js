@@ -59,7 +59,7 @@ window.DECK_EXTRA = {
       headline: "40 个体验店/专柜 · 净营收 2.1 亿",
       detail: "2 个业务线 · 自有品牌毛利率 34.2%",
       children: [
-        { name: "星澜鲜食工坊", weight: 26 },
+        { name: "栖尺鲜食工坊", weight: 26 },
         { name: "全球精选免税", weight: 14 },
       ],
     },

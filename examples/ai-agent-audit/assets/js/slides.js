@@ -1,80 +1,6 @@
-/* 智穹智能 (AetherAI) 2026 企业级 AI Agent 生产落地与推理经济学审计 — 18 页 45 步叙事编排
+/* 绎衡矩阵 (Kintavrel AI) 2026 企业级 AI Agent 生产落地与推理经济学审计 — 18 页 45 步叙事编排
  * 洁净室开源示例 (Clean-Room Synthetic AI Showcase) · License: MIT */
 if (!window.__CD_LANG_EN) {
-window.SLIDE_LIST = [];
-
-window.SlideComposer = (function () {
-  "use strict";
-
-  function scaffold(container, spec) {
-    const fallbackSrc = (window.DECK_DATA && window.DECK_DATA.defaultSource) || "";
-    const canvasCls = "cd-canvas" + (spec.split ? " is-split" : "") + (spec.compact ? " is-compact" : "");
-    container.innerHTML =
-      '<header class="cd-header">' +
-      (spec.kicker ? '<div class="cd-kicker cd-enter">' + spec.kicker + "</div>" : "") +
-      '<h2 class="cd-title cd-enter cd-blur">' + spec.title + "</h2>" +
-      (spec.lead ? '<p class="cd-lead cd-enter">' + spec.lead + "</p>" : "") +
-      '</header><div class="' + canvasCls + '"></div>' +
-      '<footer class="cd-footnote cd-enter cd-fade-only">' + (spec.source || fallbackSrc) + "</footer>";
-    return container.querySelector(".cd-canvas");
-  }
-
-  function revealHeader(container) {
-    Animator.reveal(container.querySelectorAll(".cd-header .cd-enter"), { stagger: 120 });
-    Animator.reveal(container.querySelectorAll(".cd-footnote"), { delay: 620 });
-  }
-
-  function card(heading, caption, widthPx) {
-    const box = Animator.make(
-      "div",
-      "cd-panel cd-enter",
-      '<h3 class="cd-panel-heading">' + heading + '</h3><div class="cd-panel-slot"></div>' +
-      (caption ? '<p class="cd-panel-caption">' + caption + "</p>" : "")
-    );
-    if (widthPx) box.style.width = widthPx + "px";
-    box.bodySlot = box.querySelector(".cd-panel-slot");
-    return box;
-  }
-
-  function addChapter(spec) {
-    window.SLIDE_LIST.push({
-      id: spec.id,
-      section: spec.section,
-      label: "",
-      backdrop: "chapter",
-      beam: true,
-      className: "is-chapter",
-      holds: [5400],
-      mount: function (container) {
-        container.innerHTML =
-          '<div class="cd-chap-num cd-enter cd-from-left">' + spec.num + "</div>" +
-          '<i class="cd-chap-bar"></i>' +
-          '<h2 class="cd-chap-heading cd-enter cd-blur">' + spec.title + "</h2>" +
-          '<div class="cd-chap-metrics cd-enter">' + spec.metricsHtml + "</div>" +
-          '<p class="cd-chap-summary cd-enter">' + spec.summary + "</p>";
-        return [
-          function () {
-            Animator.reveal(container.querySelectorAll(".cd-chap-num"), { delay: 280 });
-            Animator.after(280, function () {
-              const bar = container.querySelector(".cd-chap-bar");
-              if (bar) bar.classList.add("is-visible");
-            });
-            Animator.reveal(container.querySelectorAll(".cd-chap-heading"), { delay: 520 });
-            Animator.reveal(container.querySelectorAll(".cd-chap-metrics"), { delay: 980 });
-            Animator.reveal(container.querySelectorAll(".cd-chap-summary"), { delay: 1360 });
-          }
-        ];
-      }
-    });
-  }
-
-  function register(slideSpec) {
-    window.SLIDE_LIST.push(slideSpec);
-  }
-
-  return { scaffold, revealHeader, card, addChapter, register };
-})();
-
 (function () {
   "use strict";
   const D = window.DECK_DATA;
@@ -133,7 +59,7 @@ window.SlideComposer = (function () {
         '<div class="cd-hero-scrim"></div>' +
         '<div class="cd-hero-block">' +
           '<div class="cd-kicker cd-enter">' + D.meta.kicker + "</div>" +
-          '<h1 class="cd-hero-title cd-enter cd-blur">智穹智能 2026<br>推理与闭环审计<small class="cd-num">' + D.meta.badge + "</small></h1>" +
+          '<h1 class="cd-hero-title cd-enter cd-blur">绎衡矩阵 2026<br>推理与闭环审计<small class="cd-num">' + D.meta.badge + "</small></h1>" +
           '<p class="cd-hero-sub cd-enter">' + D.meta.subtitle + "</p>" +
           '<div class="cd-hero-kpis">' +
             '<div class="cd-enter"><b class="cd-num is-accent">428 亿</b><span>Q4 月均网关原始 Token</span></div>' +
@@ -1178,7 +1104,7 @@ window.SlideComposer = (function () {
         '<div class="cd-kicker cd-enter" style="margin-bottom:18px">' + D.finale.kicker + "</div>" +
         '<h2 class="cd-finale-line cd-enter cd-blur">' + D.finale.headline + "</h2>" +
         '<p class="cd-finale-sub cd-enter">' + D.finale.subline + "</p>" +
-        '<div class="cd-finale-foot cd-enter cd-fade-only">智穹智能 FY2026 虚构测试集 · Powered by CineVeritas · 真影 (MIT Open-Source Skill)</div>';
+        '<div class="cd-finale-foot cd-enter cd-fade-only">绎衡矩阵 FY2026 虚构测试集 · Powered by CineVeritas · 真影 (MIT Open-Source Skill)</div>';
       return [
         function () {
           reveal(el.querySelectorAll(".cd-enter"), { delay: 340, stagger: 220 });

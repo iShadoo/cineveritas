@@ -1,8 +1,8 @@
-/* 星澜零售（StellarRetail）2026 年度经营复盘 · 100% 虚构测试数据集（用于全面验证开源版 Cinematic Data Deck 引擎） */
+/* 栖尺零售（Arelquay Retail）2026 年度经营复盘 · 100% 虚构测试数据集（用于全面验证开源版 Cinematic Data Deck 引擎） */
 window.DECK_DATA = {
   theme: "emerald",
   meta: {
-    title: "星澜零售 2026 全渠道经营复盘",
+    title: "栖尺零售 2026 全渠道经营复盘",
     badge: "FY2026 · 审计版",
     subtitle: "6 大业务群 680 家门店 · 4,280 万笔订单清洗、存量同店同比与履约极差穿透",
     kicker: "OPEN-SOURCE SKILL FULL TEST DECK · 配音与句级字幕",
@@ -13,7 +13,7 @@ window.DECK_DATA = {
     l2Label: "省级战区",
     leafLabel: "直营门店",
   },
-  defaultSource: "来源：星澜零售虚构测试数据集（POS 收银台账、小程序订单库、WMS 仓配日志与财务核销底表，FY2026 全年 365 天）。",
+  defaultSource: "来源：栖尺零售虚构测试数据集（POS 收银台账、小程序订单库、WMS 仓配日志与财务核销底表，FY2026 全年 365 天）。",
 
   /* 第一幕：多源底表规模 */
   ledgers: [

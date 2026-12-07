@@ -1,0 +1,182 @@
+{
+  "meta": {
+    "title": "临屿工厂调度简报",
+    "subtitle": "W45–W47 · 三条产线 · 虚构流程验证案例",
+    "lang": "zh-CN",
+    "theme": "amber"
+  },
+  "brief": {
+    "audience": "生产经理和跨班组复盘参与人",
+    "decision": "本周只安排一次跨班组复盘，确定优先产线和现场补采内容",
+    "thesis": "先查装配线。W47 停机率在三条线中最高，同线报废率也较 W45 上升。新设备是否参与仍待核查。"
+  },
+  "sources": {
+    "weekly": {
+      "path": "shift-report.md",
+      "label": "临屿工厂生产周报（虚构）",
+      "locator": "表 1 和末段备注 · W45–W47"
+    }
+  },
+  "metrics": {
+    "weeks": {"source":"weekly","op":"distinct","field":"week","unit":" 周","expect":3},
+    "lines": {"source":"weekly","op":"distinct","field":"line","unit":" 条产线","expect":3},
+    "rows": {"source":"weekly","op":"count","unit":" 条周记录","expect":9},
+
+    "inj_p45": {"source":"weekly","op":"sum","field":"planned_hours","where":{"week":"W45","line":"注塑线"},"unit":" 机时","expect":160},
+    "inj_p46": {"source":"weekly","op":"sum","field":"planned_hours","where":{"week":"W46","line":"注塑线"},"unit":" 机时","expect":160},
+    "inj_p47": {"source":"weekly","op":"sum","field":"planned_hours","where":{"week":"W47","line":"注塑线"},"unit":" 机时","expect":160},
+    "inj_d45": {"source":"weekly","op":"sum","field":"downtime_hours","where":{"week":"W45","line":"注塑线"},"unit":" 机时","expect":9},
+    "inj_d46": {"source":"weekly","op":"sum","field":"downtime_hours","where":{"week":"W46","line":"注塑线"},"unit":" 机时","expect":8},
+    "inj_d47": {"source":"weekly","op":"sum","field":"downtime_hours","where":{"week":"W47","line":"注塑线"},"unit":" 机时","expect":8},
+
+    "ass_p45": {"source":"weekly","op":"sum","field":"planned_hours","where":{"week":"W45","line":"装配线"},"unit":" 机时","expect":140},
+    "ass_p46": {"source":"weekly","op":"sum","field":"planned_hours","where":{"week":"W46","line":"装配线"},"unit":" 机时","expect":140},
+    "ass_p47": {"source":"weekly","op":"sum","field":"planned_hours","where":{"week":"W47","line":"装配线"},"unit":" 机时","expect":140},
+    "ass_d45": {"source":"weekly","op":"sum","field":"downtime_hours","where":{"week":"W45","line":"装配线"},"unit":" 机时","expect":6},
+    "ass_d46": {"source":"weekly","op":"sum","field":"downtime_hours","where":{"week":"W46","line":"装配线"},"unit":" 机时","expect":12},
+    "ass_d47": {"source":"weekly","op":"sum","field":"downtime_hours","where":{"week":"W47","line":"装配线"},"unit":" 机时","expect":18},
+
+    "pack_p45": {"source":"weekly","op":"sum","field":"planned_hours","where":{"week":"W45","line":"包装线"},"unit":" 机时","expect":120},
+    "pack_p46": {"source":"weekly","op":"sum","field":"planned_hours","where":{"week":"W46","line":"包装线"},"unit":" 机时","expect":120},
+    "pack_p47": {"source":"weekly","op":"sum","field":"planned_hours","where":{"week":"W47","line":"包装线"},"unit":" 机时","expect":120},
+    "pack_d45": {"source":"weekly","op":"sum","field":"downtime_hours","where":{"week":"W45","line":"包装线"},"unit":" 机时","expect":4},
+    "pack_d46": {"source":"weekly","op":"sum","field":"downtime_hours","where":{"week":"W46","line":"包装线"},"unit":" 机时","expect":5},
+    "pack_d47": {"source":"weekly","op":"sum","field":"downtime_hours","where":{"week":"W47","line":"包装线"},"unit":" 机时","expect":4},
+
+    "inj_r45": {"op":"share","args":["inj_d45","inj_p45"],"unit":"%","decimals":1,"expect":5.6},
+    "inj_r46": {"op":"share","args":["inj_d46","inj_p46"],"unit":"%","decimals":1,"expect":5.0},
+    "inj_r47": {"op":"share","args":["inj_d47","inj_p47"],"unit":"%","decimals":1,"expect":5.0},
+    "ass_r45": {"op":"share","args":["ass_d45","ass_p45"],"unit":"%","decimals":1,"expect":4.3},
+    "ass_r46": {"op":"share","args":["ass_d46","ass_p46"],"unit":"%","decimals":1,"expect":8.6},
+    "ass_r47": {"op":"share","args":["ass_d47","ass_p47"],"unit":"%","decimals":1,"expect":12.9},
+    "pack_r45": {"op":"share","args":["pack_d45","pack_p45"],"unit":"%","decimals":1,"expect":3.3},
+    "pack_r46": {"op":"share","args":["pack_d46","pack_p46"],"unit":"%","decimals":1,"expect":4.2},
+    "pack_r47": {"op":"share","args":["pack_d47","pack_p47"],"unit":"%","decimals":1,"expect":3.3},
+    "ass_downtime_delta": {"op":"difference","args":["ass_r47","ass_r45"],"unit":" 个百分点","decimals":1,"expect":8.6},
+
+    "ass_s45": {"source":"weekly","op":"sum","field":"scrap_units","where":{"week":"W45","line":"装配线"},"unit":" 件","expect":150},
+    "ass_s46": {"source":"weekly","op":"sum","field":"scrap_units","where":{"week":"W46","line":"装配线"},"unit":" 件","expect":195},
+    "ass_s47": {"source":"weekly","op":"sum","field":"scrap_units","where":{"week":"W47","line":"装配线"},"unit":" 件","expect":287},
+    "ass_o45": {"source":"weekly","op":"sum","field":"output_units","where":{"week":"W45","line":"装配线"},"unit":" 件","expect":8200},
+    "ass_o46": {"source":"weekly","op":"sum","field":"output_units","where":{"week":"W46","line":"装配线"},"unit":" 件","expect":7900},
+    "ass_o47": {"source":"weekly","op":"sum","field":"output_units","where":{"week":"W47","line":"装配线"},"unit":" 件","expect":7350},
+    "ass_srate45": {"op":"share","args":["ass_s45","ass_o45"],"unit":"%","decimals":1,"expect":1.8},
+    "ass_srate46": {"op":"share","args":["ass_s46","ass_o46"],"unit":"%","decimals":1,"expect":2.5},
+    "ass_srate47": {"op":"share","args":["ass_s47","ass_o47"],"unit":"%","decimals":1,"expect":3.9},
+    "ass_scrap_delta": {"op":"difference","args":["ass_srate47","ass_srate45"],"unit":" 个百分点","decimals":1,"expect":2.1}
+  },
+  "slides": [
+    {
+      "id":"dispatch",
+      "kind":"cover",
+      "section":"生产调度会",
+      "title":"本周跨班组复盘先查装配线",
+      "highlight":"先查装配线",
+      "lead":"W47 装配线停机率在三条线中最高，报废率也较 W45 上升。会上要确定第一轮记录怎么补。",
+      "scope":"W45–W47 · 注塑线、装配线、包装线 · 虚构演示数据",
+      "steps":[{"text":"本周复盘优先看装配线。接下来比较同口径的停机和报废，再明确补采什么。","hold":9000}],
+      "blocks":[{"type":"kpis","title":"本轮周报覆盖","items":[
+        {"label":"周次","value":"{{weeks}}"},
+        {"label":"产线","value":"{{lines}}"},
+        {"label":"产线 × 周","value":"{{rows}}"}
+      ]}]
+    },
+    {
+      "id":"downtime",
+      "section":"优先依据",
+      "layout":"split",
+      "title":"装配线停机率由 {{ass_r45}} 升至 {{ass_r47}}",
+      "highlight":"{{ass_r47}}",
+      "lead":"装配线各周计划机时均为 {{ass_p47}}，W47 停机率高于另两条线。",
+      "claim":"comparison",
+      "scope":"W45–W47 · 注塑线、装配线、包装线 · 停机机时 ÷ 计划机时",
+      "checks":[
+        {"left":"ass_p45","op":"==","right":"ass_p46"},
+        {"left":"ass_p47","op":"==","right":"ass_p46"},
+        {"left":"ass_r47","op":">","right":"ass_r45"},
+        {"left":"ass_r47","op":">","right":"inj_r47"},
+        {"left":"ass_r47","op":">","right":"pack_r47"}
+      ],
+      "steps":[
+        {"text":"先看各线的周趋势。装配线计划机时保持 {{ass_p47}}，停机率从 {{ass_r45}} 升到 {{ass_r47}}。","hold":9000},
+        {"text":"再对比最近一周。装配线高于注塑线的 {{inj_r47}} 和包装线的 {{pack_r47}}，复盘先放在这里。","hold":10000}
+      ],
+      "blocks":[
+        {"type":"line","title":"同一口径下的各线停机率","categories":["W45","W46","W47"],"unit":"%","decimals":1,"max":15,
+          "series":[
+            {"name":"装配线","values":["ass_r45","ass_r46","ass_r47"],"color":"accent"},
+            {"name":"注塑线","values":["inj_r45","inj_r46","inj_r47"],"color":"blue"},
+            {"name":"包装线","values":["pack_r45","pack_r46","pack_r47"],"color":"slate"}
+          ],
+          "caption":"装配线停机从 {{ass_d45}} 增至 {{ass_d47}}，停机率增加 {{ass_downtime_delta}}。"},
+        {"type":"rank","title":"W47 三条线的停机率","step":2,"unit":"%","decimals":1,"max":15,
+          "items":[
+            {"label":"装配线","value":"ass_r47","color":"accent"},
+            {"label":"注塑线","value":"inj_r47","color":"blue"},
+            {"label":"包装线","value":"pack_r47","color":"slate"}
+          ]}
+      ]
+    },
+    {
+      "id":"scrap",
+      "section":"优先依据",
+      "layout":"split",
+      "title":"装配线报废率同期升至 {{ass_srate47}}",
+      "highlight":"{{ass_srate47}}",
+      "lead":"W45 为 {{ass_srate45}}。停机和报废同期变动，复盘时应分别核查。",
+      "claim":"comparison",
+      "scope":"仅装配线 · W45–W47 · 报废件数 ÷ 含报废件的总产量",
+      "checks":[
+        {"left":"ass_srate47","op":">","right":"ass_srate45"},
+        {"left":"ass_s47","op":">","right":"ass_s45"},
+        {"left":"ass_o47","op":"<","right":"ass_o45"}
+      ],
+      "steps":[
+        {"text":"装配线报废率从 {{ass_srate45}} 升到 {{ass_srate47}}，变化是 {{ass_scrap_delta}}。","hold":8500},
+        {"text":"展开原值，可以同时看到报废件数增加和总产量下降。班组需要分别解释这两项。","hold":8500}
+      ],
+      "blocks":[
+        {"type":"bar","title":"装配线的周报废率","categories":["W45","W46","W47"],"unit":"%","decimals":1,"max":5,
+          "series":[{"name":"报废率","values":["ass_srate45","ass_srate46","ass_srate47"],"color":"accent"}]},
+        {"type":"table","step":2,"title":"原值复核","columns":["周次","报废件数","含报废件的当周总产量"],
+          "rows":[
+            ["W45","{{ass_s45}}","{{ass_o45}}"],
+            ["W46","{{ass_s46}}","{{ass_o46}}"],
+            ["W47","{{ass_s47}}","{{ass_o47}}"]
+          ]}
+      ]
+    },
+    {
+      "id":"equipment-check",
+      "section":"归因待核",
+      "layout":"grid",
+      "title":"新设备是否参与了这轮停机？",
+      "claim":"hypothesis",
+      "references":["weekly"],
+      "scope":"覆盖三条线的周汇总及周报末段转述",
+      "lead":"班组群把停机归因于上月换机。现有表格能定位优先核查的产线，缺少把停机和换机对齐的字段。",
+      "steps":[
+        {"text":"周报只支持比较产线周汇总。班组提到新设备，现有记录不足以验证这条解释。","hold":8200},
+        {"text":"需要把设备编号和换机时点，与同设备的停机事件、班次和产品组合对齐。","hold":8300}
+      ],
+      "blocks":[
+        {"type":"cards","title":"现在能观察到","items":[{"title":"按产线定位变化","text":"装配线 W47 停机率为 {{ass_r47}}，报废率为 {{ass_srate47}}。统计粒度为产线周合计。"}]},
+        {"type":"cards","step":2,"title":"检验说法需要记录","items":[{"title":"按设备和批次对齐","text":"补采设备编号、换机时间、停机起止和原因类型，以及同时间窗的班次、产品与批次。"}]}
+      ]
+    },
+    {
+      "id":"investigation",
+      "kind":"closing",
+      "section":"复盘安排",
+      "title":"本周先复盘装配线",
+      "lead":"以一张能对齐工单、设备事件和批次的记录表作为第一轮产出。",
+      "claim":"target",
+      "steps":[{"text":"本周只安排一次跨班组复盘，优先装配线。确认停机时点和原因分类，再对齐换机及对应批次。","hold":9800}],
+      "blocks":[{"type":"actions","items":[
+        {"title":"整理逐次停机记录","owner":"装配班组与设备维修","due":"复盘前","acceptance":"列出 W45–W47 每次停机的起止、设备编号、原因，并与周汇总对账。"},
+        {"title":"对齐换机与生产批次","owner":"设备维修与质量组","due":"复盘现场","acceptance":"按设备和时间对齐换机单、班次与产品批次。保留未匹配项供下一轮核查。"},
+        {"title":"确定后续验证","owner":"生产经理","due":"复盘结束时","acceptance":"记录哪些原因有证据、哪些待核，并明确下一班次需要观察的指标。"}
+      ]}]
+    }
+  ]
+}
