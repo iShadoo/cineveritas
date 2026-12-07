@@ -231,7 +231,7 @@ Click any preview below to launch the live interactive stage in your browser via
       </p>
     </td>
     <td width="50%" valign="top">
-      <a href="./examples/quadrant-governance">
+      <a href="https://ishadoo.github.io/cineveritas/examples/quadrant-governance/">
         <img src="./assets/previews/quadrant-showcase.jpg" alt="NebulaTech 2x2 Quadrant Governance & Drill-Down CSV Ledger" width="100%" />
       </a>
       <h4>04 · NebulaTech AI-Native Quadrant Governance &amp; Verification Ledger</h4>
@@ -240,11 +240,13 @@ Click any preview below to launch the live interactive stage in your browser via
       <p>
         <code>cineveritas build --plan examples/quadrant-governance/deck-plan.json --out ./preview/qg --overwrite</code><br/>
         <a href="./examples/quadrant-governance">Browse Declarative Plan &amp; Synthetic CSVs</a> &nbsp;|&nbsp;
-        <a href="https://ishadoo.github.io/cineveritas/?lang=en"><b>👉 Open Showcase Hub</b></a>
+        <a href="https://ishadoo.github.io/cineveritas/examples/quadrant-governance/"><b>▶ Launch Live Deck</b></a>
       </p>
     </td>
   </tr>
 </table>
+
+> 🌌 Also live: **[Lanheng Logistics 3D Fulfillment Galaxy](https://ishadoo.github.io/cineveritas/examples/galaxy-logistics/)** — compiled from [`examples/galaxy-logistics`](./examples/galaxy-logistics) (every particle is one synthetic parcel).
 
 > **Synthetic Data Disclaimer**: All entities (*Sevrinoxel Cloud*, *Kintavrel AI*, *Arelquay Retail*, *NebulaTech*) and records in `examples/` are **fully synthetic benchmarks** generated solely to demonstrate the CineVeritas compiler. Any resemblance to real organizations, people, or brands is coincidental.
 

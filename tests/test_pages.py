@@ -10,7 +10,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEMOS = ("ai-agent-audit", "omnichannel-retail-review", "saas-quickstart", "galaxy-logistics")
+DEMOS = ("ai-agent-audit", "omnichannel-retail-review", "saas-quickstart", "galaxy-logistics", "quadrant-governance")
 
 
 class StagePagesTest(unittest.TestCase):
@@ -22,7 +22,7 @@ class StagePagesTest(unittest.TestCase):
         self.repo.mkdir()
         for name in ("index.html", "LICENSE"):
             shutil.copyfile(ROOT / name, self.repo / name)
-        for name in ("assets", "resources", "scripts", *(f"examples/{demo}" for demo in DEMOS)):
+        for name in ("assets", "resources", "scripts", "playbooks", *(f"examples/{demo}" for demo in DEMOS)):
             shutil.copytree(ROOT / name, self.repo / name, ignore=shutil.ignore_patterns("__pycache__"))
 
     def run_stage(self):
@@ -44,7 +44,7 @@ class StagePagesTest(unittest.TestCase):
         self.site.mkdir()
         staged = self.run_stage()
         self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
-        self.assertEqual(len([path for path in self.site.rglob("*") if path.is_file()]), 60)
+        self.assertEqual(len([path for path in self.site.rglob("*") if path.is_file()]), 74)
         self.assertEqual({p.name for p in (self.site / "examples").iterdir()}, set(DEMOS))
         for name in canaries:
             self.assertFalse((self.site / name).exists(), name)
@@ -58,6 +58,10 @@ class StagePagesTest(unittest.TestCase):
             self.assertFalse((deck / "parcels.csv").exists())
             self.assertFalse((deck / "daily-parcels.csv").exists())
             self.assertFalse((deck / "logo.svg").exists())
+            self.assertFalse((deck / "employees.csv").exists())
+        governance_data = (self.site / "examples/quadrant-governance/assets/js/data.js").read_text(encoding="utf-8")
+        self.assertNotIn("private_demo_tier", governance_data)
+        self.assertNotIn("PRIVATE-DEMO-", governance_data)
         runtime = self.site / "examples/galaxy-logistics/assets/js"
         self.assertTrue((runtime / "galaxy-logo.js").is_file())
         self.assertTrue((runtime / "vendor/three.min.js").is_file())
