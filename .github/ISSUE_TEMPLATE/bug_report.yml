@@ -1,0 +1,40 @@
+name: Bug report
+description: Something compiles, plays, or audits incorrectly
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Never attach real company data or personal information.** Please reduce the problem to a synthetic table.
+        Security issues → see SECURITY.md (private reporting).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Expected vs. actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Command(s) run and a minimal synthetic `deck-plan.json` / source table.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CineVeritas version / commit
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, browser (and agent, e.g. Claude Code / Antigravity / Cursor / Codex, if relevant)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / audit output
+      render: text

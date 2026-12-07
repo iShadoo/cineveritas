@@ -13,9 +13,9 @@ Every Pull Request triggers our automated CI gate ([`.github/workflows/ci.yml`](
 1. **Zero-CORS `file://` Guarantee（零跨域离线直开）**
    - **Forbidden**: `<script type="module">`, `import`/`export` syntax in browser scripts, `fetch()` / `XMLHttpRequest` for local files, or any external CDN `<script>` / `<link>` URLs (`http://` or `https://`).
    - All runtime modules and data must mount onto `window` namespaces via standard classic `<script>` tags.
-2. **Zero Third-Party Runtime Libraries（零第三方前端依赖）**
-   - Do not bundle minified third-party libraries (e.g., Chart.js, ECharts, D3, Three.js, Tailwind). New chart primitives in `resources/plot-kit.js` must use clean, native SVG or HTML5 2D Canvas.
-   - Python helper scripts in `scripts/` must rely strictly on the **Python 3.9+ standard library** for core scaffolding, timeline compilation, and auditing.
+2. **Local Runtime and Third-Party Notices（本地运行与第三方许可）**
+   - Use native SVG or Canvas for chart primitives. Branded data galaxies use the bundled Three.js r147 build for WebGL extrusion. Keep the unmodified build and its full MIT notice together. See [runtime provenance and notices](references/runtime-provenance.md).
+   - Python helper scripts in `scripts/` must rely strictly on the **Python 3.10+ standard library** for core scaffolding, timeline compilation, and auditing.
 3. **Deterministic Generation-Guarded Animations（代际令牌防动画串台）**
    - Never use raw `window.setTimeout` or unguarded `requestAnimationFrame` loops inside slides or chart primitives. Always route animations through `Animator.animate()` and `Animator.after()` so backward stepping (`←`) and instant deep-links (`#s5.2`) remain leak-free.
 4. **100% Slide-to-Timeline Parity（幻灯片与字幕步数严格对齐）**
@@ -29,6 +29,8 @@ We warmly welcome new domain showcases under `examples/<domain-name>/` (e.g., he
 
 - **100% Synthetic or Public-Domain Datasets Only（仅限纯虚构或公开可商用数据）**: Never include real internal company metrics, customer PII, confidential business numbers, or proprietary brand logos. Explicitly state `"Synthetic Benchmark Dataset / 纯虚构合成测试数据集"` in `data.js` `defaultSource`.
 - **Zero Copyrighted Media（零受限版权素材）**: Do not commit commercial font files (`.ttf`/`.woff2`), copyrighted images, or unlicensed voiceover recordings.
+
+After editing a shared runtime or showcase narration, regenerate the static examples with `python3 -B scripts/rebuild_showcases.py`. Commit the generated files with their source changes.
 
 ---
 
