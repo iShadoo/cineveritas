@@ -1,556 +1,633 @@
-/* Cinematic Data Deck — Clean-Room Configurable Orbital Cosmos Backdrop (OrbitalStage)
- * License: MIT
- * Pure 2D Canvas multi-plane perspective orbital system with 2.5D extruded center emblem,
- * polar angular-sector node layout, focus camera zoom, and automatic 24fps background throttling. */
+/* CineVeritas backdrop for hand-authored decks and plain plan covers. */
 window.OrbitalStage = (function () {
   "use strict";
-  const STAGE_W = 1920, STAGE_H = 1080, TWO_PI = Math.PI * 2, GOLDEN_ANGLE = 2.39996323;
-  const BASE_RADIUS = Math.min(STAGE_W * 0.34, STAGE_H * 0.88);
-  const RING_RADII = [0.35, 0.58, 0.78, 0.96, 1.16, 1.36];
-  const CLUSTER_COLORS = ["#2DD48F", "#5EAEFD", "#A794FF", "#F7B249", "#5CE1D6", "#FF85A1", "#C5E06B", "#F3EFE6"];
-  const LABEL_FONT = '"HarmonyOS Sans SC","MiSans","PingFang SC",sans-serif';
 
-  const PRESETS = {
-    home: { cx: 0.655, cy: 0.54, scale: 1.08, pitch: 1.14, fadeLeft: 1, emblem: 1, pills: 1, spin: 1, alpha: 1, blurPx: 0 },
-    chapter: { cx: 0.70, cy: 0.50, scale: 2.05, pitch: 1.24, fadeLeft: 1, emblem: 1, pills: 0, spin: 1.9, alpha: 0.6, blurPx: 0 },
-    finale: { cx: 0.50, cy: 0.42, scale: 1.0, pitch: 1.20, fadeLeft: 0, emblem: 1, pills: 0, spin: 1.4, alpha: 0.88, blurPx: 0 },
-    dim: { cx: 0.50, cy: 0.50, scale: 1.48, pitch: 1.10, fadeLeft: 0, emblem: 0, pills: 0, spin: 0.6, alpha: 0.16, blurPx: 4 },
-    off: { cx: 0.50, cy: 0.50, scale: 1.48, pitch: 1.10, fadeLeft: 0, emblem: 0, pills: 0, spin: 0, alpha: 0, blurPx: 0 },
+  const W = 1920;
+  const H = 1080;
+  const TURN = Math.PI * 2;
+  const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+  const ORIGIN = { x: 1445, y: 526 };
+  const SCENES = {
+    home: { glow: 0.82, dust: 1, tracks: 0.95 },
+    dim: { glow: 0.20, dust: 0.27, tracks: 0.16 },
+    chapter: { glow: 0.37, dust: 0.53, tracks: 0.40 },
+    finale: { glow: 0.54, dust: 0.70, tracks: 0.55 },
   };
-  const DIM_ANCHORS = [
-    [0.50, 0.50, 1.48], [0.62, 0.46, 1.82], [0.38, 0.54, 1.82],
-    [0.50, 0.60, 1.34], [0.60, 0.56, 2.05], [0.40, 0.44, 2.05],
+  const THEMES = {
+    emerald: "#2dd48f",
+    cobalt: "#4ba3ff",
+    amber: "#f7b249",
+    violet: "#a794ff",
+    crimson: "#ff6b63",
+  };
+  const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const rest = { x: 0, y: 0, zoom: 1, emphasis: 0 };
+  const DIM_VIEWS = [
+    { x: -38, y: -16, zoom: 0.96, emphasis: 0 },
+    { x: 32, y: 20, zoom: 1.04, emphasis: 0 },
+    { x: -24, y: 26, zoom: 0.98, emphasis: 0 },
+    { x: 44, y: -22, zoom: 1.05, emphasis: 0 },
+    { x: -12, y: -30, zoom: 1.02, emphasis: 0 },
+    { x: 24, y: 14, zoom: 0.95, emphasis: 0 },
   ];
+  const counts = { l1: 0, l2: 0, l3: 0, leaf: 0 };
+  const palette = { accent: "45,212,143" };
+  let sourceTree;
+  let groups = [];
+  let host;
+  let canvas;
+  let ctx;
+  let holder;
+  let pills = [];
+  let pixelScale = 1;
+  let mode = "off";
+  let seed = 0;
+  let focus = -1;
+  let pointed = -1;
+  let keyFocused = -1;
+  let zones = [];
+  let camera = rest;
+  let tween;
+  let boot;
+  let frame;
+  let listening = false;
 
-  let hostEl, bgCanvas, fgCanvas, emblemCanvas, pillContainer, bgCtx, fgCtx, emblemCtx;
-  let initialized = false, prevFrameMs = 0, fullDpr = 1, activeDpr = 0;
-  let accentTriplet = [45, 212, 143], emblemColor = "#16C47F", emblemText = "";
+  const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+  const mix = (a, b, u) => a + (b - a) * u;
+  const accent = (alpha) => "rgba(" + palette.accent + "," + alpha + ")";
+  const noMotion = () => Boolean(motionPreference?.matches || window.Animator?.isInstant);
+  const ease = (u) => 1 - Math.pow(1 - u, 3);
 
-  const clusters = [], subNodes = [], leafDots = [], ambientStars = [], ripples = [];
-  const counts = { l1: 0, l2: 0, l3: 0, leafTotal: 0 };
+  function noise(seed) {
+    return function () {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  }
 
-  const cam = { cx: 0.655, cy: 0.54, scale: 1.08, pitch: 1.14, fadeLeft: 1, emblem: 1, pills: 1, offsetX: 0, offsetY: 0 };
-  const runtime = {
-    mode: "home",
-    focusedIdx: -1,
-    hoveredPill: -1,
-    dimAnchor: null,
-    camTween: null,
-    elapsed: 0,
-    bootProg: 9,
-    pointer: null,
-    parallaxX: 0,
-    parallaxY: 0,
-    avoidBoxes: null,
-  };
+  const random = noise(90879);
+  const stars = Array.from({ length: 205 }, (_, i) => ({
+    x: i < 165 ? 855 + random() * 1065 : random() * W,
+    y: random() * 1000,
+    radius: random() < 0.09 ? 1.25 : 0.45 + random() * 0.5,
+    opacity: 0.12 + random() * 0.62,
+    phase: random() * TURN,
+  }));
 
-  function syncPalette() {
-    const stageNode = document.getElementById("cd-stage") || document.documentElement;
-    if (window.getComputedStyle) {
-      const st = getComputedStyle(stageNode);
-      const rgbRaw = (st.getPropertyValue("--cd-accent-rgb") || "").trim();
-      if (rgbRaw) {
-        const parsed = rgbRaw.split(",").map((n) => parseInt(n.trim(), 10));
-        if (parsed.length === 3 && !isNaN(parsed[0])) accentTriplet = parsed;
+  function paintPalette() {
+    const stage = host?.closest("#cd-stage");
+    const theme = stage?.getAttribute("data-theme") || window.DECK_DATA?.theme;
+    const token = window.Animator?.PALETTE?.accent;
+    const hex = /^#[\da-f]{6}$/i.test(token) ? token : THEMES[theme] || THEMES.emerald;
+    const value = Number.parseInt(hex.slice(1), 16);
+    palette.accent = [value >> 16, value >> 8 & 255, value & 255].join(",");
+  }
+
+  function anchor(index, total) {
+    if (total === 1) return { x: ORIGIN.x + 260, y: ORIGIN.y + 90, phase: 0.32 };
+    const phase = -2.47 + TURN * index / total;
+    return {
+      x: ORIGIN.x + Math.cos(phase) * 335,
+      y: ORIGIN.y + Math.sin(phase) * 284 + Math.cos(phase) * 33,
+      phase,
+    };
+  }
+
+  function addLights(bands, n, x, y, radius, phase) {
+    for (let i = 0; i < n; i++) {
+      const theta = phase + i * GOLDEN_ANGLE;
+      const r = Math.sqrt((i + 0.5) / n) * radius;
+      const [size, dots] = bands[(i * 17 % 29) < 3 ? 2 : (i * 17 % 29) < 12 ? 1 : 0];
+      dots.push(x + Math.cos(theta) * r, y + Math.sin(theta) * r * 0.78, size);
+    }
+  }
+
+  function nodeWeight(node) {
+    if (Number.isSafeInteger(node.weight) && node.weight >= 0) return node.weight;
+    return (node.children || []).reduce((total, child) => total + nodeWeight(child), 0);
+  }
+
+  function registerNode(source, x, y, depth, phase, weight, cores, lights) {
+    if (depth <= 2) counts["l" + (depth + 1)]++;
+    if (depth > 0) cores.push({ x, y, depth });
+    const children = Array.isArray(source.children) ? source.children : [];
+    const weights = children.map(nodeWeight);
+    const subtotal = weights.reduce((total, value) => total + value, 0);
+    const assigned = Math.min(weight, subtotal);
+    let cumulative = 0;
+    let placed = 0;
+    children.forEach((child, index) => {
+      const angle = phase + index * TURN / children.length;
+      const distance = depth === 0 ? 39 + children.length * 4 : 15;
+      cumulative += weights[index];
+      // Child weights distribute the published group total when its subtotals differ.
+      const boundary = subtotal === 0 ? 0 : Math.round(assigned * cumulative / subtotal);
+      registerNode(child, x + Math.cos(angle) * distance, y + Math.sin(angle) * distance * 0.78,
+        depth + 1, angle + 0.43, boundary - placed, cores, lights);
+      placed = boundary;
+    });
+    const direct = weight - assigned;
+    const radius = depth === 0 ? 45 : (depth === 1 ? 20 : 9) + Math.min(26, Math.sqrt(direct) / 2);
+    addLights(lights, direct, x, y, radius, phase);
+  }
+
+  function prepareData() {
+    const hierarchy = window.DECK_EXTRA?.hierarchy;
+    const data = Array.isArray(hierarchy) ? hierarchy : undefined;
+    if (data === sourceTree) return;
+    sourceTree = data;
+    focus = pointed = keyFocused = -1;
+    camera = rest;
+    tween = undefined;
+    counts.l1 = counts.l2 = counts.l3 = counts.leaf = 0;
+    groups = (data || []).map((node, index, all) => {
+      const point = anchor(index, all.length);
+      const cores = [];
+      const bands = [[0.66, []], [0.95, []], [1.35, []]];
+      const weight = nodeWeight(node);
+      registerNode(node, 0, 0, 0, point.phase, weight, cores, bands);
+      counts.leaf += weight;
+      const lights = bands.map(([, dots]) => {
+        if (!window.Path2D) return { dots };
+        const path = new window.Path2D();
+        for (let i = 0; i < dots.length; i += 3) path.rect(dots[i], dots[i + 1], dots[i + 2], dots[i + 2]);
+        return { path };
+      });
+      return { node, point, cores, lights, weight };
+    });
+    buildPills();
+  }
+
+  function interactionPause() {
+    window.PlayerEngine?.pauseAuto?.();
+  }
+
+  function buildPills() {
+    if (!holder) return;
+    for (const pill of pills) pill.button.remove();
+    pills = groups.map(({ node, weight }, index) => {
+      const button = document.createElement("button");
+      const dot = document.createElement("i");
+      const label = document.createElement("b");
+      const tooltip = document.createElement("span");
+      const heading = document.createElement("em");
+      button.type = "button";
+      button.className = "cd-pill";
+      button.setAttribute("aria-label", node.name);
+      button.dataset.orbitGroup = node.name;
+      button.style.cssText = "position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:9px;" +
+        "transform:translate(-50%,-50%);margin:0;padding:8px 13px;border:1px solid;border-radius:99px;" +
+        "color:#eef5ff;background:#0b1523;line-height:1.25;font:600 16px system-ui,sans-serif;white-space:nowrap;" +
+        "cursor:pointer;pointer-events:auto;outline-offset:4px;transition:none;";
+      dot.setAttribute("aria-hidden", "true");
+      dot.style.cssText = "display:block;position:static;flex:0 0 7px;width:7px;height:7px;border-radius:50%;transform:none;";
+      label.textContent = node.name;
+      tooltip.className = "cd-pill-pop";
+      tooltip.id = "cd-orbit-tooltip-" + index;
+      tooltip.setAttribute("role", "tooltip");
+      tooltip.style.cssText = "position:absolute;left:50%;width:246px;box-sizing:border-box;pointer-events:none;" +
+        "border:1px solid rgba(165,187,211,.22);border-radius:8px;padding:10px 13px;" +
+        "background:#101b2c;color:#dce7f5;white-space:normal;text-align:left;font:400 14px/1.4 system-ui,sans-serif;" +
+        "box-shadow:0 8px 24px rgba(0,0,0,.35);transform:translateX(-50%);transition:none;";
+      const leaf = window.DECK_DATA?.cosmos?.leafLabel;
+      heading.textContent = node.headline || [weight.toLocaleString(document.documentElement.lang || undefined), leaf].filter(Boolean).join(" ");
+      heading.style.cssText = "display:block;margin:0;color:#fff;font-style:normal;font-weight:650;";
+      tooltip.append(heading);
+      if (node.detail) {
+        const detail = document.createElement("span");
+        detail.textContent = node.detail;
+        detail.style.cssText = "display:block;margin-top:4px;";
+        tooltip.append(detail);
       }
-      const emHex = (st.getPropertyValue("--cd-emblem") || "").trim();
-      if (emHex) emblemColor = emHex;
-    }
-    const cosmosCfg = (window.DECK_DATA && window.DECK_DATA.cosmos) || {};
-    emblemText = cosmosCfg.emblem != null ? String(cosmosCfg.emblem) : "";
-    if (cosmosCfg.emblemColor) emblemColor = cosmosCfg.emblemColor;
-  }
-
-  const rgbaInk = (a) => "rgba(237,242,247," + a.toFixed(3) + ")";
-  const rgbaAcc = (a) => "rgba(" + accentTriplet[0] + "," + accentTriplet[1] + "," + accentTriplet[2] + "," + a.toFixed(3) + ")";
-
-  function defaultHierarchy() {
-    const prng = Animator.seededRandom(901);
-    return ["North America", "EMEA", "APAC", "Enterprise Cloud", "SMB Self-Serve", "Partner Ecosystem"].map(function (title, idx) {
-      return {
-        name: title,
-        weight: 160 - idx * 18,
-        children: Array.from({ length: 4 }, function (_, k) {
-          return { name: "Segment " + (k + 1), weight: Math.round(28 + prng() * 24) };
-        }),
-      };
+      button.setAttribute("aria-describedby", tooltip.id);
+      button.append(dot, label, tooltip);
+      button.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch") return;
+        pointed = index;
+        redraw();
+      });
+      button.addEventListener("pointerleave", () => {
+        if (pointed === index) pointed = -1;
+        redraw();
+      });
+      button.addEventListener("focus", () => {
+        keyFocused = index;
+        redraw();
+      });
+      button.addEventListener("blur", () => {
+        if (keyFocused === index) keyFocused = -1;
+        redraw();
+      });
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (mode === "home") focusNode(focus === index ? -1 : index, true);
+      });
+      button.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " " && event.code !== "Space") return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat && mode === "home") focusNode(focus === index ? -1 : index, true);
+      });
+      holder.append(button);
+      return { button, dot, tooltip, halfWidth: 50 };
     });
   }
 
-  /* Polar ring-sector layout (clean-room alternative to circle packing) */
-  function buildTopology() {
-    const prng = Animator.seededRandom(4096);
-    const customTree = window.DECK_EXTRA && Array.isArray(window.DECK_EXTRA.hierarchy) && window.DECK_EXTRA.hierarchy.length
-      ? window.DECK_EXTRA.hierarchy
-      : null;
-    const sourceTree = customTree || defaultHierarchy();
-    const cosmosCfg = (window.DECK_DATA && window.DECK_DATA.cosmos) || {};
-    const l2Unit = cosmosCfg.l2Label || "二级单元";
-    const leafUnit = cosmosCfg.leafLabel || "活跃单元";
+  function placePill(x, y, halfWidth) {
+    x = clamp(x, halfWidth + 32, W - halfWidth - 32);
+    y = clamp(y, 70, 955);
+    for (const { l, r, t, b } of zones) {
+      if (x + halfWidth < l || x - halfWidth > r || y + 20 < t || y - 20 > b) continue;
+      const places = [[r + halfWidth + 14, y], [l - halfWidth - 14, y], [x, b + 24], [x, t - 24]];
+      const best = places.filter(([px, py]) => px >= halfWidth + 32 && px <= W - halfWidth - 32 && py >= 70 && py <= 955)
+        .sort(([ax, ay], [bx, by]) => Math.hypot(ax - x, ay - y) - Math.hypot(bx - x, by - y))[0];
+      if (!best) return null;
+      [x, y] = best;
+    }
+    return { x, y };
+  }
 
-    const outerN = Math.ceil(sourceTree.length * 0.62);
-    sourceTree.forEach(function (item, cIdx) {
-      const onOuter = cIdx < outerN;
-      const ringR = item.orbitRadius || (onOuter ? 0.94 : 0.58);
-      const baseAngle = item.angleDeg != null
-        ? (item.angleDeg * Math.PI) / 180
-        : onOuter
-          ? -1.8 + (TWO_PI / Math.max(1, outerN)) * cIdx
-          : -1.1 + (TWO_PI / Math.max(1, sourceTree.length - outerN)) * (cIdx - outerN);
-      const color = item.color || CLUSTER_COLORS[cIdx % CLUSTER_COLORS.length];
-      const weight = item.weight || item.p || 40;
-
-      const pill = Animator.make("div", "cd-pill", '<i style="background:' + color + '"></i><b>' + item.name + '</b><div class="cd-pill-pop"></div>');
-      if (customTree) pillContainer.appendChild(pill);
-
-      const children = (item.children || []).slice();
-      const spreadRadius = 0.055 + Math.min(0.09, children.length * 0.011);
-      const clusterObj = Object.assign({}, item, {
-        name: item.name,
-        color: color,
-        weight: weight,
-        orbitR: ringR,
-        angle: baseAngle,
-        spreadR: spreadRadius,
-        pillEl: pill,
-        hasPill: !!customTree,
-        pillAlpha: 0,
-        subIndices: [],
-        wx: 0, wy: 0, sx: 0, sy: 0, depthScale: 1, inFront: false,
-      });
-
-      children.forEach(function (ch, j) {
-        const subW = ch.weight || ch.p || 14;
-        const sectorAngle = (j / Math.max(1, children.length)) * TWO_PI + cIdx * 0.7;
-        const localR = 0.038 + (j % 2) * 0.026 + 0.008 * prng();
-        const subIdx = subNodes.length;
-        subNodes.push({
-          clusterIdx: cIdx,
-          name: ch.name,
-          weight: subW,
-          localR: localR,
-          localAngle: sectorAngle,
-          dotR: 2.4 + 0.25 * Math.sqrt(subW),
-          sx: 0, sy: 0, wx: 0, wy: 0, visible: false,
-        });
-        clusterObj.subIndices.push(subIdx);
-        counts.l2 += 1;
-
-        const dotCount = Math.min(180, Math.max(6, subW));
-        for (let d = 0; d < dotCount; d++) {
-          const frac = Math.sqrt((d + 0.5) / dotCount);
-          leafDots.push({
-            clusterIdx: cIdx,
-            subIdx: subIdx,
-            theta: d * GOLDEN_ANGLE + j,
-            radius: 0.006 + frac * (0.006 + 0.0032 * Math.sqrt(subW)),
-            spin: 0.12 / (0.45 + frac),
-            lum: 0.34 + 0.38 * prng(),
-            sz: 1.1 + 0.55 * prng(),
-            sx: 0, sy: 0,
-          });
-        }
-      });
-
-      const headline = item.headline || (Animator.formatNumber(weight) + " " + leafUnit);
-      const detail = item.detail || (children.length + " " + l2Unit);
-      pill.querySelector(".cd-pill-pop").innerHTML = "<em>" + headline + "</em>" + detail + (item.extra ? "<br>" + item.extra : "");
-      pill.addEventListener("mouseenter", function () { runtime.hoveredPill = cIdx; pill.classList.add("is-hot"); });
-      pill.addEventListener("mouseleave", function () { runtime.hoveredPill = -1; pill.classList.remove("is-hot"); });
-      pill.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        focusNode(runtime.focusedIdx === cIdx ? -1 : cIdx, true);
-      });
-
-      counts.l1 += 1;
-      counts.leafTotal += weight;
-      clusters.push(clusterObj);
+  function updatePills(motion) {
+    if (!holder) return;
+    const active = mode === "home" && pills.length > 0;
+    holder.classList.toggle("is-active", active);
+    holder.dataset.orbitFocus = focus < 0 ? "" : groups[focus].node.name;
+    const visibleTooltip = pointed >= 0 ? pointed : keyFocused >= 0 ? keyFocused : focus;
+    pills.forEach((pill, index) => {
+      const { button, dot, tooltip } = pill;
+      const selected = focus === index;
+      const hot = selected || pointed === index || keyFocused === index;
+      button.classList.toggle("is-hot", selected);
+      button.setAttribute("aria-pressed", String(selected));
+      if (!active) {
+        button.style.display = "none";
+        return;
+      }
+      button.style.display = "flex";
+      if (!pill.measured) {
+        pill.halfWidth = Math.max(35, button.offsetWidth / 2);
+        pill.measured = true;
+      }
+      const point = groups[index].point;
+      const view = project(point, motion);
+      const x = selected ? view.x : mix(view.x, point.x, motion.emphasis * 0.85);
+      const y = (selected ? view.y : mix(view.y, point.y, motion.emphasis * 0.85)) + 29;
+      const place = placePill(x, y, pill.halfWidth);
+      if (!place) {
+        button.style.visibility = "hidden";
+        return;
+      }
+      button.style.visibility = "visible";
+      button.style.left = place.x + "px";
+      button.style.top = place.y + "px";
+      button.style.opacity = focus < 0 || hot ? "1" : "0.66";
+      button.style.borderColor = accent(hot ? 0.86 : 0.45);
+      button.style.background = hot ? "#142238" : "#0b1523";
+      button.style.boxShadow = hot ? "0 0 19px " + accent(0.28) : "0 3px 12px rgba(0,0,0,.32)";
+      button.style.zIndex = hot ? "2" : "1";
+      dot.style.background = accent(1);
+      dot.style.boxShadow = "0 0 8px " + accent(hot ? 0.93 : 0.53);
+      const above = place.y > 780;
+      const tooltipOffset = clamp(place.x, 146, W - 146) - place.x;
+      tooltip.style.left = "calc(50% + " + tooltipOffset + "px)";
+      tooltip.style.top = above ? "auto" : "calc(100% + 8px)";
+      tooltip.style.bottom = above ? "calc(100% + 8px)" : "auto";
+      tooltip.style.display = visibleTooltip === index ? "block" : "none";
+      tooltip.style.opacity = visibleTooltip === index ? "1" : "0";
+      tooltip.style.visibility = visibleTooltip === index ? "visible" : "hidden";
     });
+  }
 
-    for (let i = 0; i < 850; i++) {
-      const ang = prng() * TWO_PI;
-      const dist = Math.sqrt(0.06 + prng() * 10.8);
-      ambientStars.push({
-        nx: Math.cos(ang) * dist,
-        ny: Math.sin(ang) * dist * 0.8,
-        sz: 0.6 + 1.1 * prng(),
-        alpha: 0.22 + 0.5 * prng(),
-      });
+  function project(point, motion) {
+    return {
+      x: ORIGIN.x + (point.x - ORIGIN.x) * motion.zoom + motion.x,
+      y: ORIGIN.y + (point.y - ORIGIN.y) * motion.zoom + motion.y,
+    };
+  }
+
+  function glow(x, y, radius, color, edge = "rgba(8,12,22,0)") {
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(1, edge);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
+  }
+
+  function circle(x, y, radius) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, TURN);
+  }
+
+  function softFeatherZones() {
+    if (!zones.length) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    for (const { l, t, r, b } of zones) {
+      const cx = (l + r) * 0.5;
+      const cy = (t + b) * 0.5;
+      const rx = Math.max(24, (r - l) * 0.5 + 52);
+      const ry = Math.max(20, (b - t) * 0.5 + 40);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(rx, ry);
+      const grad = ctx.createRadialGradient(0, 0, 0.28, 0, 0, 1);
+      grad.addColorStop(0, "rgba(0,0,0,0.92)");
+      grad.addColorStop(0.66, "rgba(0,0,0,0.66)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1, 0, TURN);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawStars(strength, time) {
+    for (const star of stars) {
+      const flicker = 0.82 + 0.18 * Math.cos(time * 0.8 + star.phase);
+      ctx.fillStyle = "rgba(176,205,237," + strength * star.opacity * flicker * (star.x < 860 ? 0.19 : 0.68) + ")";
+      ctx.fillRect(star.x, star.y, star.radius, star.radius);
     }
   }
 
-  function computeGoalCamera() {
-    const p = PRESETS[runtime.mode] || PRESETS.dim;
-    const goal = { cx: p.cx, cy: p.cy, scale: p.scale, pitch: p.pitch, fadeLeft: p.fadeLeft, emblem: p.emblem, pills: p.pills, offsetX: 0, offsetY: 0 };
-    if (runtime.dimAnchor) {
-      goal.cx = runtime.dimAnchor[0];
-      goal.cy = runtime.dimAnchor[1];
-      goal.scale = runtime.dimAnchor[2];
+  function drawTracks(strength, time, motion) {
+    const center = project(ORIGIN, motion);
+    ctx.save();
+    ctx.translate(center.x, center.y);
+    ctx.rotate(0.17);
+    ctx.scale(motion.zoom, motion.zoom);
+    for (let index = 0; index < 6; index++) {
+      const major = 168 + 50 * index;
+      const minor = 107 + 42 * index;
+      const gap = index * 0.31;
+      ctx.lineWidth = index === 3 ? 1.5 : 0.9;
+      ctx.strokeStyle = accent(strength * (index === 3 ? 0.26 : 0.105));
+      ctx.beginPath();
+      ctx.ellipse(0, 0, major, minor, 0, 0.27 + gap, 6.14 + gap);
+      ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = accent(strength * (index % 2 ? 0.42 : 0.21));
+      ctx.beginPath();
+      ctx.ellipse(0, 0, major, minor, 0, -1.54 + gap, -0.85 + gap);
+      ctx.stroke();
+      const spinner = gap * 12 - time * (0.056 + index * 0.006);
+      const x = Math.cos(spinner) * major;
+      const y = Math.sin(spinner) * minor;
+      circle(x, y, index === 3 ? 2.4 : 1.6);
+      ctx.fillStyle = accent(strength * 0.79);
+      ctx.fill();
     }
-    if (runtime.focusedIdx >= 0 && p.pills && clusters[runtime.focusedIdx]) {
-      const clNode = clusters[runtime.focusedIdx];
-      const wx = Math.cos(clNode.angle) * clNode.orbitR;
-      const wy = Math.sin(clNode.angle) * clNode.orbitR;
-      goal.pitch = 1.02;
-      const persp = 2.6 / (2.6 + wy * Math.sin(goal.pitch));
-      goal.scale = Animator.clamp(460 / (clNode.spreadR * BASE_RADIUS * persp), p.scale * 1.55, 6.2);
-      goal.offsetX = STAGE_W * 0.655 - goal.cx * STAGE_W - wx * BASE_RADIUS * goal.scale * persp;
-      goal.offsetY = STAGE_H * 0.50 - goal.cy * STAGE_H - wy * Math.cos(goal.pitch) * BASE_RADIUS * goal.scale * persp;
-      goal.emblem = 0;
-    }
-    return goal;
+    ctx.restore();
   }
 
-  function startCameraTransition(durationSec) {
-    if (Animator.isInstant || durationSec <= 0) {
-      runtime.camTween = null;
-      Object.assign(cam, computeGoalCamera());
-      return;
-    }
-    runtime.camTween = { from: Object.assign({}, cam), t0: runtime.elapsed, dur: durationSec };
-  }
-
-  function avoidanceFactor(px, py) {
-    const boxes = runtime.avoidBoxes;
-    if (!boxes) return 1;
-    let minDist = Infinity;
-    for (let i = 0; i < boxes.length; i++) {
-      const b = boxes[i];
-      const d = Math.max(b.l - px, px - b.r, b.t - py, py - b.b, 0);
-      if (d < minDist) minDist = d;
-    }
-    return Animator.clamp(minDist / 32, 0.18, 1);
-  }
-
-  function renderExtrudedEmblem(centerX, centerY, radiusPx, visibility) {
-    if (!emblemCanvas || !emblemCtx) return;
-    emblemCanvas.style.opacity = visibility.toFixed(3);
-    if (visibility <= 0.01 || !emblemText) return;
-    const cw = 640, ch = 320;
-    if (emblemCanvas.width !== cw) { emblemCanvas.width = cw; emblemCanvas.height = ch; }
-    const boxW = radiusPx * 0.92, boxH = boxW * 0.5;
-    emblemCanvas.style.width = boxW.toFixed(1) + "px";
-    emblemCanvas.style.height = boxH.toFixed(1) + "px";
-    emblemCanvas.style.transform = "translate(" + (centerX - boxW / 2).toFixed(1) + "px," + (centerY - boxH / 2).toFixed(1) + "px)";
-
-    emblemCtx.clearRect(0, 0, cw, ch);
-    const swayX = Math.sin(runtime.elapsed * 0.38) * 5 + runtime.parallaxX * 7;
-    const swayY = Math.cos(runtime.elapsed * 0.29) * 2.5 + runtime.parallaxY * 4;
-    const fontSize = emblemText.length <= 3 ? 162 : emblemText.length <= 5 ? 118 : 88;
-    emblemCtx.font = "700 " + fontSize + 'px "Bahnschrift","DIN Alternate",' + LABEL_FONT;
-    emblemCtx.textAlign = "center";
-    emblemCtx.textBaseline = "middle";
-
-    for (let layer = 11; layer >= 1; layer--) {
-      const fade = 1 - (layer / 11) * 0.5;
-      emblemCtx.fillStyle = "rgba(" + Math.round(accentTriplet[0] * 0.32) + "," + Math.round(accentTriplet[1] * 0.36) + "," + Math.round(accentTriplet[2] * 0.38) + "," + (0.44 * fade).toFixed(3) + ")";
-      emblemCtx.fillText(emblemText, cw / 2 - (swayX * layer) / 11, ch / 2 + layer * 1.1 - (swayY * layer) / 11);
-    }
-    const faceGrad = emblemCtx.createLinearGradient(0, ch * 0.24, 0, ch * 0.76);
-    faceGrad.addColorStop(0, "#FFFFFF");
-    faceGrad.addColorStop(0.3, emblemColor);
-    faceGrad.addColorStop(1, rgbaAcc(0.9));
-    emblemCtx.fillStyle = faceGrad;
-    emblemCtx.fillText(emblemText, cw / 2, ch / 2);
-  }
-
-  function renderTick(dt) {
-    runtime.elapsed += dt;
-    const preset = PRESETS[runtime.mode] || PRESETS.dim;
-    const goal = computeGoalCamera();
-    if (runtime.camTween) {
-      const u = Animator.clamp((runtime.elapsed - runtime.camTween.t0) / runtime.camTween.dur, 0, 1);
-      const e = Animator.CURVES.cubicInOut(u);
-      Object.keys(goal).forEach(function (k) { cam[k] = runtime.camTween.from[k] + (goal[k] - runtime.camTween.from[k]) * e; });
-      if (u >= 1) runtime.camTween = null;
+  function drawEmblem(strength, motion) {
+    const emblem = window.DECK_DATA?.cosmos?.emblem;
+    const center = project(ORIGIN, { ...motion, x: motion.x * 0.55, y: motion.y * 0.55 });
+    ctx.save();
+    ctx.translate(center.x, center.y);
+    if (emblem) {
+      ctx.transform(1, -0.085, 0.10, 1, 0, 0);
+      ctx.font = "800 90px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const width = Math.min(282, ctx.measureText(emblem).width);
+      ctx.fillStyle = accent(strength * 0.16);
+      for (let depth = 9; depth >= 1; depth--) ctx.fillText(emblem, depth * 0.8, depth, width);
+      const face = ctx.createLinearGradient(0, -49, 0, 49);
+      face.addColorStop(0, "rgba(231,245,255," + strength * 0.84 + ")");
+      face.addColorStop(1, accent(strength * 0.52));
+      ctx.fillStyle = face;
+      ctx.fillText(emblem, 0, 0, width);
+      ctx.strokeStyle = accent(strength * 0.58);
+      ctx.lineWidth = 0.65;
+      ctx.strokeText(emblem, 0, 0, width);
     } else {
-      Object.assign(cam, goal);
+      glow(0, 0, 125, accent(strength * 0.26));
+      circle(0, 0, 3.3);
+      ctx.fillStyle = accent(strength * 0.90);
+      ctx.fill();
+      circle(0, 0, 28);
+      ctx.strokeStyle = accent(strength * 0.29);
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
+    ctx.restore();
+  }
 
-    runtime.bootProg = Math.min(9, runtime.bootProg + dt);
-    const interactive = runtime.mode !== "dim" && runtime.mode !== "off";
-    const ptr = interactive ? runtime.pointer : null;
-    const targetPX = ptr ? (ptr.x / STAGE_W - 0.5) * 2 : 0;
-    const targetPY = ptr ? (ptr.y / STAGE_H - 0.5) * 2 : 0;
-    runtime.parallaxX += (targetPX - runtime.parallaxX) * 0.05;
-    runtime.parallaxY += (targetPY - runtime.parallaxY) * 0.05;
-
-    const pitch = cam.pitch + runtime.parallaxY * 0.015;
-    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-    const Rpx = BASE_RADIUS * cam.scale;
-    const originX = cam.cx * STAGE_W + cam.offsetX - runtime.parallaxX * 2.2;
-    const originY = cam.cy * STAGE_H + cam.offsetY - runtime.parallaxY * 1.5;
-
-    bgCtx.setTransform(activeDpr, 0, 0, activeDpr, 0, 0);
-    fgCtx.setTransform(activeDpr, 0, 0, activeDpr, 0, 0);
-    bgCtx.clearRect(0, 0, STAGE_W, STAGE_H);
-    fgCtx.clearRect(0, 0, STAGE_W, STAGE_H);
-
-    /* Core floor glow */
-    const emblemVis = cam.emblem * Animator.clamp(runtime.bootProg / 1.4, 0, 1);
-    if (emblemVis > 0.01) {
-      bgCtx.save();
-      bgCtx.translate(originX, originY + Rpx * 0.02);
-      bgCtx.scale(1, cosP * 1.24);
-      const glow = bgCtx.createRadialGradient(0, 0, 0, 0, 0, Rpx * 0.5);
-      glow.addColorStop(0, rgbaAcc(0.26 * emblemVis));
-      glow.addColorStop(0.5, rgbaAcc(0.07 * emblemVis));
-      glow.addColorStop(1, rgbaAcc(0));
-      bgCtx.fillStyle = glow;
-      bgCtx.beginPath();
-      bgCtx.arc(0, 0, Rpx * 0.5, 0, TWO_PI);
-      bgCtx.fill();
-      bgCtx.restore();
+  function paintGroup(group, index, motion, strength) {
+    const point = project(group.point, motion);
+    const isFocused = focus === index;
+    const hot = pointed === index || keyFocused === index;
+    const intensity = strength * (hot || isFocused ? 1 : 0.72 * (1 - 0.72 * motion.emphasis));
+    ctx.save();
+    ctx.translate(point.x, point.y);
+    const scale = isFocused ? 1 + 0.50 * motion.emphasis : 1;
+    ctx.scale(scale, scale);
+    glow(0, 0, 101, accent(intensity * (isFocused || hot ? 0.29 : 0.20)));
+    circle(0, 0, 35);
+    ctx.strokeStyle = accent(intensity * 0.36);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    for (const { x, y, depth } of group.cores) {
+      if (depth !== 1) continue;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(x, y);
     }
-
-    /* Ambient starfield */
-    const starSpread = Math.sqrt(cam.scale);
-    bgCtx.fillStyle = rgbaInk(0.22);
-    bgCtx.beginPath();
-    for (let i = 0; i < ambientStars.length; i++) {
-      const s = ambientStars[i];
-      const sx = originX + s.nx * BASE_RADIUS * starSpread;
-      const sy = originY + s.ny * BASE_RADIUS * starSpread;
-      if (sx >= 0 && sx <= STAGE_W && sy >= 0 && sy <= STAGE_H && avoidanceFactor(sx, sy) > 0.4) {
-        bgCtx.rect(sx, sy, s.sz, s.sz);
+    ctx.strokeStyle = accent(intensity * 0.36);
+    ctx.stroke();
+    group.lights.forEach((band, bin) => {
+      ctx.fillStyle = accent(intensity * [0.20, 0.36, 0.65][bin]);
+      if (band.path) ctx.fill(band.path);
+      else {
+        const { dots } = band;
+        for (let i = 0; i < dots.length; i += 3) ctx.fillRect(dots[i], dots[i + 1], dots[i + 2], dots[i + 2]);
       }
-    }
-    bgCtx.fill();
-
-    /* Orbital rings */
-    bgCtx.lineWidth = 1;
-    bgCtx.strokeStyle = rgbaInk(0.085);
-    RING_RADII.forEach(function (ringRad, rIdx) {
-      const segs = Math.round(80 * Animator.clamp((runtime.bootProg - rIdx * 0.08) / 0.75, 0, 1));
-      bgCtx.beginPath();
-      for (let s = 0; s <= segs; s++) {
-        const ang = Math.PI * 0.5 + (s / 80) * TWO_PI;
-        const wx = Math.cos(ang) * ringRad, wy = Math.sin(ang) * ringRad;
-        const z = 2.6 / (2.6 + wy * sinP);
-        const px = originX + wx * Rpx * z, py = originY + wy * cosP * Rpx * z;
-        if (s === 0) bgCtx.moveTo(px, py); else bgCtx.lineTo(px, py);
+    });
+    for (const { x, y, depth } of group.cores) {
+      if (depth === 1) {
+        circle(x, y, 7);
+        ctx.strokeStyle = accent(intensity * 0.71);
+        ctx.stroke();
       }
-      bgCtx.stroke();
-    });
-
-    /* Project clusters, subnodes, and leaf dots */
-    const angularVel = 0.004 * (runtime.focusedIdx >= 0 ? 0.12 : 1) * preset.spin;
-    clusters.forEach(function (clNode, idx) {
-      clNode.angle += angularVel * dt;
-      const a = clNode.angle + runtime.parallaxX * 0.03;
-      clNode.wx = Math.cos(a) * clNode.orbitR;
-      clNode.wy = Math.sin(a) * clNode.orbitR;
-      clNode.depthScale = 2.6 / (2.6 + clNode.wy * sinP);
-      clNode.sx = originX + clNode.wx * Rpx * clNode.depthScale;
-      clNode.sy = originY + clNode.wy * cosP * Rpx * clNode.depthScale;
-      clNode.inFront = clNode.wy > 0;
-      clNode.fade = runtime.focusedIdx >= 0 && runtime.focusedIdx !== idx && preset.pills ? 0.2 : 1;
-    });
-
-    subNodes.forEach(function (sn) {
-      const parent = clusters[sn.clusterIdx];
-      const wx = parent.wx + Math.cos(sn.localAngle) * sn.localR;
-      const wy = parent.wy + Math.sin(sn.localAngle) * sn.localR;
-      const z = 2.6 / (2.6 + wy * sinP);
-      sn.wx = wx; sn.wy = wy;
-      sn.sx = originX + wx * Rpx * z;
-      sn.sy = originY + wy * cosP * Rpx * z;
-      sn.visible = sn.sx > -20 && sn.sx < STAGE_W + 20 && sn.sy > -20 && sn.sy < STAGE_H + 20;
-      if (!sn.visible) return;
-      const plane = parent.inFront ? fgCtx : bgCtx;
-      const alpha = 0.78 * parent.fade * avoidanceFactor(sn.sx, sn.sy);
-      const hot = runtime.hoveredPill === sn.clusterIdx;
-      plane.strokeStyle = hot ? rgbaAcc(0.42) : rgbaInk(0.18 * alpha);
-      plane.lineWidth = 0.7;
-      plane.beginPath();
-      plane.moveTo(parent.sx, parent.sy);
-      plane.lineTo(sn.sx, sn.sy);
-      plane.stroke();
-
-      plane.fillStyle = hot ? rgbaAcc(0.95) : rgbaInk(alpha);
-      plane.beginPath();
-      plane.arc(sn.sx, sn.sy, Math.max(2, sn.dotR * z), 0, TWO_PI);
-      plane.fill();
-    });
-
-    for (let i = 0; i < leafDots.length; i++) {
-      const lf = leafDots[i];
-      const sn = subNodes[lf.subIdx];
-      if (!sn.visible) continue;
-      const parent = clusters[lf.clusterIdx];
-      const ang = lf.theta + runtime.elapsed * lf.spin * 0.5;
-      const wx = sn.wx + Math.cos(ang) * lf.radius;
-      const wy = sn.wy + Math.sin(ang) * lf.radius;
-      const z = 2.6 / (2.6 + wy * sinP);
-      const sx = originX + wx * Rpx * z;
-      const sy = originY + wy * cosP * Rpx * z;
-      lf.sx = sx; lf.sy = sy;
-      const alpha = lf.lum * parent.fade * avoidanceFactor(sx, sy);
-      if (alpha < 0.03) continue;
-      const plane = parent.inFront ? fgCtx : bgCtx;
-      plane.fillStyle = runtime.hoveredPill === lf.clusterIdx ? rgbaAcc(Math.min(1, alpha + 0.25)) : rgbaInk(alpha);
-      plane.fillRect(sx - lf.sz * 0.5, sy - lf.sz * 0.5, lf.sz, lf.sz);
+      circle(x, y, depth === 1 ? 2.9 : 2);
+      ctx.fillStyle = "rgba(221,242,255," + intensity * 0.95 + ")";
+      ctx.fill();
     }
+    circle(0, 0, isFocused || hot ? 5.6 : 4.4);
+    ctx.fillStyle = accent(intensity * 0.93);
+    ctx.fill();
+    circle(0, 0, 2);
+    ctx.fillStyle = "rgba(235,251,255," + intensity + ")";
+    ctx.fill();
+    ctx.restore();
+  }
 
-    /* Telemetry pulse ripples */
-    if (leafDots.length && Math.random() < (runtime.mode === "dim" ? 0.12 : 0.32)) {
-      ripples.push({ dotIdx: Math.floor(Math.random() * leafDots.length), born: runtime.elapsed });
-      if (ripples.length > 36) ripples.shift();
+  function paint(now, bootProgress) {
+    if (!ctx) return;
+    ctx.setTransform(pixelScale, 0, 0, pixelScale, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (mode === "off") return;
+    const scene = SCENES[mode];
+    const time = noMotion() ? 0 : now / 1000;
+    const radiant = mode === "home" ? mix(0.2, 1, bootProgress) : 1;
+    const activeCam = mode === "dim" ? DIM_VIEWS[Math.abs(seed) % DIM_VIEWS.length] : camera;
+    ctx.save();
+    glow(ORIGIN.x + 53 + activeCam.x * 0.5, ORIGIN.y - 5 + activeCam.y * 0.5, 610, "rgba(17,34,57," + scene.glow + ")");
+    glow(ORIGIN.x + 22 + activeCam.x * 0.5, ORIGIN.y + 12 + activeCam.y * 0.5, 465, accent(scene.glow * radiant * 0.21));
+    drawStars(scene.dust, time);
+    drawTracks(scene.tracks * radiant * (1 - activeCam.emphasis * 0.50), time, activeCam);
+    if (mode === "home") {
+      drawEmblem(radiant * (1 - camera.emphasis * 0.84), camera);
+      groups.forEach((group, index) => paintGroup(group, index, camera, radiant));
     }
-    for (let k = ripples.length - 1; k >= 0; k--) {
-      const rp = ripples[k];
-      const age = (runtime.elapsed - rp.born) / 1.1;
-      if (age >= 1) { ripples.splice(k, 1); continue; }
-      const lf = leafDots[rp.dotIdx];
-      const parent = clusters[lf.clusterIdx];
-      const plane = parent.inFront ? fgCtx : bgCtx;
-      plane.strokeStyle = rgbaAcc((1 - age) * 0.65 * parent.fade);
-      plane.lineWidth = 1.2;
-      plane.beginPath();
-      plane.arc(lf.sx, lf.sy, 2 + 12 * Animator.CURVES.cubicOut(age), 0, TWO_PI);
-      plane.stroke();
+    softFeatherZones();
+    ctx.restore();
+  }
+
+  function draw(now) {
+    frame = undefined;
+    if (tween) {
+      const u = noMotion() ? 1 : clamp((now - tween.start) / 620, 0, 1);
+      camera = Object.fromEntries(Object.keys(rest).map((key) => [key, mix(tween.from[key], tween.to[key], ease(u))]));
+      if (u === 1) tween = undefined;
     }
+    const progress = boot === undefined || noMotion() ? 1 : clamp((now - boot) / 850, 0, 1);
+    if (progress === 1) boot = undefined;
+    updatePills(camera);
+    paint(now, ease(progress));
+    if (ctx && mode === "home" && !noMotion()) frame = window.requestAnimationFrame(draw);
+  }
 
-    /* Zoomed subnode labels */
-    if (runtime.focusedIdx >= 0 && preset.pills && cam.scale > 1.45) {
-      fgCtx.font = "500 17px " + LABEL_FONT;
-      fgCtx.textBaseline = "middle";
-      fgCtx.fillStyle = rgbaInk(0.9);
-      clusters[runtime.focusedIdx].subIndices.forEach(function (sIdx) {
-        const sn = subNodes[sIdx];
-        if (sn.visible && sn.sx > STAGE_W * 0.34 && sn.sx < STAGE_W - 180) {
-          fgCtx.fillText(sn.name, sn.sx + 9, sn.sy);
-        }
-      });
+  function redraw() {
+    if (frame !== undefined) window.cancelAnimationFrame(frame);
+    draw(window.performance.now());
+  }
+
+  function onResize(stageScale = 1) {
+    if (!canvas) return;
+    pixelScale = clamp(stageScale * (window.devicePixelRatio || 1), 0.65, 2);
+    canvas.width = Math.round(W * pixelScale);
+    canvas.height = Math.round(H * pixelScale);
+    redraw();
+  }
+
+  function escapeFocus(event) {
+    if (event.key !== "Escape" || mode !== "home" || focus < 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    focusNode(-1, true);
+  }
+
+  function mount(stageHost, pillContainer) {
+    if (frame !== undefined) window.cancelAnimationFrame(frame);
+    if (listening) {
+      document.removeEventListener("keydown", escapeFocus, true);
+      motionPreference?.removeEventListener?.("change", redraw);
+      listening = false;
     }
-
-    /* Left-side text readability scrim */
-    if (cam.fadeLeft > 0.01) {
-      [bgCtx, fgCtx].forEach(function (g) {
-        const mask = g.createLinearGradient(0, 0, STAGE_W * 0.42, 0);
-        mask.addColorStop(0, "rgba(0,0,0,1)");
-        mask.addColorStop(0.26, "rgba(0,0,0,0.48)");
-        mask.addColorStop(1, "rgba(0,0,0,0)");
-        g.save();
-        g.globalAlpha = cam.fadeLeft;
-        g.globalCompositeOperation = "destination-out";
-        g.fillStyle = mask;
-        g.fillRect(0, 0, STAGE_W * 0.42, STAGE_H);
-        g.restore();
-      });
+    for (const pill of pills) pill.button.remove();
+    pills = [];
+    if (holder) {
+      holder.classList.toggle("is-active", false);
+      holder.dataset.orbitFocus = "";
     }
-
-    /* DOM Pills */
-    const pillsOn = cam.pills > 0.02;
-    pillContainer.classList.toggle("is-active", pillsOn);
-    clusters.forEach(function (clNode, idx) {
-      if (!clNode.hasPill) return;
-      let vis = 0;
-      if (pillsOn && clNode.sx > STAGE_W * 0.18 && clNode.sx < STAGE_W - 30 && clNode.sy > 20 && clNode.sy < STAGE_H - 20) {
-        vis = cam.pills * avoidanceFactor(clNode.sx, clNode.sy) * (runtime.focusedIdx >= 0 && runtime.focusedIdx !== idx ? 0 : 1);
-      }
-      clNode.pillAlpha += (vis - clNode.pillAlpha) * Math.min(1, dt * 10);
-      clNode.pillEl.style.opacity = clNode.pillAlpha.toFixed(3);
-      clNode.pillEl.style.pointerEvents = clNode.pillAlpha > 0.45 ? "auto" : "none";
-      if (clNode.pillAlpha > 0.01) {
-        clNode.pillEl.style.transform = "translate(" + Math.round(clNode.sx) + "px," + Math.round(clNode.sy) + "px) translate(-50%,-50%)";
-      }
-      clNode.pillEl.classList.toggle("is-hot", runtime.hoveredPill === idx || runtime.focusedIdx === idx);
-    });
-
-    renderExtrudedEmblem(originX, originY - Rpx * 0.06, Rpx, emblemVis);
-  }
-
-  function loop(nowMs) {
-    requestAnimationFrame(loop);
-    if (!initialized) return;
-    const minInterval = runtime.mode === "dim" ? 1000 / 24 : runtime.mode === "off" ? 250 : 0;
-    if (nowMs - prevFrameMs < minInterval - 2) return;
-    const dt = Math.min(0.05, (nowMs - prevFrameMs) / 1000 || 0.016);
-    prevFrameMs = nowMs;
-    if (runtime.mode === "off") return;
-    renderTick(dt);
-  }
-
-  function updateCanvasResolution() {
-    const throttled = runtime.mode === "dim" || runtime.mode === "off";
-    const targetDpr = throttled ? Math.max(0.5, fullDpr * 0.5) : fullDpr;
-    if (targetDpr === activeDpr) return;
-    activeDpr = targetDpr;
-    bgCanvas.width = fgCanvas.width = Math.round(STAGE_W * activeDpr);
-    bgCanvas.height = fgCanvas.height = Math.round(STAGE_H * activeDpr);
-  }
-
-  function mount(cosmosEl, pillsEl) {
-    hostEl = cosmosEl;
-    pillContainer = pillsEl;
-    bgCanvas = cosmosEl.querySelector("#cd-cosmos-bg");
-    fgCanvas = cosmosEl.querySelector("#cd-cosmos-fg");
-    emblemCanvas = cosmosEl.querySelector("#cd-cosmos-emblem");
-    try {
-      bgCtx = bgCanvas.getContext("2d");
-      fgCtx = fgCanvas.getContext("2d");
-      emblemCtx = emblemCanvas ? emblemCanvas.getContext("2d") : null;
-      syncPalette();
-      buildTopology();
-      initialized = true;
-    } catch (err) {
-      console.warn("OrbitalStage fallback:", err);
-      initialized = false;
+    host = stageHost;
+    holder = pillContainer;
+    canvas = stageHost?.tagName === "CANVAS" ? stageHost : stageHost?.querySelector("#cd-cosmos-bg, canvas");
+    if (stageHost && !canvas) {
+      canvas = document.createElement("canvas");
+      stageHost.append(canvas);
     }
-    window.addEventListener("pointermove", function (ev) {
-      const rect = hostEl.getBoundingClientRect();
-      if (!rect.width) return;
-      const x = ((ev.clientX - rect.left) / rect.width) * STAGE_W;
-      const y = ((ev.clientY - rect.top) / rect.height) * STAGE_H;
-      runtime.pointer = x >= 0 && x <= STAGE_W && y >= 0 && y <= STAGE_H ? { x: x, y: y } : null;
-    }, { passive: true });
-    window.addEventListener("click", function (ev) {
-      if (runtime.mode !== "home" || (ev.target.closest && ev.target.closest("#cd-chrome, #cd-hotkeys, .cd-pill, button, a"))) return;
-      if (runtime.focusedIdx >= 0) focusNode(-1, true);
-    });
-    requestAnimationFrame(loop);
-    return initialized;
+    ctx = canvas?.getContext("2d");
+    if (canvas) {
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.style.cssText += "position:absolute;inset:0;display:block;width:1920px;height:1080px;pointer-events:none;";
+    }
+    if (holder) {
+      holder.style.cssText += "position:absolute;inset:0;pointer-events:none;";
+      document.addEventListener("keydown", escapeFocus, true);
+      motionPreference?.addEventListener?.("change", redraw);
+      listening = true;
+    }
+    sourceTree = null;
+    focus = pointed = keyFocused = -1;
+    zones = [];
+    camera = rest;
+    tween = boot = undefined;
+    paintPalette();
+    prepareData();
+    if (canvas) onResize();
+    else redraw();
   }
 
-  function onResize(stageScale) {
-    if (!initialized) return;
-    fullDpr = Animator.clamp((window.devicePixelRatio || 1) * stageScale, 1, 1.5);
-    updateCanvasResolution();
+  function setMode(next, options = {}) {
+    if (!Object.prototype.hasOwnProperty.call(SCENES, next) && next !== "off") next = "dim";
+    if (next !== mode) {
+      focus = pointed = keyFocused = -1;
+      camera = rest;
+      tween = boot = undefined;
+      if (mode === "home") zones = [];
+    }
+    mode = next;
+    seed = Number.isFinite(options?.seedIdx) ? options.seedIdx : 0;
+    if (host) host.dataset.cosmosMode = mode;
+    if (options?.instant || options?.skip) {
+      if (tween) camera = tween.to;
+      tween = boot = undefined;
+    }
+    paintPalette();
+    prepareData();
+    redraw();
   }
 
-  function setMode(modeName, opts) {
-    const cfg = opts || {};
-    const prev = runtime.mode;
-    runtime.mode = PRESETS[modeName] ? modeName : "dim";
-    const p = PRESETS[runtime.mode];
-    runtime.dimAnchor = runtime.mode === "dim" ? DIM_ANCHORS[(cfg.seedIdx || 0) % DIM_ANCHORS.length] : null;
-    if (!p.pills) { runtime.focusedIdx = -1; runtime.avoidBoxes = null; }
-    if (!initialized) return;
-    syncPalette();
-    updateCanvasResolution();
-    hostEl.style.opacity = p.alpha;
-    hostEl.style.filter = p.blurPx ? "blur(" + p.blurPx + "px)" : "none";
-    startCameraTransition(prev === runtime.mode ? 0.85 : 1.4);
+  function playBoot(skip = false) {
+    boot = mode === "home" && !skip && !noMotion() ? window.performance.now() : undefined;
+    redraw();
   }
 
-  function playBoot(skip) {
-    runtime.bootProg = skip || Animator.isInstant ? 9 : 0;
+  function focusNode(target, byUser = false) {
+    prepareData();
+    const index = typeof target === "string" ? groups.findIndex(({ node }) => node.name === target) : target;
+    if (index !== -1 && (!Number.isInteger(index) || index < 0 || index >= groups.length)) return;
+    if (typeof target === "string" && index === -1) return;
+    focus = index;
+    if (byUser) interactionPause();
+    let destination = rest;
+    if (focus >= 0) {
+      const { point } = groups[focus];
+      const zoom = 1.14;
+      destination = {
+        x: 14 - (point.x - ORIGIN.x) * zoom,
+        y: -35 - (point.y - ORIGIN.y) * zoom,
+        zoom,
+        emphasis: 1,
+      };
+    }
+    if (noMotion() || mode !== "home") {
+      camera = destination;
+      tween = undefined;
+    } else {
+      tween = { from: camera, to: destination, start: window.performance.now() };
+    }
+    redraw();
   }
 
-  function focusNode(target, byUser) {
-    const idx = typeof target === "string" ? clusters.findIndex((c) => c.name === target) : target;
-    if (idx === runtime.focusedIdx) return;
-    runtime.focusedIdx = idx;
-    startCameraTransition(idx >= 0 ? 1.2 : 0.95);
-    if (byUser && window.PlayerEngine) window.PlayerEngine.pauseAuto();
+  function setProtectedZones(rectangles) {
+    zones = Array.isArray(rectangles) ? rectangles.filter((rect) => {
+      if (!rect) return false;
+      const { l, r, t, b } = rect;
+      return [l, r, t, b].every(Number.isFinite) && l < r && t < b;
+    }) : [];
+    redraw();
   }
 
-  function setProtectedZones(boxList) {
-    runtime.avoidBoxes = boxList && boxList.length
-      ? boxList.map((b) => ({ l: b.l - 26, t: b.t - 26, r: b.r + 26, b: b.b + 26 }))
-      : null;
-  }
-
-  return { mount, onResize, setMode, playBoot, focusNode, setProtectedZones, counts, get clusters() { return clusters; } };
+  return {
+    mount, onResize, setMode, playBoot, focusNode, setProtectedZones,
+    get counts() {
+      prepareData();
+      return counts;
+    },
+  };
 })();

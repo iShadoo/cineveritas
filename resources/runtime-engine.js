@@ -1,195 +1,188 @@
-/* Cinematic Data Deck — Clean-Room Deterministic Runtime (Animator + SlideComposer + PlayerEngine)
- * License: MIT */
+/* CineVeritas standalone presentation runtime — MIT */
 window.Animator = (function () {
   "use strict";
-  let generation = 0;
-  let instantFlag = false;
 
+  const stage = () => document.getElementById("cd-stage");
+  const clamp = (value, lower = 0, upper = 1) => Math.min(upper, Math.max(lower, value));
+  const lerp = (from, to, progress) => from + (to - from) * progress;
+  const easeInCubic = (t) => t ** 3;
+  const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+  const easeInOutCubic = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+  const eases = {
+    linear: (t) => t,
+    inCubic: easeInCubic, outCubic: easeOutCubic, inOutCubic: easeInOutCubic,
+    easeInCubic, easeOutCubic, easeInOutCubic,
+    outQuart: (t) => 1 - (1 - t) ** 4,
+  };
+  const themeAccents = {
+    emerald: ["#2DD48F", "#147655"], cobalt: ["#4BA3FF", "#245DAB"],
+    amber: ["#F7B249", "#A95F1E"], violet: ["#A794FF", "#6951BC"],
+    crimson: ["#FF6B63", "#AD3B46"],
+  };
   const PALETTE = {
-    accent: "#2DD48F",
-    accentDark: "#0F7D4F",
-    blue: "#5EAEFD",
-    amber: "#F7B249",
-    coral: "#FF6B63",
-    violet: "#A794FF",
-    slate: "#6B7886",
-    dim: "#39434E",
-    ink: "#EDF2F7",
-    sub: "#8F9CA9",
-    muted: "#5C6875",
+    accent: themeAccents.emerald[0], accentDark: themeAccents.emerald[1],
+    blue: "#4BA3FF", amber: "#F7B249", coral: "#FF6B63", violet: "#A794FF",
+    slate: "#8091AA", muted: "#9DABBE", dim: "#65778F", ink: "#F4F7FC", sub: "#C2CEE0",
   };
+  const paletteKeys = Object.keys(PALETTE);
+  const numberValues = new WeakMap();
+  const jobs = new Set();
+  const motion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  let generation = 0;
+  let instant = false;
 
-  const CURVES = {
-    linear: (u) => u,
-    cubicOut: (u) => 1 - Math.pow(1 - u, 3),
-    quintOut: (u) => 1 - Math.pow(1 - u, 5),
-    cubicInOut: (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
-    expoOut: (u) => (u >= 1 ? 1 : 1 - Math.pow(2, -10 * u)),
-  };
-
-  function syncThemeTokens() {
-    const stageEl = typeof document !== "undefined" ? document.getElementById("cd-stage") : null;
-    if (stageEl && window.DECK_DATA && window.DECK_DATA.theme) {
-      stageEl.setAttribute("data-theme", window.DECK_DATA.theme);
-    }
-    if (stageEl && typeof getComputedStyle === "function") {
-      const style = getComputedStyle(stageEl);
-      const acc = (style.getPropertyValue("--cd-accent") || "").trim();
-      const accDark = (style.getPropertyValue("--cd-accent-dark") || "").trim();
-      const blue = (style.getPropertyValue("--cd-blue") || "").trim();
-      if (acc) PALETTE.accent = acc;
-      if (accDark) PALETTE.accentDark = accDark;
-      if (blue) PALETTE.blue = blue;
-    }
-  }
-
-  function animate(spec) {
-    const startVal = spec.from == null ? 0 : spec.from;
-    const endVal = spec.to == null ? 1 : spec.to;
-    const duration = spec.duration == null ? 1000 : spec.duration;
-    const curve = spec.curve || CURVES.cubicOut;
-    if (instantFlag || duration <= 0) {
-      spec.onTick(endVal, 1);
-      if (spec.onFinish) spec.onFinish();
-      return;
-    }
-    const token = generation;
-    const tStart = performance.now() + (spec.delay || 0);
-    function stepFrame(now) {
-      if (token !== generation) return;
-      const raw = (now - tStart) / duration;
-      if (raw < 0) {
-        requestAnimationFrame(stepFrame);
-        return;
-      }
-      if (raw >= 1) {
-        spec.onTick(endVal, 1);
-        if (spec.onFinish) spec.onFinish();
-        return;
-      }
-      const eased = curve(raw);
-      spec.onTick(startVal + (endVal - startVal) * eased, eased);
-      requestAnimationFrame(stepFrame);
-    }
-    requestAnimationFrame(stepFrame);
-  }
-
-  function after(delayMs, callback) {
-    if (instantFlag || delayMs <= 0) {
-      callback();
-      return;
-    }
-    const token = generation;
-    window.setTimeout(() => {
-      if (token === generation) callback();
-    }, delayMs);
-  }
-
-  function formatNumber(val, decimals) {
-    const d = decimals || 0;
-    return Number(val).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-  }
-
-  function rollNumber(targetEl, finalVal, opts) {
-    if (!targetEl) return;
-    const cfg = opts || {};
-    const dec = cfg.decimals || 0;
-    const prefix = cfg.prefix || "";
-    const suffix = cfg.suffix || "";
-    const formatter = cfg.formatter || ((x) => formatNumber(x, dec));
-    animate({
-      from: cfg.from || 0,
-      to: finalVal,
-      duration: cfg.duration || 1350,
-      delay: cfg.delay || 0,
-      curve: cfg.curve || CURVES.expoOut,
-      onTick: function (cur) {
-        targetEl.textContent = prefix + formatter(cur) + suffix;
-      },
+  function synchronizeTheme() {
+    const host = stage();
+    const theme = (window.DECK_DATA && window.DECK_DATA.theme) || (host && host.dataset.theme);
+    const accent = themeAccents[theme] || themeAccents.emerald;
+    PALETTE.accent = accent[0];
+    PALETTE.accentDark = accent[1];
+    if (!host || !window.getComputedStyle) return;
+    const style = window.getComputedStyle(host);
+    paletteKeys.forEach((key) => {
+      const token = key === "accentDark" ? "accent-dark" : key;
+      const value = style.getPropertyValue("--cd-" + token).trim();
+      if (value) PALETTE[key] = value;
     });
   }
 
-  function make(tag, cls, html) {
+  function nextGeneration() {
+    generation += 1;
+    jobs.forEach((cancel) => cancel());
+    jobs.clear();
+    return generation;
+  }
+
+  function after(ms, callback) {
+    if (instant || !ms || (motion && motion.matches)) {
+      callback();
+      return () => {};
+    }
+    const current = generation;
+    const timer = window.setTimeout(() => {
+      jobs.delete(cancel);
+      if (current === generation) callback();
+    }, ms);
+    function cancel() {
+      window.clearTimeout(timer);
+      jobs.delete(cancel);
+    }
+    jobs.add(cancel);
+    return cancel;
+  }
+
+  function animate({ from = 0, to = 1, duration = 650, delay = 0, curve, onTick, onFinish }) {
+    const current = generation;
+    if (instant || (motion && motion.matches) || (!duration && !delay)) {
+      if (onTick) onTick(to, 1);
+      if (onFinish && current === generation) onFinish();
+      return () => {};
+    }
+    const ease = typeof curve === "function" ? curve : eases[curve] || easeOutCubic;
+    const start = window.performance.now() + Math.max(0, delay);
+    let frame = window.requestAnimationFrame(update);
+    let cancelled = false;
+    jobs.add(cancel);
+    return cancel;
+
+    function cancel() {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+      jobs.delete(cancel);
+    }
+
+    function update(now) {
+      if (cancelled || current !== generation) return;
+      if (now < start) {
+        frame = window.requestAnimationFrame(update);
+        return;
+      }
+      const progress = duration > 0 ? clamp((now - start) / duration) : 1;
+      if (onTick) onTick(progress === 1 ? to : lerp(from, to, ease(progress)), progress);
+      if (cancelled || current !== generation) return;
+      if (progress === 1) {
+        jobs.delete(cancel);
+        if (onFinish) onFinish();
+      } else {
+        frame = window.requestAnimationFrame(update);
+      }
+    }
+  }
+
+  function make(tag, className, html) {
     const node = document.createElement(tag);
-    if (cls) node.className = cls;
+    if (className) node.className = className;
     if (html != null) node.innerHTML = html;
     return node;
   }
 
-  function makeSvg(tag, attrs) {
+  function makeSvg(tag, attrs = {}) {
     const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    if (attrs) {
-      Object.keys(attrs).forEach(function (k) {
-        node.setAttribute(k, attrs[k]);
-      });
-    }
+    Object.entries(attrs).forEach(([name, value]) => {
+      if (value != null) node.setAttribute(name, value);
+    });
     return node;
   }
 
-  function resolveNodes(input, scope) {
-    if (input == null) return [];
-    if (typeof input === "string") return Array.prototype.slice.call((scope || document).querySelectorAll(input));
-    return input instanceof Element ? [input] : Array.prototype.slice.call(input);
+  function nodesOf(targets, root) {
+    if (!targets) return [];
+    if (typeof targets === "string") return Array.from(root.querySelectorAll(targets));
+    if (targets.classList) return [targets];
+    return Array.from(targets);
   }
 
-  function reveal(target, opts) {
-    const cfg = opts || {};
-    const baseDelay = cfg.delay || 0;
-    const stepDelay = cfg.stagger || 0;
-    resolveNodes(target, cfg.root).forEach(function (node, idx) {
-      node.style.setProperty("--cd-delay", baseDelay + idx * stepDelay + "ms");
+  function reveal(targets, { delay = 0, stagger = 0, root = document } = {}) {
+    nodesOf(targets, root).forEach((node, index) => {
+      node.style.setProperty("--cd-delay", (instant || (motion && motion.matches) ? 0 : delay + index * stagger) + "ms");
       node.classList.add("is-visible");
     });
   }
 
-  function conceal(target, opts) {
-    const cfg = opts || {};
-    resolveNodes(target, cfg.root).forEach(function (node) {
-      node.style.setProperty("--cd-delay", (cfg.delay || 0) + "ms");
+  function conceal(targets, { root = document } = {}) {
+    nodesOf(targets, root).forEach((node) => {
+      node.style.setProperty("--cd-delay", "0ms");
       node.classList.remove("is-visible");
     });
   }
 
-  /* Deterministic xorshift32 PRNG */
+  function formatNumber(value, decimals = 0) {
+    const digits = Number.isFinite(decimals) ? clamp(Math.trunc(decimals), 0, 20) : 0;
+    return Number(value).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function rollNumber(node, target, { from, decimals = 0, prefix = "", suffix = "", duration = 800, delay = 0 } = {}) {
+    const previous = numberValues.get(node);
+    if (previous) previous.cancel();
+    const record = { value: from ?? (previous ? previous.value : 0), cancel: () => {} };
+    numberValues.set(node, record);
+    record.cancel = animate({ from: record.value, to: target, duration, delay, onTick(value) {
+      record.value = value;
+      node.textContent = prefix + formatNumber(value, decimals) + suffix;
+    } });
+    return record.cancel;
+  }
+
   function seededRandom(seed) {
-    let state = (seed >>> 0) || 2463534242;
+    let state = (Number(seed) >>> 0) || 0x9e3779b9;
     return function () {
       state ^= state << 13;
       state ^= state >>> 17;
       state ^= state << 5;
-      return (state >>> 0) / 4294967296;
+      return (state >>> 0) / 0x100000000;
     };
   }
 
-  function ceilScale(maxVal) {
-    if (maxVal <= 0) return 1;
-    const exp = Math.pow(10, Math.floor(Math.log10(maxVal)));
-    const norm = maxVal / exp;
-    const niceSteps = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
-    for (let i = 0; i < niceSteps.length; i++) {
-      if (norm <= niceSteps[i] + 1e-9) return niceSteps[i] * exp;
-    }
-    return 10 * exp;
-  }
-
+  synchronizeTheme();
   return {
-    PALETTE,
-    CURVES,
-    animate,
-    after,
-    formatNumber,
-    rollNumber,
-    make,
-    makeSvg,
-    reveal,
-    conceal,
-    seededRandom,
-    ceilScale,
-    syncThemeTokens,
-    bumpGen: function () { generation += 1; },
-    setInstant: function (flag) { instantFlag = !!flag; },
-    get isInstant() { return instantFlag; },
-    clamp: function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); },
+    PALETTE, syncThemeTokens: synchronizeTheme, make, makeSvg, reveal, conceal,
+    after, animate, seededRandom, rollNumber, formatNumber, clamp, lerp,
+    easeInCubic, easeOutCubic, easeInOutCubic, eases, nextGeneration,
+    get isInstant() { return instant; },
+    setInstant(value) {
+      const previous = instant;
+      instant = Boolean(value);
+      return previous;
+    },
   };
 })();
 
@@ -197,536 +190,936 @@ window.SLIDE_LIST = window.SLIDE_LIST || [];
 window.SlideComposer = (function () {
   "use strict";
 
-  function scaffold(container, spec) {
-    const fallbackSrc = (window.DECK_DATA && window.DECK_DATA.defaultSource) || "";
-    const canvasCls = "cd-canvas" + (spec.split ? " is-split" : "") + (spec.compact ? " is-compact" : "");
-    container.innerHTML =
-      '<header class="cd-header">' +
-      (spec.kicker ? '<div class="cd-kicker cd-enter">' + spec.kicker + "</div>" : "") +
-      '<h2 class="cd-title cd-enter cd-blur">' + spec.title + "</h2>" +
-      (spec.lead ? '<p class="cd-lead cd-enter">' + spec.lead + "</p>" : "") +
-      '</header><div class="' + canvasCls + '"></div>' +
-      '<footer class="cd-footnote cd-enter cd-fade-only">' + (spec.source || fallbackSrc) + "</footer>";
-    return container.querySelector(".cd-canvas");
+  const { make, reveal } = window.Animator;
+
+  function register(specification) {
+    const deck = window.SLIDE_LIST;
+    if (!deck.some((entry) => entry.id === specification.id)) deck.push(specification);
+    return specification;
+  }
+
+  function scaffold(container, { kicker, title, lead, source, split, compact } = {}) {
+    const header = make("header", "cd-header");
+    if (kicker) header.append(make("div", "cd-kicker cd-enter", kicker));
+    if (title) header.append(make("h2", "cd-title cd-enter cd-blur", title));
+    if (lead) header.append(make("p", "cd-lead cd-enter", lead));
+    const canvas = make("div", "cd-canvas");
+    canvas.classList.toggle("is-split", Boolean(split));
+    canvas.classList.toggle("is-compact", Boolean(compact));
+    container.append(header, canvas);
+    const note = source || (window.DECK_DATA && window.DECK_DATA.defaultSource);
+    if (note) container.append(make("footer", "cd-footnote cd-enter cd-fade-only", note));
+    return canvas;
   }
 
   function revealHeader(container) {
-    Animator.reveal(container.querySelectorAll(".cd-header .cd-enter"), { stagger: 120 });
-    Animator.reveal(container.querySelectorAll(".cd-footnote"), { delay: 620 });
+    reveal(".cd-header .cd-enter, .cd-footnote", { root: container, delay: 80, stagger: 115 });
   }
 
   function card(heading, caption, widthPx) {
-    const box = Animator.make(
-      "div",
-      "cd-panel cd-enter",
-      '<h3 class="cd-panel-heading">' + heading + '</h3><div class="cd-panel-slot"></div>' +
-      (caption ? '<p class="cd-panel-caption">' + caption + "</p>" : "")
-    );
-    if (widthPx) box.style.width = widthPx + "px";
-    box.bodySlot = box.querySelector(".cd-panel-slot");
-    return box;
+    const panel = make("section", "cd-panel cd-enter");
+    if (widthPx != null) panel.style.width = Number.isFinite(widthPx) ? widthPx + "px" : widthPx;
+    if (heading) panel.append(make("h3", "cd-panel-heading cd-panel-title", heading));
+    if (caption) panel.append(make("p", "cd-panel-caption", caption));
+    panel.bodySlot = make("div", "cd-panel-body cd-body");
+    panel.append(panel.bodySlot);
+    return panel;
   }
 
-  function addChapter(spec) {
-    window.SLIDE_LIST.push({
-      id: spec.id,
-      section: spec.section,
-      label: "",
-      backdrop: "chapter",
-      beam: true,
-      className: "is-chapter",
-      holds: [5200],
-      mount: function (container) {
-        container.innerHTML =
-          '<div class="cd-chap-num cd-enter cd-from-left">' + spec.num + "</div>" +
-          '<i class="cd-chap-bar"></i>' +
-          '<h2 class="cd-chap-heading cd-enter cd-blur">' + spec.title + "</h2>" +
-          '<div class="cd-chap-metrics cd-enter">' + spec.metricsHtml + "</div>" +
-          '<p class="cd-chap-summary cd-enter">' + spec.summary + "</p>";
-        return [
-          function () {
-            Animator.reveal(container.querySelectorAll(".cd-chap-num"), { delay: 300 });
-            Animator.after(300, function () { container.querySelector(".cd-chap-bar").classList.add("is-visible"); });
-            Animator.reveal(container.querySelectorAll(".cd-chap-heading"), { delay: 540 });
-            Animator.reveal(container.querySelectorAll(".cd-chap-metrics"), { delay: 1020 });
-            Animator.reveal(container.querySelectorAll(".cd-chap-summary"), { delay: 1400 });
-          },
-        ];
+  function addChapter({ id, section, num, title, metricsHtml, summary }) {
+    return register({
+      id, section, label: section, backdrop: "chapter", beam: true, className: "is-chapter", holds: [6500],
+      mount(container) {
+        const body = make("div", "cd-chapter");
+        body.append(make("div", "cd-chapter-num cd-kicker cd-enter", num));
+        body.append(make("h2", "cd-chapter-title cd-enter cd-blur", title));
+        if (metricsHtml) body.append(make("div", "cd-chapter-metrics cd-enter", metricsHtml));
+        if (summary) body.append(make("p", "cd-chapter-lead cd-chapter-summary cd-enter", summary));
+        container.append(body);
+        return [() => reveal(".cd-enter", { root: body, delay: 100, stagger: 155 })];
       },
     });
   }
 
-  function register(slideSpec) {
-    window.SLIDE_LIST.push(slideSpec);
-  }
-
-  return { scaffold, revealHeader, card, addChapter, register };
+  return { register, scaffold, revealHeader, card, addChapter };
 })();
 
 window.PlayerEngine = (function () {
   "use strict";
-  const SLIDES = window.SLIDE_LIST || [];
-  const byId = (id) => document.getElementById(id);
 
-  let stageEl, slideHost, beamEl, captionEl, timelineEl, secLabelEl, playStateEl, counterEl, hotkeysEl, gateEl;
-  let slideIdx = -1, stepIdx = -1, activeSlide = null, transitioning = false;
-  let autoMode = false, muted = false, captionsEnabled = true, hasStarted = false;
-  let stepTimer = null, captionTicker = null, activeMedia = null, totalDurationMs = 0;
-  const preloadedAudio = {}, stepOffsets = [];
-  const LEAD_DELAY = 200, POST_GAP = 320, MIN_STEP_MS = 2800, FALLBACK_STEP_MS = 6500;
+  const { make, clamp } = window.Animator;
+  const query = new URLSearchParams(window.location.search);
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  const byId = (name) => document.getElementById("cd-" + name);
+  const stage = byId("stage");
+  const slides = byId("slides");
+  const caption = byId("caption");
+  const timeline = byId("timeline");
+  const beam = byId("beam");
+  const previousButton = byId("btn-prev");
+  const nextButton = byId("btn-next");
+  const defaultHold = 6500;
+  const clock = () => window.performance.now();
+  const orbit = (method, ...args) => {
+    const orbital = window.OrbitalStage;
+    if (orbital && typeof orbital[method] === "function") orbital[method](...args);
+  };
+  let deck = [];
+  let chapters = [];
+  let preloaded = { href: "", audio: null };
+  let visible = null;
+  let destination = null;
+  let transition = null;
+  let leaving = null;
+  let launch = null;
+  let cueRun = null;
+  let auto = false;
+  let muted = query.get("mute") === "1";
+  let captions = query.get("captions") !== "0";
+  let clean = query.get("clean") === "1";
+  let language = "zh-CN";
+  let english = false;
 
-  function computeStepDuration(cueObj, defaultHold) {
-    if (cueObj && (cueObj.audio || cueObj.dur)) {
-      return Math.max(LEAD_DELAY + (cueObj.dur || 5) * 1000 + POST_GAP, cueObj.hold || MIN_STEP_MS);
-    }
-    return (cueObj && cueObj.hold) || defaultHold || FALLBACK_STEP_MS;
+  function stepCount(index) {
+    const frame = deck[index];
+    return frame ? (frame.stepCount || Math.max(1, (frame.spec.holds || []).length, frame.cues.length)) : 1;
   }
 
-  function buildScheduleMap() {
-    let cursor = 0;
-    SLIDES.forEach(function (sl, i) {
-      const cues = (window.VOICE_TIMELINE || {})[sl.id] || [];
-      const holds = sl.holds || [];
-      const len = Math.max(cues.length, holds.length, 1);
-      stepOffsets[i] = [];
-      for (let k = 0; k < len; k++) {
-        stepOffsets[i].push(cursor);
-        cursor += computeStepDuration(cues[k], holds[k]);
-      }
-      if (sl.beam) cursor += 440;
-    });
-    totalDurationMs = cursor;
+  function locationFrame() {
+    const match = /^#s?([1-9]\d*)(?:\.([1-9]\d*))?$/i.exec(window.location.hash);
+    return match ? { slide: Number(match[1]) - 1, step: Number(match[2] || 1) - 1 } : null;
+  }
+
+  function saveLocation(slide, step) {
+    const hash = "#s" + (slide + 1) + (step ? "." + (step + 1) : "");
+    if (window.location.hash === hash) return;
+    try {
+      window.history.replaceState(window.history.state, "", hash);
+    } catch (_) {
+      window.location.hash = hash;
+    }
+  }
+
+  function immediate(callback) {
+    const previous = window.Animator.setInstant(true);
+    stage.classList.add("is-instant");
+    try {
+      callback();
+      // Apply all replayed states before re-enabling CSS transitions.
+      stage.getBoundingClientRect();
+    } finally {
+      stage.classList.toggle("is-instant", previous);
+      window.Animator.setInstant(previous);
+    }
+  }
+
+  function labelText(value) {
+    const label = make("span", "", value || "");
+    return label.textContent || "";
+  }
+
+  function plannedStepMs(slideIdx, stepIdx) {
+    const frame = deck[slideIdx];
+    if (!frame) return defaultHold;
+    const cue = frame.cues[stepIdx] || {};
+    const specified = cue.hold ?? (frame.spec.holds || [])[stepIdx] ?? defaultHold;
+    const hold = Number.isFinite(specified) && specified >= 0 ? specified : defaultHold;
+    const dur = Number.isFinite(cue.dur) && cue.dur > 0 ? cue.dur * 1000 + 260 : 0;
+    return Math.max(hold, dur);
   }
 
   function formatClock(ms) {
     const sec = Math.max(0, Math.round(ms / 1000));
-    return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return (m < 10 ? "0" + m : String(m)) + ":" + (s < 10 ? "0" + s : String(s));
   }
 
-  function updateCaption(txt) {
-    if (captionEl.textContent !== txt) captionEl.textContent = txt;
-    captionEl.classList.toggle("is-visible", !!txt && captionsEnabled);
-  }
-
-  function fitViewport() {
-    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    window.__cdScale = scale;
-    stageEl.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
-    if (window.OrbitalStage && OrbitalStage.onResize) OrbitalStage.onResize(scale);
-  }
-
-  function getCue(sIdx, kIdx) {
-    const list = (window.VOICE_TIMELINE || {})[SLIDES[sIdx].id];
-    return (list && list[kIdx]) || null;
-  }
-
-  function isEnglishDoc() {
-    return /^en/i.test((document.documentElement && document.documentElement.lang) || "");
-  }
-
-  function selectPreferredVoice() {
-    if (!window.speechSynthesis || !speechSynthesis.getVoices) return null;
-    const voices = speechSynthesis.getVoices() || [];
-    if (isEnglishDoc()) {
-      return (
-        voices.find((v) => /Samantha|Daniel|Ava|Guy|Aria|Google US English/i.test(v.name)) ||
-        voices.find((v) => /^en[-_]?US/i.test(v.lang)) ||
-        voices.find((v) => /^en/i.test(v.lang)) ||
-        null
-      );
-    }
-    return (
-      voices.find((v) => /Tingting|Yunxi|Xiaoxiao/i.test(v.name)) ||
-      voices.find((v) => /^zh[-_]?CN/i.test(v.lang)) ||
-      voices.find((v) => /^zh/i.test(v.lang)) ||
-      null
-    );
-  }
-
-  function haltMedia() {
-    clearInterval(captionTicker);
-    if (activeMedia && !activeMedia.isVirtual) {
-      activeMedia.onended = null;
-      activeMedia.onerror = null;
-      activeMedia.pause();
-    }
-    activeMedia = null;
-    if (window.speechSynthesis) {
-      try { speechSynthesis.cancel(); } catch (err) {}
-    }
-  }
-
-  function jumpTo(targetIdx, opts) {
-    const cfg = opts || {};
-    const bounded = Animator.clamp(targetIdx, 0, SLIDES.length - 1);
-    clearTimeout(stepTimer);
-    haltMedia();
-    const spec = SLIDES[bounded];
-    if (!cfg.instant && spec.beam && activeSlide) {
-      transitioning = true;
-      beamEl.classList.remove("is-sweeping");
-      void beamEl.offsetWidth;
-      beamEl.classList.add("is-sweeping");
-      setTimeout(function () { mountSlide(bounded, cfg); }, 430);
-      setTimeout(function () { transitioning = false; beamEl.classList.remove("is-sweeping"); }, 960);
-    } else {
-      mountSlide(bounded, cfg);
-    }
-  }
-
-  function mountSlide(targetIdx, cfg) {
-    Animator.bumpGen();
-    const prevNode = activeSlide && activeSlide.el;
-    const spec = SLIDES[targetIdx];
-    const instant = !!cfg.instant;
-    if (prevNode) {
-      if (instant || spec.beam) prevNode.remove();
-      else {
-        prevNode.classList.add("is-leaving");
-        setTimeout(function () { prevNode.remove(); }, 650);
+  function buildTimeline() {
+    if (!timeline) return;
+    timeline.setAttribute("aria-label", english ? "Chapters and slides" : "章节与进度");
+    chapters = [];
+    deck.forEach(({ spec }, index) => {
+      const secName = labelText(spec.section || spec.label || spec.id);
+      const prev = chapters[chapters.length - 1];
+      if (prev && spec.section && prev.rawSection === spec.section) {
+        prev.endSlide = index;
+        prev.slides.push(index);
+      } else {
+        chapters.push({
+          rawSection: spec.section || null,
+          section: secName,
+          startSlide: index,
+          endSlide: index,
+          slides: [index],
+        });
       }
-    }
-    if (instant) {
-      Animator.setInstant(true);
-      stageEl.classList.add("is-instant");
-    }
-    const el = Animator.make("section", "cd-slide cd-s-" + spec.id + (spec.className ? " " + spec.className : ""));
-    slideHost.appendChild(el);
-    stageEl.setAttribute("data-slide", spec.id);
-    if (window.OrbitalStage && OrbitalStage.setMode) {
-      OrbitalStage.setMode(spec.backdrop || "dim", { seedIdx: targetIdx });
-    }
-    const stepFns = spec.mount(el) || [function () {}];
-    activeSlide = { el: el, steps: stepFns, spec: spec };
-    slideIdx = targetIdx;
-    stepIdx = -1;
-    const targetStep = cfg.step == null ? 0 : cfg.step === "last" ? stepFns.length - 1 : Animator.clamp(cfg.step, 0, stepFns.length - 1);
-    for (let k = 0; k <= targetStep; k++) {
-      stepIdx = k;
-      stepFns[k]();
-    }
-    if (instant) {
-      Animator.setInstant(false);
-      void stageEl.offsetWidth;
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { stageEl.classList.remove("is-instant"); });
+    });
+    chapters.forEach((chap, cIdx) => {
+      const button = make("button", "cd-seg cd-tick");
+      const count = chap.slides.length;
+      const rangeNote = count > 1
+        ? " · " + (chap.startSlide + 1) + "–" + (chap.endSlide + 1)
+        : "";
+      const tipText = chap.section + rangeNote;
+      const text = make("span");
+      const progress = make("i");
+      text.textContent = tipText;
+      button.type = "button";
+      button.title = tipText;
+      button.setAttribute("aria-label", (cIdx + 1) + " · " + tipText);
+      button.append(progress, text);
+      button.addEventListener("click", () => {
+        if (visible && visible.slide >= chap.startSlide && visible.slide <= chap.endSlide && count > 1) {
+          const nextInChap = visible.slide < chap.endSlide ? visible.slide + 1 : chap.startSlide;
+          jumpTo(nextInChap, 0);
+        } else {
+          jumpTo(chap.startSlide, 0);
+        }
       });
+      timeline.append(button);
+      chap.button = button;
+      chap.progress = progress;
+    });
+  }
+
+  function updateHud() {
+    if (!visible) return;
+    const { slide, step } = visible;
+    const { spec } = deck[slide];
+    const label = byId("sec-label");
+    const counter = byId("counter");
+    const status = byId("play-state");
+    if (label) label.textContent = spec.section || spec.label || "";
+    if (counter) {
+      let elapsedMs = 0;
+      let totalMs = 0;
+      for (let s = 0; s < deck.length; s++) {
+        const sc = stepCount(s);
+        for (let k = 0; k < sc; k++) {
+          const d = plannedStepMs(s, k);
+          totalMs += d;
+          if (s < slide || (s === slide && k < step)) elapsedMs += d;
+        }
+      }
+      counter.textContent = (slide + 1) + " / " + deck.length + " · " + (step + 1) + " / " + stepCount(slide) +
+        " · " + formatClock(elapsedMs) + " / " + formatClock(totalMs);
     }
-    syncAfterStep();
+    if (status) {
+      const mode = auto
+        ? (english ? "⏸ Auto-play" : "⏸ 自动播放")
+        : (english ? "▶ Manual" : "▶ 手动播放");
+      status.textContent = mode;
+      status.setAttribute("aria-pressed", String(auto));
+      status.title = english ? "Toggle auto-play narration (P)" : "开启 / 暂停自动播讲 (P)";
+    }
+    const muteBtn = byId("btn-mute");
+    if (muteBtn) {
+      muteBtn.textContent = muted ? "🔇" : "🔊";
+      muteBtn.classList.toggle("is-off", muted);
+      muteBtn.setAttribute("aria-pressed", String(muted));
+      muteBtn.title = english ? (muted ? "Unmute audio (M)" : "Mute audio (M)") : (muted ? "取消静音 (M)" : "静音 (M)");
+      muteBtn.setAttribute("aria-label", muteBtn.title);
+    }
+    const ccBtn = byId("btn-cc");
+    if (ccBtn) {
+      ccBtn.classList.toggle("is-off", !captions);
+      ccBtn.setAttribute("aria-pressed", String(captions));
+      ccBtn.title = english ? "Toggle subtitles (C)" : "显示 / 隐藏字幕 (C)";
+      ccBtn.setAttribute("aria-label", ccBtn.title);
+    }
+    stage.dataset.auto = String(auto);
+    stage.dataset.muted = String(muted);
+    stage.dataset.captions = String(captions);
+    stage.classList.toggle("cd-clean", clean);
+    if (previousButton) previousButton.disabled = slide === 0 && step === 0;
+    if (nextButton) nextButton.disabled = slide === deck.length - 1 && step === stepCount(slide) - 1;
+    chapters.forEach((chap) => {
+      const totalSteps = chap.slides.reduce((acc, sIdx) => acc + stepCount(sIdx), 0);
+      chap.button.style.flexGrow = String(Math.max(1, totalSteps));
+      const inChap = slide >= chap.startSlide && slide <= chap.endSlide;
+      const pastChap = slide > chap.endSlide;
+      chap.button.classList.toggle("is-current", inChap);
+      chap.button.classList.toggle("is-active", inChap);
+      chap.button.classList.toggle("is-past", pastChap);
+      if (inChap) chap.button.setAttribute("aria-current", "step");
+      else chap.button.removeAttribute("aria-current");
+      let pct = 0;
+      if (pastChap) {
+        pct = 100;
+      } else if (inChap) {
+        let doneSteps = step + 1;
+        for (const sIdx of chap.slides) {
+          if (sIdx < slide) doneSteps += stepCount(sIdx);
+        }
+        pct = (doneSteps / Math.max(1, totalSteps)) * 100;
+      }
+      chap.progress.style.width = pct + "%";
+    });
   }
 
-  function executeStep(k) {
-    clearTimeout(stepTimer);
-    haltMedia();
-    stepIdx = k;
-    activeSlide.steps[k]();
-    syncAfterStep();
+  function captionIndex(context, elapsed) {
+    if (context.starts) {
+      const next = context.starts.findIndex((start) => start > elapsed);
+      return next < 0 ? context.segments.length - 1 : next - 1;
+    }
+    const fraction = context.duration ? elapsed / context.duration : 0;
+    return context.ends.findIndex((end) => end > fraction);
   }
 
-  function syncAfterStep() {
-    updateCaption("");
-    refreshChrome();
+  function subtitles(context, elapsed) {
+    if (!caption) return;
+    let text = "";
+    if (context) {
+      const group = captionIndex(context, elapsed);
+      const index = group < 0 && !context.starts ? context.segments.length - 1 : group;
+      text = context.segments[index] || "";
+    }
+    if (caption.textContent !== text) {
+      caption.textContent = text;
+      let visLen = 0;
+      for (let i = 0; i < text.length; i++) visLen += text.charCodeAt(i) > 127 ? 2 : 1;
+      caption.classList.toggle("is-long", visLen > 54);
+    }
+    const shown = captions && Boolean(text);
+    caption.classList.toggle("is-visible", shown);
+    caption.setAttribute("aria-hidden", String(!shown));
+  }
+
+  function elapsedTime(context) {
+    return context.elapsed + (context.running ? clock() - context.started : 0);
+  }
+
+  function captionTime(context) {
+    const channel = context.channel;
+    if (channel && channel.audio) return channel.playing ? channel.audio.currentTime * 1000 : context.elapsed;
+    return elapsedTime(context);
+  }
+
+  function advanceVisuals(context, elapsed) {
+    const activeCue = cueRun;
+    while (cueRun === activeCue && context.nextVisual < context.visuals.length) {
+      const action = context.visuals[context.nextVisual];
+      if (action.at > elapsed) break;
+      context.nextVisual += 1;
+      action.run();
+    }
+  }
+
+  function renderCue(context, elapsed) {
+    subtitles(context, elapsed);
+    advanceVisuals(context, elapsed);
+  }
+
+  function cueEnd(context) {
+    const last = context.visuals[context.visuals.length - 1];
+    const voicePad = context.voiceDone ? 260 : 0;
+    return Math.max(context.hold, context.duration + voicePad, last ? last.at : 0);
+  }
+
+  function resolveLocalAudioHref(rawAudio) {
+    if (!rawAudio) return null;
+    const relative = String(rawAudio).trim();
+    if (relative.startsWith("voice-pack:")) {
+      const key = relative.slice(11);
+      const uri = window.VOICE_PACK && window.VOICE_PACK[key];
+      return typeof uri === "string" && /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(uri) ? uri : null;
+    }
     try {
-      history.replaceState(null, "", "#s" + (slideIdx + 1) + (stepIdx > 0 ? "." + (stepIdx + 1) : ""));
-    } catch (err) {}
-    scheduleNarration(getCue(slideIdx, stepIdx));
+      const packageRoot = new URL("./", window.location.href);
+      const source = new URL(relative, packageRoot);
+      if (!relative || /^[\\/]|^[a-z][a-z\d+.-]*:/i.test(relative) || !source.href.startsWith(packageRoot.href)) {
+        return null;
+      }
+      return source.href;
+    } catch (_) {
+      return null;
+    }
   }
 
-  function isFinalStep() {
-    return slideIdx === SLIDES.length - 1 && stepIdx >= activeSlide.steps.length - 1;
+  function preloadNextAudio(slide, step) {
+    if (muted || typeof window.Audio !== "function") return;
+    let nextSlide = slide;
+    let nextStep = step + 1;
+    if (nextStep >= stepCount(slide)) {
+      nextSlide = slide + 1;
+      nextStep = 0;
+    }
+    const nextCue = deck[nextSlide]?.cues?.[nextStep];
+    const href = resolveLocalAudioHref(nextCue?.audio);
+    if (!href || preloaded.href === href) return;
+    try {
+      const buf = new window.Audio();
+      buf.preload = "metadata";
+      buf.src = href;
+      preloaded = { href, audio: buf };
+    } catch (_) {
+      preloaded = { href: "", audio: null };
+    }
   }
 
-  function scheduleNarration(cue) {
-    clearTimeout(stepTimer);
-    clearInterval(captionTicker);
-    if (!autoMode) {
-      updateCaption("");
+  function sameChannel(context, channel) {
+    return cueRun === context && context.running && context.channel === channel;
+  }
+
+  function releaseChannel(context) {
+    const channel = context.channel;
+    context.channel = null;
+    if (!channel) return;
+    window.clearTimeout(channel.timeout);
+    if (channel.audio) {
+      channel.audio.pause();
+      channel.audio.removeAttribute("src");
+    } else if (channel.utterance) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function finishVoice(context, channel, elapsed) {
+    if (!sameChannel(context, channel)) return;
+    const played = captionTime(context);
+    context.elapsed = Math.max(played, elapsed || 0);
+    context.started = clock();
+    context.voiceDone = true;
+    releaseChannel(context);
+  }
+
+  function speak(context) {
+    const synthesis = window.speechSynthesis;
+    const { source } = context;
+    if (muted || query.get("speech") === "0" || source.speech === false || !source.text || !synthesis ||
+        !window.SpeechSynthesisUtterance || typeof synthesis.getVoices !== "function") return;
+    const voices = synthesis.getVoices().filter((voice) => voice.localService !== false);
+    const speechLang = source.lang || language;
+    const match = voices.find((voice) => voice.lang.toLowerCase() === speechLang.toLowerCase()) ||
+      voices.find((voice) => voice.lang.split("-")[0].toLowerCase() === speechLang.split("-")[0].toLowerCase());
+    if (!match) return;
+    const current = captionIndex(context, context.elapsed);
+    if (!context.starts && current < 0 && context.elapsed > 0) return;
+    const utterance = new window.SpeechSynthesisUtterance(current > 0 ? context.segments.slice(current).join(english ? " " : "，") : source.text);
+    utterance.lang = speechLang;
+    utterance.voice = match;
+    const channel = { utterance };
+    context.channel = channel;
+    const finish = () => finishVoice(context, channel);
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    channel.timeout = window.setTimeout(finish, Math.max(5500, (context.duration - context.elapsed) * 2 + 2000));
+    try {
+      synthesis.speak(utterance);
+    } catch (_) {
+      finish();
+    }
+  }
+
+  function openAudio(context) {
+    const href = resolveLocalAudioHref(context.source.audio);
+    if (!href) {
+      speak(context);
       return;
     }
-    const atFinal = isFinalStep();
-    const enteredAt = performance.now();
-    const baseOffset = (stepOffsets[slideIdx] || [])[stepIdx] || 0;
-
-    function finishStep(extraWait) {
-      clearInterval(captionTicker);
-      updateCaption("");
-      if (!autoMode) return;
-      if (atFinal) {
-        stepTimer = setTimeout(function () {
-          toggleAuto(false);
-          playStateEl.textContent = isEnglishDoc() ? "End of Briefing" : "演示结束";
-        }, 1100);
-        return;
-      }
-      const remainingMin = ((cue && cue.hold) || MIN_STEP_MS) - (performance.now() - enteredAt);
-      stepTimer = setTimeout(advance, Math.max(extraWait, remainingMin));
-    }
-
-    if (!cue) {
-      stepTimer = setTimeout(function () { finishStep(0); }, (activeSlide.spec.holds || [])[stepIdx] || FALLBACK_STEP_MS);
+    let audio;
+    try {
+      audio = new window.Audio(href);
+    } catch (_) {
+      speak(context);
       return;
     }
+    const channel = { audio, playing: false, position: -1, updated: clock() };
+    context.channel = channel;
+    audio.preload = "auto";
+    audio.muted = muted;
+    function fallback() {
+      if (!sameChannel(context, channel)) return;
+      const elapsed = captionTime(context);
+      releaseChannel(context);
+      context.elapsed = elapsed;
+      context.started = clock();
+      speak(context);
+    }
+    function setDuration() {
+      if (sameChannel(context, channel) && Number.isFinite(audio.duration) && audio.duration > 0) {
+        context.duration = audio.duration * 1000;
+      }
+    }
+    audio.addEventListener("loadedmetadata", () => {
+      if (!sameChannel(context, channel)) return;
+      setDuration();
+      if (context.elapsed) audio.currentTime = Math.min(audio.duration || Infinity, context.elapsed / 1000);
+    });
+    audio.addEventListener("playing", () => {
+      if (!sameChannel(context, channel)) return;
+      window.clearTimeout(channel.timeout);
+      channel.playing = true;
+      channel.updated = clock();
+      setDuration();
+    });
+    audio.addEventListener("ended", () => finishVoice(context, channel, context.duration));
+    audio.addEventListener("error", fallback);
+    channel.fallback = fallback;
+    channel.timeout = window.setTimeout(fallback, 2000);
+    try {
+      const play = audio.play();
+      if (play && typeof play.catch === "function") play.catch(fallback);
+    } catch (_) {
+      fallback();
+    }
+  }
 
-    const estSec = cue.dur || 6;
-    let speechStart = 0;
-    let usingFallback = false;
-    const media = cue.audio ? (preloadedAudio[cue.audio] || new Audio(cue.audio)) : null;
-    if (media && cue.audio) delete preloadedAudio[cue.audio];
-    activeMedia = media || { isVirtual: true };
-    const sessionRef = activeMedia;
+  function stopCue(keepPosition) {
+    const context = cueRun;
+    if (!context) return;
+    context.elapsed = captionTime(context);
+    context.running = false;
+    window.clearTimeout(context.tick);
+    releaseChannel(context);
+    if (keepPosition) renderCue(context, context.elapsed);
+    else cueRun = null;
+  }
 
-    function runBrowserOrTimerFallback() {
-      if (usingFallback || activeMedia !== sessionRef) return;
-      usingFallback = true;
-      speechStart = speechStart || performance.now();
-      let spokeWebSpeech = false;
-      if (!muted && window.speechSynthesis && cue.text) {
-        try {
-          speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(cue.text);
-          utter.lang = isEnglishDoc() ? "en-US" : "zh-CN";
-          utter.rate = isEnglishDoc() ? 1.02 : 1.06;
-          const voice = selectPreferredVoice();
-          if (voice) utter.voice = voice;
-          utter.onend = function () {
-            if (activeMedia === sessionRef) { clearTimeout(stepTimer); finishStep(POST_GAP); }
-          };
-          utter.onerror = function () {
-            if (activeMedia === sessionRef) {
-              clearTimeout(stepTimer);
-              stepTimer = setTimeout(function () { finishStep(POST_GAP); }, Math.max(500, estSec * 1000 - (performance.now() - speechStart)));
-            }
-          };
-          speechSynthesis.speak(utter);
-          spokeWebSpeech = true;
-        } catch (err) {
-          spokeWebSpeech = false;
+  function playCue(narrate = true) {
+    const context = cueRun;
+    if (!context) return;
+    if (context.running) {
+      if (!narrate || context.narrating) return;
+      stopCue(true);
+      if (cueRun !== context) return;
+    }
+    context.narrating = narrate;
+    context.running = true;
+    context.started = clock();
+    if (narrate && !context.voiceDone && context.elapsed < context.duration) {
+      if (context.source.audio && typeof window.Audio === "function") openAudio(context);
+      else speak(context);
+    }
+    context.tick = window.setTimeout(tick, 0);
+
+    function tick() {
+      if (cueRun !== context || !context.running) return;
+      const channel = context.channel;
+      if (channel && channel.audio && channel.playing) {
+        if (channel.position !== channel.audio.currentTime) {
+          channel.position = channel.audio.currentTime;
+          channel.updated = clock();
+        } else if (clock() - channel.updated > 5000) {
+          channel.fallback();
         }
       }
-      stepTimer = setTimeout(function () {
-        if (activeMedia === sessionRef) finishStep(POST_GAP);
-      }, (spokeWebSpeech ? estSec + 4.5 : estSec) * 1000);
+      const elapsed = captionTime(context);
+      renderCue(context, elapsed);
+      if (cueRun !== context || !context.running) return;
+      if (!context.channel && elapsed >= cueEnd(context)) {
+        stopCue(true);
+        if (auto && !advance()) pauseAuto();
+      } else {
+        context.tick = window.setTimeout(tick, 45);
+      }
     }
+  }
 
-    if (media) {
-      media.muted = muted;
-      media.onended = function () { if (activeMedia === sessionRef && !usingFallback) finishStep(POST_GAP); };
-      media.onerror = runBrowserOrTimerFallback;
-      stepTimer = setTimeout(function () {
-        speechStart = performance.now();
-        try { media.currentTime = 0; } catch (err) {}
-        const playPromise = media.play();
-        if (playPromise && playPromise.catch) {
-          playPromise.catch(function (err) {
-            if (err && err.name === "NotAllowedError") { toggleAuto(false); openLaunchGate(); }
-            else runBrowserOrTimerFallback();
-          });
+  function prepareCue(slide, step, { narrate, instant, visuals = [] }) {
+    const frame = deck[slide];
+    const source = frame.cues[step] || {};
+    const segments = source.segs && source.segs.length ? source.segs : source.text ? [source.text] : [];
+    const ends = source.ends && source.ends.length === segments.length ? source.ends : segments.map((_, i) => (i + 1) / segments.length);
+    const starts = Array.isArray(source.captionStarts) && segments.length && source.captionStarts.length === segments.length ? source.captionStarts : null;
+    const specifiedHold = source.hold ?? (frame.spec.holds || [])[step] ?? defaultHold;
+    const hold = Number.isFinite(specifiedHold) && specifiedHold >= 0 ? specifiedHold : defaultHold;
+    const duration = Number.isFinite(source.dur) && source.dur > 0 ? source.dur * 1000 : hold;
+    const context = { source, segments, ends, starts, duration, hold, visuals, nextVisual: 0,
+      elapsed: 0, running: false, voiceDone: false, channel: null };
+    cueRun = context;
+    renderCue(context, 0);
+    if (cueRun !== context) return;
+    if (narrate || auto) {
+      playCue();
+      preloadNextAudio(slide, step);
+    } else if (!instant && (visuals.length || starts)) playCue(false);
+  }
+
+  function removeLeaving() {
+    if (!leaving) return;
+    window.clearTimeout(leaving.timer);
+    leaving.element.remove();
+    leaving = null;
+  }
+
+  function cancelTransition() {
+    if (!transition) return;
+    transition.timers.forEach((timer) => window.clearTimeout(timer));
+    transition = null;
+    if (beam) {
+      beam.classList.remove("is-sweeping", "is-arriving");
+      delete beam.dataset.phase;
+    }
+  }
+
+  function runStep(action) {
+    const visuals = action();
+    if (!Array.isArray(visuals)) return [];
+    if (!window.Animator.isInstant) return visuals;
+    visuals.forEach((visual) => visual.run());
+    return [];
+  }
+
+  function mountFrame(position, options) {
+    if (destination !== position) return;
+    const { slide } = position;
+    const frame = deck[slide];
+    const { spec } = frame;
+    const instant = options.instant || (reduceMotion && reduceMotion.matches);
+    const sequential = visible && visible.slide === slide && visible.step + 1 === position.step && !instant && !options.force;
+    const previousCue = cueRun;
+    stopCue(false);
+    if (sequential && previousCue && previousCue.elapsed < cueEnd(previousCue)) {
+      const running = previousCue.visuals.slice(0, previousCue.nextVisual).filter((action) => action.settle);
+      if (running.length || previousCue.nextVisual < previousCue.visuals.length) {
+        immediate(() => {
+          running.forEach((action) => action.settle());
+          advanceVisuals(previousCue, Infinity);
+        });
+      }
+    }
+    let visuals;
+    const render = () => {
+      if (sequential) {
+        visible.step = position.step;
+      } else {
+        window.Animator.nextGeneration();
+        removeLeaving();
+        const old = visible && visible.element;
+        if (old) {
+          if (instant || options.beam || (visible && visible.slide === slide)) old.remove();
+          else {
+            old.classList.add("is-leaving");
+            old.classList.remove("is-active", "is-current");
+            old.setAttribute("aria-hidden", "true");
+            old.inert = true;
+            leaving = { element: old, timer: window.setTimeout(removeLeaving, 280) };
+          }
         }
-      }, LEAD_DELAY);
-    } else {
-      stepTimer = setTimeout(runBrowserOrTimerFallback, LEAD_DELAY);
-    }
+        const element = make("section", "cd-slide is-current is-active" + (spec.className ? " " + spec.className : ""));
+        element.dataset.slide = spec.id;
+        element.setAttribute("aria-label", labelText(spec.label || spec.section || spec.id));
+        stage.dataset.slide = spec.id;
+        stage.dataset.slideIndex = String(slide);
+        stage.dataset.step = String(position.step + 1);
+        stage.dataset.backdrop = spec.backdrop || "dim";
+        slides.append(element);
+        orbit("setProtectedZones", []);
+        orbit("setMode", spec.backdrop || "dim", { seedIdx: slide });
+        const run = typeof spec.mount === "function" ? spec.mount(element) : [];
+        const actions = Array.isArray(run) && run.length ? run : [() => {}];
+        frame.stepCount = actions.length;
+        position.step = clamp(position.step, 0, actions.length - 1);
+        visible = { slide, step: position.step, element, actions };
+        if (position.step > 0) {
+          const replay = () => actions.slice(0, position.step).forEach(runStep);
+          if (instant) replay();
+          else immediate(replay);
+        }
+      }
+      stage.dataset.step = String(position.step + 1);
+      visible.element.dataset.step = String(position.step + 1);
+      // Commit the mounted elements' initial styles before a first reveal.
+      if (!instant && !sequential) visible.element.getBoundingClientRect();
+      visuals = runStep(visible.actions[position.step]);
+    };
+    if (instant) immediate(render);
+    else render();
+    updateHud();
+    if (options.save !== false) saveLocation(slide, position.step);
+    prepareCue(slide, position.step, { narrate: options.narrate, instant, visuals });
+  }
 
-    captionTicker = setInterval(function () {
-      if (!speechStart) return;
-      const ratio = (!media || usingFallback)
-        ? (performance.now() - speechStart) / (estSec * 1000)
-        : media.currentTime / (media.duration || estSec);
-      const stops = cue.ends || [1];
-      const clauses = cue.segs || [cue.text];
-      let idx = 0;
-      while (idx < stops.length - 1 && ratio > stops[idx]) idx += 1;
-      updateCaption(ratio >= 0 && ratio < 1.05 ? clauses[idx] : "");
-      playStateEl.textContent = isEnglishDoc()
-        ? "Auto-Play" + (muted ? " (Muted)" : "") + " · " +
-          formatClock(baseOffset + performance.now() - enteredAt) + " / " + formatClock(totalDurationMs) + " · P Pause"
-        : "自动演播" + (muted ? " (静音)" : "") + " · " +
-          formatClock(baseOffset + performance.now() - enteredAt) + " / " + formatClock(totalDurationMs) + " · P 暂停";
-    }, 100);
-
-    let nextS = slideIdx, nextK = stepIdx + 1;
-    if (nextK >= activeSlide.steps.length) { nextS = slideIdx + 1; nextK = 0; }
-    const upcoming = nextS < SLIDES.length ? getCue(nextS, nextK) : null;
-    if (upcoming && upcoming.audio && !preloadedAudio[upcoming.audio]) {
-      const preAudio = new Audio();
-      preAudio.preload = "auto";
-      preAudio.src = upcoming.audio;
-      preloadedAudio[upcoming.audio] = preAudio;
+  function navigate(slide, step, options = {}) {
+    if (!deck.length || !Number.isSafeInteger(slide) || !Number.isSafeInteger(step)) return false;
+    slide = clamp(slide, 0, deck.length - 1);
+    step = clamp(step, 0, deck[slide].stepCount ? stepCount(slide) - 1 : Number.MAX_SAFE_INTEGER);
+    if (!options.force && destination && slide === destination.slide && step === destination.step) return false;
+    cancelTransition();
+    const position = { slide, step };
+    destination = position;
+    const spec = deck[slide].spec;
+    const useBeam = beam && visible && slide !== visible.slide && spec.beam && options.beam !== false &&
+      !options.instant && !(reduceMotion && reduceMotion.matches);
+    if (!useBeam) {
+      mountFrame(position, options);
+      return true;
     }
+    stopCue(false);
+    beam.dataset.phase = "out";
+    // Restart the sweep when a presenter changes direction during a transition.
+    beam.getBoundingClientRect();
+    beam.classList.add("is-sweeping");
+    const pending = { timers: [] };
+    transition = pending;
+    pending.timers.push(window.setTimeout(() => {
+      if (transition !== pending) return;
+      beam.dataset.phase = "in";
+      beam.classList.add("is-arriving");
+      mountFrame(position, { ...options, beam: true });
+    }, 300));
+    pending.timers.push(window.setTimeout(() => {
+      if (transition === pending) cancelTransition();
+    }, 720));
+    return true;
   }
 
   function advance() {
-    if (transitioning || !activeSlide) return;
-    if (stepIdx < activeSlide.steps.length - 1) executeStep(stepIdx + 1);
-    else if (slideIdx < SLIDES.length - 1) jumpTo(slideIdx + 1);
-    else toggleAuto(false);
+    if (!destination) return false;
+    closeLaunch();
+    const { slide, step } = destination;
+    if (step + 1 < stepCount(slide)) return navigate(slide, step + 1, { narrate: true });
+    if (slide + 1 < deck.length) return navigate(slide + 1, 0, { narrate: true });
+    return false;
   }
 
   function rewind() {
-    if (transitioning || !activeSlide) return;
-    if (stepIdx > 0) jumpTo(slideIdx, { instant: true, step: stepIdx - 1 });
-    else if (slideIdx > 0) jumpTo(slideIdx - 1, { instant: true, step: "last" });
+    if (!destination) return false;
+    closeLaunch();
+    const { slide, step } = destination;
+    if (step > 0) return navigate(slide, step - 1, { instant: true, narrate: true });
+    if (slide > 0) return navigate(slide - 1, Number.MAX_SAFE_INTEGER, { instant: true, narrate: true });
+    return false;
   }
 
-  function toggleAuto(enable) {
-    autoMode = !!enable;
-    if (isEnglishDoc()) {
-      playStateEl.textContent = autoMode ? "Auto-Play · P Pause" : hasStarted ? "Paused · P Resume" : "";
-    } else {
-      playStateEl.textContent = autoMode ? "自动演播 · P 暂停" : hasStarted ? "已暂停 · P 继续" : "";
+  function jumpTo(slide, step = 0, options = {}) {
+    if (typeof slide === "string") {
+      slide = deck.findIndex(({ spec }) => spec.id === slide);
+      if (slide < 0) return false;
     }
-    if (autoMode) scheduleNarration(getCue(slideIdx, stepIdx));
-    else { clearTimeout(stepTimer); haltMedia(); updateCaption(""); }
+    if (typeof step === "object" && step) {
+      options = step;
+      step = options.step ?? 0;
+    }
+    if (!Number.isSafeInteger(slide) || !Number.isSafeInteger(step)) return false;
+    if (typeof options === "boolean") options = { instant: options };
+    closeLaunch();
+    if (!options.keepAuto) auto = false;
+    return navigate(slide, step, { instant: true, force: true, ...options });
   }
 
-  function openLaunchGate() {
-    if (!gateEl) {
-      const en = isEnglishDoc();
-      const meta = (window.DECK_DATA && window.DECK_DATA.meta) || {
-        title: "Executive Data Deck",
-        badge: "v1.0",
-        subtitle: "Documentary-grade data storytelling",
-      };
-      gateEl = Animator.make(
-        "div",
-        "",
-        '<div class="cd-gate-card">' +
-          '<div class="cd-gate-kicker">' + (meta.kicker || (en ? "DOCUMENTARY DATA BRIEFING · OFFLINE NARRATION" : "DOCUMENTARY DATA BRIEFING · 离线配音与字幕")) + "</div>" +
-          "<h1>" + meta.title + '<small class="cd-num">' + meta.badge + "</small></h1>" +
-          "<p>" + meta.subtitle + "</p>" +
-          '<button id="cd-gate-start" type="button"><i></i>' + (en ? "Play Briefing" : "开始播放") + "</button>" +
-          (en
-            ? '<div class="cd-gate-meta">Runtime <b class="cd-num">' + formatClock(totalDurationMs) + "</b> · " + SLIDES.length + " Slides · Interactive Q&A Ready</div>" +
-              '<div class="cd-gate-keys"><kbd>P</kbd> Play/Pause <kbd>M</kbd> Mute <kbd>C</kbd> Captions <kbd>F</kbd> Fullscreen <kbd>←</kbd><kbd>→</kbd> Step</div>'
-            : '<div class="cd-gate-meta">全程约 <b class="cd-num">' + formatClock(totalDurationMs) + "</b> · 共 " + SLIDES.length + " 页 · 支持随时按键答疑</div>" +
-              '<div class="cd-gate-keys"><kbd>P</kbd> 暂停/继续 <kbd>M</kbd> 静音 <kbd>C</kbd> 字幕 <kbd>F</kbd> 全屏 <kbd>←</kbd><kbd>→</kbd> 步进</div>') +
-        "</div>"
-      );
-      gateEl.id = "cd-launch-gate";
-      stageEl.appendChild(gateEl);
-      gateEl.querySelector("#cd-gate-start").addEventListener("click", startShow);
-    }
-    gateEl.classList.add("is-open");
+  function closeLaunch() {
+    if (!launch) return false;
+    const active = launch.contains(document.activeElement);
+    launch.remove();
+    launch = null;
+    delete stage.dataset.launch;
+    if (active) stage.focus({ preventScroll: true });
+    return true;
   }
 
   function startShow() {
-    if (window.speechSynthesis && speechSynthesis.getVoices) speechSynthesis.getVoices();
-    if (gateEl) gateEl.classList.remove("is-open");
-    hasStarted = true;
-    hotkeysEl.classList.remove("is-visible");
-    jumpTo(0);
-    toggleAuto(true);
+    if (!destination || auto) return false;
+    const fromLaunch = closeLaunch();
+    auto = true;
+    updateHud();
+    if (fromLaunch) {
+      navigate(destination.slide, destination.step, { force: true, beam: false });
+    } else if (cueRun) {
+      if (!cueRun.running && cueRun.elapsed >= cueEnd(cueRun)) {
+        prepareCue(destination.slide, destination.step, { narrate: true });
+      } else {
+        playCue();
+      }
+    }
+    return true;
   }
 
-  function buildTimelineBar() {
-    const sections = [];
-    SLIDES.forEach(function (sl, idx) {
-      const tail = sections[sections.length - 1];
-      if (tail && tail.name === sl.section) tail.end = idx;
-      else sections.push({ name: sl.section, start: idx, end: idx });
+  function pauseAuto() {
+    if (!auto) return false;
+    auto = false;
+    if (transition && destination && visible && destination.slide !== visible.slide) {
+      cancelTransition();
+      mountFrame(destination, { instant: true });
+    }
+    stopCue(true);
+    updateHud();
+    return true;
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    const channel = cueRun && cueRun.channel;
+    if (channel && channel.audio) channel.audio.muted = muted;
+    else if (channel && channel.utterance && muted) releaseChannel(cueRun);
+    updateHud();
+  }
+
+  function toggleCaptions() {
+    captions = !captions;
+    subtitles(cueRun, cueRun ? captionTime(cueRun) : 0);
+    updateHud();
+  }
+
+  function toggleFullscreen() {
+    const host = document.documentElement;
+    const operation = document.fullscreenElement ? document.exitFullscreen && document.exitFullscreen() :
+      host.requestFullscreen && host.requestFullscreen();
+    if (operation && typeof operation.catch === "function") operation.catch(() => {});
+  }
+
+  function resize() {
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.setProperty("--cd-scale", scale);
+    orbit("onResize", scale);
+  }
+
+  function showLaunch() {
+    launch = make("div", "is-open");
+    launch.id = "cd-launch-gate";
+    launch.setAttribute("role", "dialog");
+    launch.setAttribute("aria-modal", "true");
+    launch.setAttribute("aria-labelledby", "cd-gate-title");
+    const card = make("div", "cd-gate-card cd-launch-card");
+    const kicker = make("p", "cd-gate-kicker");
+    const title = make("h1", "cd-launch-title");
+    const meta = make("p", "cd-gate-meta");
+    const actions = make("div", "cd-launch-actions");
+    const start = make("button", "cd-launch-start");
+    const manual = make("button", "cd-launch-manual");
+    const keys = make("p", "cd-gate-keys");
+    const data = (window.DECK_DATA && window.DECK_DATA.meta) || {};
+    title.id = "cd-gate-title";
+    title.textContent = data.title || document.title;
+    kicker.textContent = data.kicker || (english ? "Presentation" : "汇报演示");
+    meta.textContent = data.subtitle || "";
+    start.id = "cd-gate-start";
+    start.type = "button";
+    start.textContent = english ? "Play with narration" : "开始播放";
+    manual.type = "button";
+    manual.textContent = english ? "Browse manually" : "手动浏览";
+    keys.textContent = english ? "P Pause or resume · M Mute · C Captions" : "P 暂停或继续 · M 静音 · C 字幕";
+    start.addEventListener("click", startShow);
+    manual.addEventListener("click", () => jumpTo(0, 0));
+    launch.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const target = event.shiftKey ? start : manual;
+      if (document.activeElement !== target) return;
+      event.preventDefault();
+      (event.shiftKey ? manual : start).focus();
     });
-    timelineEl.innerHTML = "";
-    sections.forEach(function (sec) {
-      const seg = Animator.make("div", "cd-seg", "<i></i><span>" + sec.name + "</span>");
-      seg.style.flex = sec.end - sec.start + 1;
-      seg.addEventListener("click", function () { jumpTo(sec.start); });
-      seg._sec = sec;
-      timelineEl.appendChild(seg);
+    actions.append(start, manual);
+    card.append(kicker, title, meta, actions, keys);
+    launch.append(card);
+    stage.dataset.launch = "true";
+    stage.append(launch);
+    start.focus({ preventScroll: true });
+  }
+
+  function controls() {
+    if (previousButton) previousButton.addEventListener("click", rewind);
+    if (nextButton) nextButton.addEventListener("click", advance);
+    const statusHost = byId("status");
+    const playState = byId("play-state");
+    if (playState) {
+      playState.setAttribute("role", "button");
+      playState.tabIndex = 0;
+      playState.addEventListener("click", () => { auto ? pauseAuto() : startShow(); });
+      playState.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          auto ? pauseAuto() : startShow();
+        }
+      });
+    }
+    if (statusHost && !byId("btn-mute")) {
+      const muteBtn = make("button", "cd-hud-pill", muted ? "🔇" : "🔊");
+      muteBtn.id = "cd-btn-mute";
+      muteBtn.type = "button";
+      muteBtn.addEventListener("click", toggleMute);
+      const ccBtn = make("button", "cd-hud-pill", "CC");
+      ccBtn.id = "cd-btn-cc";
+      ccBtn.type = "button";
+      ccBtn.addEventListener("click", toggleCaptions);
+      if (playState && playState.nextSibling) {
+        statusHost.insertBefore(ccBtn, playState.nextSibling);
+        statusHost.insertBefore(muteBtn, ccBtn);
+      } else {
+        statusHost.append(muteBtn, ccBtn);
+      }
+    }
+    window.addEventListener("resize", resize);
+    window.addEventListener("hashchange", () => {
+      const frame = locationFrame();
+      if (frame && (!destination || frame.slide !== destination.slide || frame.step !== destination.step || launch)) {
+        jumpTo(frame.slide, frame.step);
+      }
     });
-  }
-
-  function refreshChrome() {
-    const stepFrac = activeSlide.steps.length ? (stepIdx + 1) / activeSlide.steps.length : 1;
-    Array.from(timelineEl.children).forEach(function (seg) {
-      const s = seg._sec, span = s.end - s.start + 1;
-      const prog = slideIdx > s.end ? 1 : slideIdx < s.start ? 0 : (slideIdx - s.start + stepFrac) / span;
-      seg.firstChild.style.width = prog * 100 + "%";
-      seg.classList.toggle("is-active", slideIdx >= s.start && slideIdx <= s.end);
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (target && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName))) return;
+      const key = event.key.toLowerCase();
+      const activation = key === "enter" || key === " ";
+      if (activation && target && target.closest && target.closest("button, a[href]")) return;
+      if (launch && activation) startShow();
+      else if (launch && key === "escape") jumpTo(0, 0);
+      else if (activation || ["arrowright", "arrowdown", "pagedown"].includes(key)) advance();
+      else if (["arrowleft", "arrowup", "pageup", "backspace"].includes(key)) rewind();
+      else if (key === "p" && !event.repeat) auto ? pauseAuto() : startShow();
+      else if (key === "m" && !event.repeat) toggleMute();
+      else if (key === "c" && !event.repeat) toggleCaptions();
+      else if (key === "f" && !event.repeat) toggleFullscreen();
+      else if (key === "h" && !event.repeat) { clean = !clean; updateHud(); }
+      else if (key === "?" && !event.repeat && byId("hotkeys")) byId("hotkeys").classList.toggle("is-visible");
+      else return;
+      event.preventDefault();
     });
-    secLabelEl.textContent = activeSlide.spec.section + (activeSlide.spec.label ? " · " + activeSlide.spec.label : "");
-    counterEl.textContent = String(slideIdx + 1).padStart(2, "0") + " / " + String(SLIDES.length).padStart(2, "0");
+
+    let touch = null;
+    stage.addEventListener("touchstart", (event) => {
+      const point = event.touches[0];
+      const button = event.target.closest && event.target.closest("button, a, input, select, textarea, [role=button]");
+      touch = point && event.touches.length === 1 && !button ? { x: point.clientX, y: point.clientY } : null;
+    }, { passive: true });
+    stage.addEventListener("touchcancel", () => { touch = null; }, { passive: true });
+    stage.addEventListener("touchend", (event) => {
+      const start = touch;
+      touch = null;
+      if (!start || launch) return;
+      const point = event.changedTouches[0];
+      if (!point) return;
+      const dx = point.clientX - start.x;
+      const dy = point.clientY - start.y;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      if (dx < 0) advance();
+      else rewind();
+    }, { passive: true });
   }
 
-  function onKeyDown(ev) {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    const k = ev.key;
-    if (gateEl && gateEl.classList.contains("is-open")) {
-      if (k === " " || k === "Enter") { ev.preventDefault(); startShow(); }
-      else if (k === "Escape") gateEl.classList.remove("is-open");
-      return;
-    }
-    if (k === "c" || k === "C") { captionsEnabled = !captionsEnabled; captionEl.classList.toggle("is-visible", captionsEnabled && !!captionEl.textContent); return; }
-    if (k === "m" || k === "M") {
-      muted = !muted;
-      if (activeMedia && !activeMedia.isVirtual) activeMedia.muted = muted;
-      if (muted && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (err) {} }
-      return;
-    }
-    if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "Enter" || k === "ArrowDown") { ev.preventDefault(); advance(); }
-    else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace" || k === "ArrowUp") { ev.preventDefault(); rewind(); }
-    else if (k === "Home") jumpTo(0, { instant: true });
-    else if (k === "End") jumpTo(SLIDES.length - 1, { instant: true, step: "last" });
-    else if (k === "p" || k === "P") toggleAuto(!autoMode);
-    else if (k === "f" || k === "F") {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else document.documentElement.requestFullscreen().catch(function () {});
-    }
-    else if (k === "h" || k === "H") stageEl.classList.toggle("cd-clean");
-    else if (k === "?" || k === "/") hotkeysEl.classList.toggle("is-visible");
-    else if (k === "Escape" && autoMode) toggleAuto(false);
+  function initialize() {
+    if (!stage || !slides) return;
+    const seen = new Set();
+    const voices = window.VOICE_TIMELINE || {};
+    (window.SLIDE_LIST || []).forEach((spec) => {
+      if (seen.has(spec.id)) return;
+      seen.add(spec.id);
+      deck.push({ spec, cues: Array.isArray(voices[spec.id]) ? voices[spec.id] : [] });
+    });
+    if (!deck.length) return;
+    language = window.__CD_LANG_EN ? "en" : document.documentElement.lang || "zh-CN";
+    english = /^en(?:-|$)/i.test(language);
+    const data = window.DECK_DATA || {};
+    if (data.theme) stage.dataset.theme = data.theme;
+    window.Animator.syncThemeTokens();
+    stage.tabIndex = -1;
+    if (previousButton) previousButton.setAttribute("aria-label", english ? "Previous step" : "上一步");
+    if (nextButton) nextButton.setAttribute("aria-label", english ? "Next step" : "下一步");
+    orbit("mount", byId("cosmos"), byId("node-pills"));
+    resize();
+    buildTimeline();
+    controls();
+    const direct = locationFrame();
+    const showGate = !direct && query.get("manual") !== "1";
+    navigate(direct ? direct.slide : 0, direct ? direct.step : 0, { instant: true, save: !showGate });
+    if (showGate) showLaunch();
   }
 
-  function boot() {
-    stageEl = byId("cd-stage");
-    slideHost = byId("cd-slides");
-    beamEl = byId("cd-beam");
-    captionEl = byId("cd-caption");
-    timelineEl = byId("cd-timeline");
-    secLabelEl = byId("cd-sec-label");
-    playStateEl = byId("cd-play-state");
-    counterEl = byId("cd-counter");
-    hotkeysEl = byId("cd-hotkeys");
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize, { once: true });
+  else initialize();
 
-    Animator.syncThemeTokens();
-    if (window.DECK_DATA && window.DECK_DATA.meta && window.DECK_DATA.meta.title) {
-      document.title = window.DECK_DATA.meta.title;
-    }
-    if (window.speechSynthesis && speechSynthesis.getVoices) speechSynthesis.getVoices();
-    if (window.OrbitalStage && OrbitalStage.mount && byId("cd-cosmos")) {
-      OrbitalStage.mount(byId("cd-cosmos"), byId("cd-node-pills"));
-    }
-    fitViewport();
-    window.addEventListener("resize", fitViewport);
-    window.addEventListener("keydown", onKeyDown);
-    byId("cd-btn-prev").addEventListener("click", rewind);
-    byId("cd-btn-next").addEventListener("click", advance);
-    buildTimelineBar();
-    buildScheduleMap();
-
-    const params = new URLSearchParams(location.search);
-    if (params.get("clean") === "1") stageEl.classList.add("cd-clean");
-    const hashMatch = /^#s?(\d+)(?:\.(\d+))?$/.exec(location.hash || "");
-    if (hashMatch) {
-      jumpTo(Number(hashMatch[1]) - 1, { instant: true, step: hashMatch[2] ? Number(hashMatch[2]) - 1 : 0 });
-    } else {
-      jumpTo(0);
-    }
-    if (hashMatch || params.get("manual") === "1") {
-      hotkeysEl.classList.add("is-visible");
-      setTimeout(function () { hotkeysEl.classList.remove("is-visible"); }, 8000);
-    } else {
-      openLaunchGate();
-    }
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
-
-  return {
-    jumpTo,
-    advance,
-    rewind,
-    startShow,
-    pauseAuto: function () { if (autoMode) toggleAuto(false); },
-  };
+  return { jumpTo, advance, rewind, startShow, pauseAuto, toggleMute, toggleCaptions };
 })();
