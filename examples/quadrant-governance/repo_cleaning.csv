@@ -1,0 +1,6 @@
+step,repos
+raw_registered,3600
+cut_dormant,-2480
+cut_personal_toy,-628
+cut_oss_mirror,-12
+active_core,480

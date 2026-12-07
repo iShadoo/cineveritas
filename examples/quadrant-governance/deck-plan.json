@@ -1,0 +1,1685 @@
+{
+  "meta": {
+    "title": "星云数科 AI-Native 产研洞察与四象限治理 v0.3",
+    "subtitle": "三大业务群实测基数校准、人/项目/团队四象限处方与嵌入式核对台",
+    "lang": "zh-CN",
+    "theme": "cobalt",
+    "style": "cinematic",
+    "playbook": "quadrant-governance"
+  },
+  "brief": {
+    "audience": "技术委员会与三大业务群负责人",
+    "decision": "对齐双维四象限评估标尺、启动活跃仓与在研项目轻量挂接、确定月底前阶梯推进范围",
+    "thesis": "叠加模型网关 Tokens 与协同均衡度后，既找回逾半数跨界 AI 实践者，也锁定占总数 26.7% 却扛起逾八成合入 MR 的多人协同主航道"
+  },
+  "sources": {
+    "units": {
+      "path": "l3_units.csv",
+      "label": "三级组织单元效能与门禁汇总表",
+      "locator": "18 个三级单元"
+    },
+    "roles": {
+      "path": "role_composition.csv",
+      "label": "eHR 在岗岗位序列构成表",
+      "locator": "三大业务群"
+    },
+    "repo_clean": {
+      "path": "repo_cleaning.csv",
+      "label": "多实例代码仓库四级排噪台账",
+      "locator": "全量登记仓"
+    },
+    "employees": {
+      "path": "employees.csv",
+      "label": "在岗员工代码合入与网关电表对账表",
+      "locator": "400 名真人在岗"
+    },
+    "repos": {
+      "path": "repos.csv",
+      "label": "活跃自研代码仓迭代与协同分布表",
+      "locator": "480 个活跃自研仓"
+    }
+  },
+  "metrics": {
+    "staff_total": {
+      "source": "employees",
+      "op": "count"
+    },
+    "core_rd_total": {
+      "source": "employees",
+      "op": "count",
+      "where": {
+        "is_core_rd": 1
+      }
+    },
+    "non_rd_total": {
+      "source": "employees",
+      "op": "count",
+      "where": {
+        "is_core_rd": 0
+      }
+    },
+    "unit_total": {
+      "source": "units",
+      "op": "count"
+    },
+    "rc_rd_s1": {
+      "source": "roles",
+      "op": "mean",
+      "field": "rd_pct",
+      "where": {
+        "sector": "云底座中台群"
+      },
+      "decimals": 1
+    },
+    "rc_rd_s2": {
+      "source": "roles",
+      "op": "mean",
+      "field": "rd_pct",
+      "where": {
+        "sector": "数智企服应用群"
+      },
+      "decimals": 1
+    },
+    "rc_rd_s3": {
+      "source": "roles",
+      "op": "mean",
+      "field": "rd_pct",
+      "where": {
+        "sector": "极光智能创新群"
+      },
+      "decimals": 1
+    },
+    "rc_qa_s1": {
+      "source": "roles",
+      "op": "mean",
+      "field": "qa_pct",
+      "where": {
+        "sector": "云底座中台群"
+      },
+      "decimals": 1
+    },
+    "rc_qa_s2": {
+      "source": "roles",
+      "op": "mean",
+      "field": "qa_pct",
+      "where": {
+        "sector": "数智企服应用群"
+      },
+      "decimals": 1
+    },
+    "rc_qa_s3": {
+      "source": "roles",
+      "op": "mean",
+      "field": "qa_pct",
+      "where": {
+        "sector": "极光智能创新群"
+      },
+      "decimals": 1
+    },
+    "rc_bz_s1": {
+      "source": "roles",
+      "op": "mean",
+      "field": "biz_pct",
+      "where": {
+        "sector": "云底座中台群"
+      },
+      "decimals": 1
+    },
+    "rc_bz_s2": {
+      "source": "roles",
+      "op": "mean",
+      "field": "biz_pct",
+      "where": {
+        "sector": "数智企服应用群"
+      },
+      "decimals": 1
+    },
+    "rc_bz_s3": {
+      "source": "roles",
+      "op": "mean",
+      "field": "biz_pct",
+      "where": {
+        "sector": "极光智能创新群"
+      },
+      "decimals": 1
+    },
+    "rp_raw": {
+      "source": "repo_clean",
+      "op": "sum",
+      "field": "repos",
+      "where": {
+        "step": "raw_registered"
+      }
+    },
+    "rp_cut_dorm": {
+      "source": "repo_clean",
+      "op": "sum",
+      "field": "repos",
+      "where": {
+        "step": "cut_dormant"
+      }
+    },
+    "rp_cut_toy": {
+      "source": "repo_clean",
+      "op": "sum",
+      "field": "repos",
+      "where": {
+        "step": "cut_personal_toy"
+      }
+    },
+    "rp_cut_oss": {
+      "source": "repo_clean",
+      "op": "sum",
+      "field": "repos",
+      "where": {
+        "step": "cut_oss_mirror"
+      }
+    },
+    "rp_core": {
+      "source": "repo_clean",
+      "op": "sum",
+      "field": "repos",
+      "where": {
+        "step": "active_core"
+      }
+    },
+    "pilot_staff": {
+      "source": "employees",
+      "op": "count",
+      "where": {
+        "is_pilot": 1
+      }
+    },
+    "pilot_git_tag": {
+      "source": "employees",
+      "op": "count",
+      "where": {
+        "is_pilot": 1,
+        "git_ai_tagged": 1
+      }
+    },
+    "pilot_gw_act": {
+      "source": "employees",
+      "op": "count",
+      "where": {
+        "is_pilot": 1,
+        "gateway_active": 1
+      }
+    },
+    "pilot_gw_vs_tag": {
+      "op": "ratio",
+      "args": [
+        "pilot_gw_act",
+        "pilot_git_tag"
+      ],
+      "decimals": 1,
+      "unit": "x"
+    },
+    "pilot_nonrd_gw_sh": {
+      "source": "employees",
+      "op": "subsetShare",
+      "where": {
+        "is_pilot": 1,
+        "gateway_active": 1,
+        "is_core_rd": 0
+      },
+      "baseWhere": {
+        "is_pilot": 1,
+        "gateway_active": 1
+      },
+      "decimals": 1,
+      "unit": "%"
+    },
+    "rd_zero_all": {
+      "source": "employees",
+      "op": "count",
+      "where": {
+        "is_core_rd": 1,
+        "merged_mrs": 0
+      }
+    },
+    "rd_zero_hpc": {
+      "source": "employees",
+      "op": "count",
+      "where": {
+        "is_core_rd": 1,
+        "zero_context": "hpc_training"
+      }
+    },
+    "rd_zero_verify": {
+      "source": "employees",
+      "op": "count",
+      "where": {
+        "is_core_rd": 1,
+        "zero_context": "verify_pool"
+      }
+    },
+    "pq_q1_sh": {
+      "source": "employees",
+      "op": "subsetShare",
+      "where": {
+        "is_pilot": 1,
+        "merged_mrs": {
+          "gte": 20
+        },
+        "tokens_m": {
+          "gte": 100
+        }
+      },
+      "baseWhere": {
+        "is_pilot": 1
+      },
+      "decimals": 1,
+      "unit": "%"
+    },
+    "pq_q2_sh": {
+      "source": "employees",
+      "op": "subsetShare",
+      "where": {
+        "is_pilot": 1,
+        "merged_mrs": {
+          "gte": 20
+        },
+        "tokens_m": {
+          "lt": 100
+        }
+      },
+      "baseWhere": {
+        "is_pilot": 1
+      },
+      "decimals": 1,
+      "unit": "%"
+    },
+    "pq_q4_sh": {
+      "source": "employees",
+      "op": "subsetShare",
+      "where": {
+        "is_pilot": 1,
+        "merged_mrs": {
+          "lt": 20
+        },
+        "tokens_m": {
+          "gte": 100
+        }
+      },
+      "baseWhere": {
+        "is_pilot": 1
+      },
+      "decimals": 1,
+      "unit": "%"
+    },
+    "pq_q3_sh": {
+      "source": "employees",
+      "op": "subsetShare",
+      "where": {
+        "is_pilot": 1,
+        "merged_mrs": {
+          "lt": 20
+        },
+        "tokens_m": {
+          "lt": 100
+        }
+      },
+      "baseWhere": {
+        "is_pilot": 1
+      },
+      "decimals": 1,
+      "unit": "%"
+    },
+    "rq_q1_n": {
+      "source": "repos",
+      "op": "count",
+      "where": {
+        "merged_mrs": {
+          "gte": 30
+        },
+        "collab_score": {
+          "gte": 50
+        }
+      }
+    },
+    "rq_q2_n": {
+      "source": "repos",
+      "op": "count",
+      "where": {
+        "merged_mrs": {
+          "gte": 30
+        },
+        "collab_score": {
+          "lt": 50
+        }
+      }
+    },
+    "rq_q3_n": {
+      "source": "repos",
+      "op": "count",
+      "where": {
+        "merged_mrs": {
+          "lt": 30
+        },
+        "collab_score": {
+          "lt": 50
+        }
+      }
+    },
+    "rq_q4_n": {
+      "source": "repos",
+      "op": "count",
+      "where": {
+        "merged_mrs": {
+          "lt": 30
+        },
+        "collab_score": {
+          "gte": 50
+        }
+      }
+    },
+    "rq_q1_mr_sh": {
+      "source": "repos",
+      "op": "subsetShare",
+      "field": "merged_mrs",
+      "where": {
+        "merged_mrs": {
+          "gte": 30
+        },
+        "collab_score": {
+          "gte": 50
+        }
+      },
+      "decimals": 1,
+      "unit": "%"
+    },
+    "rq_q3_mr_sh": {
+      "source": "repos",
+      "op": "subsetShare",
+      "field": "merged_mrs",
+      "where": {
+        "merged_mrs": {
+          "lt": 30
+        },
+        "collab_score": {
+          "lt": 50
+        }
+      },
+      "decimals": 1,
+      "unit": "%"
+    },
+    "uq_q1_n": {
+      "source": "units",
+      "op": "count",
+      "where": {
+        "mr_per_rd": {
+          "gte": 80
+        },
+        "gate_pct": {
+          "gte": 35
+        }
+      }
+    },
+    "uq_q2_n": {
+      "source": "units",
+      "op": "count",
+      "where": {
+        "mr_per_rd": {
+          "gte": 80
+        },
+        "gate_pct": {
+          "lt": 35
+        }
+      }
+    },
+    "uq_q3_n": {
+      "source": "units",
+      "op": "count",
+      "where": {
+        "mr_per_rd": {
+          "lt": 80
+        },
+        "gate_pct": {
+          "lt": 35
+        }
+      }
+    },
+    "uq_q4_n": {
+      "source": "units",
+      "op": "count",
+      "where": {
+        "mr_per_rd": {
+          "lt": 80
+        },
+        "gate_pct": {
+          "gte": 35
+        }
+      }
+    },
+    "spark_top_mr": {
+      "source": "units",
+      "op": "max",
+      "field": "mr_per_rd",
+      "where": {
+        "sector": "极光智能创新群"
+      },
+      "decimals": 1
+    }
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "section": "内部治理讨论稿 · v0.3",
+      "kind": "cover",
+      "layout": "grid-3",
+      "surface": "dark",
+      "title": "AI-Native 推进与四象限治理洞察",
+      "highlight": "四象限治理洞察",
+      "lead": "将模型网关实测与三大业务群（{{staff_total}} 名在岗人员 · {{rp_core}} 个活跃自研仓）拉通对齐：先摆清客观分布，再支撑差异化激励、迁仓托底与现场查账。",
+      "steps": [
+        {
+          "text": "先看清客观事实与分布，再一起对齐后续如何常态推进、如何分类支持与激励。",
+          "hold": 4800
+        },
+        {
+          "text": "支点一与支点二：用 MR + Tokens 双维度公道覆盖全角色，并补齐组织到代码仓中间缺失的在研业务工作面。",
+          "hold": 4800,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "cover-pillars",
+              "at": 0,
+              "focus": 0
+            }
+          ]
+        },
+        {
+          "text": "支点三：围绕人、项目与三级团队建立三张管理四象限，后附完整可检索、可导出的现场核对台。",
+          "hold": 4800,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "cover-pillars",
+              "at": 0,
+              "focus": 2
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "cover-pillars",
+          "type": "cards",
+          "columns": 3,
+          "items": [
+            {
+              "badge": "支点 01 · 看全角色",
+              "title": "MR + Tokens 双维标尺",
+              "text": "既看代码工程合入，也看模型网关开销，公道覆盖核心研发与产品、设计、研究及管理角色。"
+            },
+            {
+              "badge": "支点 02 · 连上桥梁",
+              "title": "组织 ↔ 工作面 ↔ 代码仓",
+              "text": "补齐中间缺失的实际在研业务项目映射，分清主航道合力、老实例未迁与外部开源导入噪音。"
+            },
+            {
+              "badge": "支点 03 · 支撑取舍",
+              "title": "人 · 项目 · 团队四象限",
+              "text": "识别多人协同主航道与单兵突进断档风险，让资源倾斜、迁仓托底与长尾减负有据可依。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evolution-path",
+      "section": "一 · 破题思路与底盘校准",
+      "layout": "focus",
+      "surface": "paper",
+      "title": "前期破冰立起了共识，往深处走需要一套看清分布的内部治理方法",
+      "highlight": "看清分布的内部治理方法",
+      "lead": "无论是日常帮业务团队提效，还是准备月底阶段复盘，核心是把汇总大表变成各级主管好做取舍的分类动作。",
+      "steps": [
+        {
+          "text": "第一阶段破冰帮全司立起了代码合入与自动化门禁前置的共识，打破了启动期惯性。",
+          "hold": 4500
+        },
+        {
+          "text": "进入深水区后单看汇总大表会遇到三道实操坎：非编码角色怎么衡量、新老实例怎么区分、项目投向怎么看清。",
+          "hold": 5200,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "evo-bridge",
+              "at": 0,
+              "focus": 1
+            }
+          ]
+        },
+        {
+          "text": "因此建议转向双维标尺加三张四象限治理：平台自动算清分布，辅助各级负责人自主拍板奖惩与减负。",
+          "hold": 5200,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "evo-bridge",
+              "at": 0,
+              "focus": 2
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "evo-bridge",
+          "type": "bridge",
+          "stages": [
+            {
+              "badge": "第一阶段 · 已完成破冰",
+              "tone": "slate",
+              "title": "立起 AI 工程闭环共识",
+              "lead": "启动期统一思想，推动主干合入与自动化评审快速普及：",
+              "highlightBox": {
+                "title": "代码合入 + 自动化门禁前置",
+                "text": "主干 MR 与 AI 代码评审覆盖率在破冰期显著跃升。"
+              },
+              "footer": "特点：适合启动期打破惯性、统一语言"
+            },
+            {
+              "badge": "当前深水区 · 三道实操坎",
+              "tone": "amber",
+              "title": "单看一维汇总大表容易看偏",
+              "points": [
+                {
+                  "label": "① 角色差异：",
+                  "text": "产品、商拓、研究不以每日提 MR 为主业，怎么衡量才公道？"
+                },
+                {
+                  "label": "② 实例差异：",
+                  "text": "代码散在新老多台服务器，怎么分清“人没动”与“仓未迁”？"
+                },
+                {
+                  "label": "③ 项目盲区：",
+                  "text": "哪些项目多人合力、哪些靠单兵硬扛？人力投向合不合理？"
+                }
+              ],
+              "footer": "痛点：没有分类分布，管理上就不好做激励与减负"
+            },
+            {
+              "badge": "建议常态方向 · 分类治理",
+              "tone": "accent",
+              "emphasis": true,
+              "title": "双维标尺 + 三张管理四象限",
+              "lead": "先在三大业务群把客观样板跑通：",
+              "points": [
+                {
+                  "label": "看人四象限：",
+                  "text": "MR 交付 × 网关 Tokens，激励先锋、公道看产品管理"
+                },
+                {
+                  "label": "看项目四象限：",
+                  "text": "迭代强度 × 多人协同度，保主航道、防单兵断档、砍长尾"
+                },
+                {
+                  "label": "看团队四象限：",
+                  "text": "交付动能 × 门禁成熟度，精准提供迁仓与门禁模板托底"
+                }
+              ],
+              "footer": "目标：事实分布摆清楚，判断与取舍权交还业务主管"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "denominator-hygiene",
+      "section": "一 · 破题思路与底盘校准",
+      "layout": "split",
+      "surface": "paper",
+      "title": "画象限前先把分母洗干净：拆开非编码岗位，筛除休眠仓与克隆噪音",
+      "highlight": "先把分母洗干净",
+      "lead": "企服与创新群逾半数同事从事产品设计与商拓交付；历史登记仓近七成休眠，先还原 {{core_rd_total}} 名核心研发与 {{rp_core}} 个活跃自研仓。",
+      "claim": "observation",
+      "scope": "三大业务群 eHR 实名在岗名单与多实例代码仓排噪台账",
+      "steps": [
+        {
+          "text": "左侧拆清 {{staff_total}} 名在岗人员岗位序列：企服与极光创新群超五成为产品、商拓与运营岗位，不能直接做研发分母。",
+          "hold": 5200
+        },
+        {
+          "text": "右侧经过四级排噪漏斗：从 {{rp_raw}} 个登记仓中剥离休眠空仓、个人练习仓与外部开源镜像，锁定 {{rp_core}} 个真实自研仓。",
+          "hold": 5200
+        }
+      ],
+      "blocks": [
+        {
+          "type": "stack",
+          "title": "三大业务群在岗角色构成（共 {{staff_total}} 人 · 核心研发 {{core_rd_total}} 人）",
+          "categories": [
+            "云底座中台群",
+            "数智企服应用群",
+            "极光智能创新群"
+          ],
+          "series": [
+            {
+              "name": "核心研发",
+              "color": "accent",
+              "values": [
+                "rc_rd_s1",
+                "rc_rd_s2",
+                "rc_rd_s3"
+              ]
+            },
+            {
+              "name": "测试与运维安全",
+              "color": "blue",
+              "values": [
+                "rc_qa_s1",
+                "rc_qa_s2",
+                "rc_qa_s3"
+              ]
+            },
+            {
+              "name": "产品/设计/商拓/职能",
+              "color": "slate",
+              "values": [
+                "rc_bz_s1",
+                "rc_bz_s2",
+                "rc_bz_s3"
+              ]
+            }
+          ],
+          "caption": "已剔除虚拟自动化服务号与外部驻场临时账号。"
+        },
+        {
+          "type": "waterfall",
+          "title": "多服务器代码仓四级排噪漏斗（单位：个）",
+          "items": [
+            {
+              "label": "历史登记总仓",
+              "sublabel": "含归档与测试空间",
+              "value": "rp_raw",
+              "kind": "total"
+            },
+            {
+              "label": "半年零提交",
+              "sublabel": "休眠历史归档仓",
+              "value": "rp_cut_dorm",
+              "kind": "delta"
+            },
+            {
+              "label": "个人练习小仓",
+              "sublabel": "单人Demo非生产",
+              "value": "rp_cut_toy",
+              "kind": "delta"
+            },
+            {
+              "label": "外部开源克隆",
+              "sublabel": "未标Fork虚增提交",
+              "value": "rp_cut_oss",
+              "kind": "delta"
+            },
+            {
+              "label": "活跃自研核心仓",
+              "sublabel": "进入四象限底表",
+              "value": "rp_core",
+              "kind": "total"
+            }
+          ],
+          "caption": "注：12 个未标 Fork 的外部开源镜像仓曾虚增数万次历史提交，已单独隔离。"
+        }
+      ]
+    },
+    {
+      "id": "semantic-bridge",
+      "section": "一 · 破题思路与底盘校准",
+      "layout": "grid-3",
+      "surface": "paper",
+      "title": "人员名单与代码仓之间缺了“实际业务工作面”这层桥，直接看数易误判",
+      "highlight": "缺了“实际业务工作面”这层桥",
+      "lead": "把活跃代码仓挂回具体在研业务工作面后，不仅能分清“老仓未迁”与“算力训模”，更能看清每个主盘子到底投了多少人。",
+      "claim": "observation",
+      "scope": "三大业务群组织—工作面—仓库三层对齐核查记录",
+      "steps": [
+        {
+          "text": "上方架构桥点出当前底表缺失的关键中间层：只有连上实际在研工作面，才能回答每个盘子投了几人、是否主航道。",
+          "hold": 5200
+        },
+        {
+          "text": "下方三个典型事实证明：极光人均 {{spark_top_mr}} MR 全场最高却卡在老实例；{{rd_zero_all}} 名零 Git 研发剥离算力驻场后仅 {{rd_zero_verify}} 人需核实。",
+          "hold": 5600
+        }
+      ],
+      "blocks": [
+        {
+          "id": "org-proj-bridge",
+          "type": "bridge",
+          "stages": [
+            {
+              "badge": "左端 · eHR 组织与人员（{{staff_total}} 人）",
+              "tone": "slate",
+              "title": "谁在哪个三级部、担什么角色",
+              "points": [
+                "{{core_rd_total}} 名核心研发 + {{non_rd_total}} 名产品/商拓/质保人员",
+                "仅看人员表不知道每人具体在支撑哪几个在研业务盘子"
+              ]
+            },
+            {
+              "badge": "★ 中间关键桥梁（当前底表缺失一环）",
+              "tone": "accent",
+              "emphasis": true,
+              "title": "实际在研业务项目 / 产品工作面",
+              "points": [
+                "回答：部门到底在推哪几件事？每件事实际投了几个人？",
+                "区分：主航道重点产品 vs 成熟稳态维护 vs 临时实验脚本"
+              ]
+            },
+            {
+              "badge": "右端 · 多实例活跃自研仓（{{rp_core}} 个）",
+              "tone": "slate",
+              "title": "代码提交、合入 MR 与门禁记录",
+              "points": [
+                "分散在新效能平台与老代码实例，一个项目常横跨前后端多仓",
+                "半天轻量挂接一次，后续平台即可双周自动跑出准确项目视图"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "step": 2,
+          "columns": 3,
+          "items": [
+            {
+              "badge": "典型事实 01 · 老服务器错位",
+              "tone": "amber",
+              "title": "极光核心仓八成仍在老实例",
+              "text": "极光核心引擎部研发人均合入 {{spark_top_mr}} 个 MR 全场居首，但主力客户端与引擎仓尚未迁入新平台。",
+              "footer": "对齐洞察：干劲极足而非未做闭环，急需平滑迁仓脚本托底"
+            },
+            {
+              "badge": "典型事实 02 · 非标研发场景豁免",
+              "tone": "blue",
+              "title": "训模实验与驻场不在普通 Git",
+              "text": "{{rd_zero_all}} 名无常规 Git 记录的研发中，{{rd_zero_hpc}} 人属 GPU 算力集群训模，其余多为政企驻场支持。",
+              "footer": "对齐洞察：剥离非标场景后仅 {{rd_zero_verify}} 人需组内核实，避免一刀切误伤"
+            },
+            {
+              "badge": "典型事实 03 · 先行挂接验证",
+              "tone": "accent",
+              "title": "半天即可完成活跃仓挂回工作面",
+              "text": "数据智能中心先行花半天将活跃仓对应回 16 个在研产品工作面，顺手清出了新旧双写仓与单人维护盲点。",
+              "footer": "可复用经验：各三级主管半天轻量勾选即可长期自动出表"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dual-lens-proof",
+      "section": "二 · 双维实证与三张管理四象限",
+      "layout": "split-wide",
+      "surface": "paper",
+      "title": "单看代码 MR 会漏掉大半真实投入：网关真实活跃人数是备注的 {{pilot_gw_vs_tag}}",
+      "highlight": "是备注的 {{pilot_gw_vs_tag}}",
+      "lead": "数据智能中心 {{pilot_staff}} 人逐一对账实证：真实调用模型网关达 {{pilot_gw_act}} 人，其中 {{pilot_nonrd_gw_sh}} 为产品、设计与安全研究角色。",
+      "claim": "comparison",
+      "scope": "数据智能中心 11 月模型网关真实电表与 Git 提交备注逐人对账",
+      "checks": [
+        {
+          "left": "pilot_gw_act",
+          "op": ">",
+          "right": "pilot_git_tag"
+        }
+      ],
+      "steps": [
+        {
+          "text": "左图对比同一部门两种统计口径：单看 Git 提交备注仅见 {{pilot_git_tag}} 人，拉通模型网关电表后找回 {{pilot_gw_act}} 名真实活跃者。",
+          "hold": 5200
+        },
+        {
+          "text": "右侧四类典型人物画像清晰说明：研发主力常忘打备注，而产品、设计与研究主管高频靠 Tokens 做方案推演与分析。",
+          "hold": 5600
+        }
+      ],
+      "blocks": [
+        {
+          "type": "bar",
+          "title": "先行中心 AI 活跃识别对比（单位：人）",
+          "unit": "人",
+          "categories": [
+            "仅看Git提交AI备注",
+            "拉通模型网关真实电表"
+          ],
+          "series": [
+            {
+              "name": "识别活跃人数",
+              "color": "accent",
+              "values": [
+                "pilot_git_tag",
+                "pilot_gw_act"
+              ]
+            }
+          ],
+          "caption": "网关活跃者中非纯编码岗位占比达 {{pilot_nonrd_gw_sh}}，单一 MR 指标无法覆盖其日常 AI 产出。"
+        },
+        {
+          "type": "cards",
+          "step": 2,
+          "columns": 2,
+          "items": [
+            {
+              "badge": "画像 A · 核心研发骨干",
+              "tone": "accent",
+              "title": "林沐阳 · 实时计算开发",
+              "text": "月耗 11.4 亿 Tokens、合入 168 MR，但手工 Git 备注为 0——靠网关电表找回高产先锋。"
+            },
+            {
+              "badge": "画像 B · 产品策划专家",
+              "tone": "blue",
+              "title": "苏婉清 · 数据工作流产品",
+              "text": "月耗 8.6 亿 Tokens 高频推演需求与交互原型，不以生产 MR 为主业却深度提效。"
+            },
+            {
+              "badge": "画像 C · 方案与商拓设计",
+              "tone": "blue",
+              "title": "顾言蹊 · 政企架构咨询",
+              "text": "0 代码提交，但全月 19 天调用模型辅助标书架构推演与客户交付材料验证。"
+            },
+            {
+              "badge": "画像 D · 一线研究与主管",
+              "tone": "blue",
+              "title": "周怀瑾 · 零信任安全主管",
+              "text": "月耗 9.2 亿 Tokens 亲手编写威胁分析脚本，带动团队形成 AI 协同氛围。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quadrant-people",
+      "section": "二 · 双维实证与三张管理四象限",
+      "layout": "focus",
+      "surface": "paper",
+      "title": "管理四象限之一【看人】：把人员放进「MR × Tokens」四象限精准激励与核实",
+      "highlight": "「MR × Tokens」四象限",
+      "lead": "先行中心 {{pilot_staff}} 名在岗人员全量落位实测 · 既重奖工程先锋，也公道认可产品研究岗、引导传统高产骨干接工具",
+      "claim": "comparison",
+      "scope": "数据智能中心 82 名在岗人员代码合入 MR 与模型网关 Tokens 双维实测",
+      "checks": [
+        {
+          "left": "pq_q1_sh",
+          "op": ">",
+          "right": "pq_q3_sh"
+        }
+      ],
+      "steps": [
+        {
+          "text": "先看全貌分布：横轴为模型网关 Tokens 调用深度，纵轴为代码合入 MR 密度，每个圆点代表一名在岗员工。",
+          "hold": 4800
+        },
+        {
+          "text": "右上 Q1 为 AI 原生工程先锋（占 {{pq_q1_sh}}）：代码合入与模型调用双高，绩效激励优先倾斜并请其带教工作流。",
+          "hold": 5200,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "people-quad",
+              "at": 0,
+              "focus": "q1"
+            }
+          ]
+        },
+        {
+          "text": "左上 Q2 有稳定高 MR 但零网关调用（{{pq_q2_sh}}），引导接入司内工具链放大杠杆；右下 Q4（{{pq_q4_sh}}）为产品与研究 AI 派，公道认可。",
+          "hold": 5500,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "people-quad",
+              "at": 0,
+              "focus": "q4"
+            }
+          ]
+        },
+        {
+          "text": "左下 Q3 双低区（{{pq_q3_sh}}）：先剥离非编码保障与非标研发场景，对确属双低人员再由主管精准辅导或调整。",
+          "hold": 5200,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "people-quad",
+              "at": 0,
+              "focus": "q3"
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "people-quad",
+          "type": "quadrant",
+          "source": "employees",
+          "where": {
+            "is_pilot": 1
+          },
+          "subtitle": "先行中心 {{pilot_staff}} 名在岗员工全量拉通实测（每个点代表一名在岗员工）",
+          "x": {
+            "field": "tokens_m",
+            "threshold": 100,
+            "label": "模型调用维度：月度网关 Tokens 消耗深度（百万）→",
+            "scale": "sqrt"
+          },
+          "y": {
+            "field": "merged_mrs",
+            "threshold": 20,
+            "label": "代码工程维度：合入 MR 交付密度 →",
+            "scale": "sqrt"
+          },
+          "quadrants": {
+            "q2": {
+              "tag": "左上 Q2 · 高 MR / 零网关 Tokens",
+              "chartLabel": "左上 Q2 · 传统手写/外置工具",
+              "headline": "{{pq_q2_sh}}",
+              "subhead": "传统手写或外置链路",
+              "text": "具备稳定高频代码合入能力，但尚未接入统一模型网关或沿用纯手写习惯。",
+              "actionLabel": "管理动作（赋能放大）",
+              "action": "核对是否使用外部自费工具，引导接入内部 AI 研发工具链放大骨干产出杠杆。",
+              "pins": [
+                "传统高产骨干 · 待接内部工具链"
+              ]
+            },
+            "q1": {
+              "tag": "右上 Q1 · 高 MR / 高 Tokens",
+              "chartLabel": "右上 Q1 · AI 原生工程先锋",
+              "headline": "{{pq_q1_sh}}",
+              "subhead": "AI 原生工程先锋",
+              "text": "工程闭环交付与模型调用双高，扛起核心模块七成以上合入 MR。",
+              "actionLabel": "管理动作（重奖立标杆）",
+              "action": "算力额度与绩效正向倾斜，组织提炼实战 Agent 编码工作流向全组推广。",
+              "pins": [
+                "林沐阳(开发) · 高MR+11.4亿Tokens"
+              ]
+            },
+            "q3": {
+              "tag": "左下 Q3 · 低 MR / 低 Tokens",
+              "chartLabel": "左下 Q3 · 双低分场景待核区",
+              "headline": "{{pq_q3_sh}}",
+              "subhead": "双低待分场景核实",
+              "text": "含线下保障职能及少数低活跃研发；全群零 Git 研发剥离训模驻场后仅 {{rd_zero_verify}} 人待核。",
+              "actionLabel": "管理动作（先核实后处置）",
+              "action": "先剥离非标场景豁免名单，对确属产出双低人员开展针对性辅导、调岗或汰换。",
+              "pins": [
+                "含线下职能岗与待核实研发"
+              ]
+            },
+            "q4": {
+              "tag": "右下 Q4 · 低无 MR / 高 Tokens",
+              "chartLabel": "右下 Q4 · 产品/管理/研究 AI 派",
+              "headline": "{{pq_q4_sh}}",
+              "subhead": "跨界 AI 深度赋能派",
+              "text": "不以日常提代码 MR 为主业，高频调用大模型完成需求推演、原型构建与安全分析。",
+              "actionLabel": "管理动作（公道认可）",
+              "action": "不硬套研发 MR 指标，结合业务交付质量评价，并从中沉淀通用产品/办公 Skill。",
+              "pins": [
+                "苏婉清(产品) / 周怀瑾(安全研究)"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "quadrant-repos",
+      "section": "二 · 双维实证与三张管理四象限",
+      "layout": "focus",
+      "surface": "paper",
+      "title": "管理四象限之二【看项目与仓】：{{rq_q1_n}} 个协同主航道仓扛起 {{rq_q1_mr_sh}} 合入 MR",
+      "highlight": "扛起 {{rq_q1_mr_sh}} 合入 MR",
+      "lead": "把 {{rp_core}} 个活跃自研仓按「迭代强度 × 多人协同均衡度」切分 · 避免把单兵狂刷提交误判为健康大项目",
+      "claim": "comparison",
+      "scope": "三大业务群 480 个排噪后活跃自研代码仓五个月协同与合入实测",
+      "checks": [
+        {
+          "left": "rq_q1_mr_sh",
+          "op": ">",
+          "right": "rq_q3_mr_sh"
+        }
+      ],
+      "steps": [
+        {
+          "text": "右上 Q1 多人均衡共创主航道（{{rq_q1_n}} 仓）贡献了全群 {{rq_q1_mr_sh}} 的合入 MR，是资源重保与优先迁仓补门禁的核心盘子。",
+          "hold": 5400,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "repo-quad",
+              "at": 0,
+              "focus": "q1"
+            }
+          ]
+        },
+        {
+          "text": "左上 Q2（{{rq_q2_n}} 仓）推进快但系于一两人之手，须补 AB 角与 AI 门禁防断档；左下 Q3（{{rq_q3_n}} 仓）仅产 {{rq_q3_mr_sh}} MR，果断归档减负。",
+          "hold": 5600,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "repo-quad",
+              "at": 0,
+              "focus": "q2"
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "repo-quad",
+          "type": "quadrant",
+          "source": "repos",
+          "weightField": "merged_mrs",
+          "subtitle": "三大业务群 {{rp_core}} 个活跃自研代码仓实测（每个圆点代表一个在研代码仓）",
+          "x": {
+            "field": "collab_score",
+            "threshold": 50,
+            "label": "团队协同均衡度（左：1～2 人包揽绝大部分提交 → 右：≥3 人均衡共创）→",
+            "scale": "linear"
+          },
+          "y": {
+            "field": "merged_mrs",
+            "threshold": 30,
+            "label": "迭代活跃强度（五个月合入 MR 密度）→",
+            "scale": "sqrt"
+          },
+          "quadrants": {
+            "q2": {
+              "tag": "左上 Q2 · 高频迭代 × 1~2 人包揽",
+              "chartLabel": "左上 Q2 · 高频单兵突进 ({{rq_q2_n}}仓)",
+              "headline": "{{rq_q2_n}} 仓",
+              "subhead": "单点依赖高风险区",
+              "text": "业务推进快但代码高度集中在一两名骨干手中，缺乏交叉评审，存在人员异动断档隐患。",
+              "actionLabel": "管理动作（防单点断档）",
+              "action": "属核心业务工作面的须补齐 AB 角梯队并强制接 AI 评审门禁；属个人实验的明确收敛边界。",
+              "pins": [
+                "agent-runner (单人高频 · 待补AB角)"
+              ]
+            },
+            "q1": {
+              "tag": "右上 Q1 · 高频迭代 × 多人均衡共创",
+              "chartLabel": "右上 Q1 · 主力协同航道 ({{rq_q1_n}}仓)",
+              "headline": "{{rq_q1_n}} 仓",
+              "subhead": "扛起 {{rq_q1_mr_sh}} 合入 MR",
+              "text": "真正多人合力的核心产品主航道，代码评审规范、协同密度高，决定业务商业交付基本盘。",
+              "actionLabel": "管理动作（重保与迁仓优先）",
+              "action": "算力与测试资源优先倾斜；其中尚在老实例的主力仓第一批协助平滑迁入新平台。",
+              "pins": [
+                "nebula-workbench / stream-core 主航道"
+              ]
+            },
+            "q3": {
+              "tag": "左下 Q3 · 低频改动 × 单点零星维护",
+              "chartLabel": "左下 Q3 · 低频历史长尾 ({{rq_q3_n}}仓)",
+              "headline": "{{rq_q3_n}} 仓",
+              "subhead": "仅产 {{rq_q3_mr_sh}} MR",
+              "text": "仓库数量占比最高但实际合入极少的历史定制尾巴、过渡脚本或新旧双写残留仓。",
+              "actionLabel": "管理动作（做减法减负）",
+              "action": "结合项目挂接核对果断归档封存或收口至唯一主仓，把分散精力抽回右上主航道。",
+              "pins": [
+                "历史定制长尾与双写旧仓"
+              ]
+            },
+            "q4": {
+              "tag": "右下 Q4 · 低频维护 × 多人共管底座",
+              "chartLabel": "右下 Q4 · 多人稳态底座 ({{rq_q4_n}}仓)",
+              "headline": "{{rq_q4_n}} 仓",
+              "subhead": "成熟期公共组件底座",
+              "text": "跨团队共用的基础 SDK、调度器与成熟后台系统，日常变更低频但要求高可靠运行。",
+              "actionLabel": "管理动作（稳态控驻留人力）",
+              "action": "配齐自动化回归测试门禁守门即可，严控日常常驻维护人力，避免过度投入。",
+              "pins": [
+                "auth-sdk / cron-scheduler 稳态底座"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "quadrant-units",
+      "section": "二 · 双维实证与三张管理四象限",
+      "layout": "focus",
+      "surface": "paper",
+      "title": "管理四象限之三【看三级部门】：{{unit_total}} 个单元谁已领跑、谁卡在老仓搬家一目了然",
+      "highlight": "谁已领跑、谁卡在老仓搬家",
+      "lead": "气泡大小映射核心研发人数，按板块着色 · 对左上高产待迁仓团队提供工程搬家托底，远比简单拉榜扣分有效",
+      "claim": "comparison",
+      "scope": "三大业务群 18 个三级组织单元研发人均 MR 与自动化门禁覆盖率实测",
+      "checks": [
+        {
+          "left": "uq_q1_n",
+          "op": ">",
+          "right": "uq_q4_n"
+        }
+      ],
+      "steps": [
+        {
+          "text": "右上 Q1 共 {{uq_q1_n}} 个三级部已实现高频交付与自动化门禁闭环双领跑，可直接作为内部现成标杆样板。",
+          "hold": 5200,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "unit-quad",
+              "at": 0,
+              "focus": "q1"
+            }
+          ]
+        },
+        {
+          "text": "左上 Q2 共 {{uq_q2_n}} 个三级部（如极光核心引擎部、云文档研发部）产出极高但卡在老服务器，由效能团队专项托底迁仓。",
+          "hold": 5600,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "unit-quad",
+              "at": 0,
+              "focus": "q2"
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "unit-quad",
+          "type": "quadrant",
+          "source": "units",
+          "sizeField": "core_rd",
+          "groupField": "sector",
+          "groups": [
+            {
+              "value": "云底座中台群",
+              "label": "云底座中台群",
+              "color": "accent"
+            },
+            {
+              "value": "数智企服应用群",
+              "label": "数智企服应用群",
+              "color": "blue"
+            },
+            {
+              "value": "极光智能创新群",
+              "label": "极光智能创新群（圆点大小=核心研发人数）",
+              "color": "amber"
+            }
+          ],
+          "x": {
+            "field": "gate_pct",
+            "threshold": 35,
+            "label": "新平台闭环成熟度：自动化评审与门禁覆盖率（35% 分界）→",
+            "scale": "linear"
+          },
+          "y": {
+            "field": "mr_per_rd",
+            "threshold": 80,
+            "label": "团队研发交付动能（核心研发人均 MR）→",
+            "scale": "sqrt"
+          },
+          "quadrants": {
+            "q2": {
+              "tag": "左上 Q2 · 高产活跃但主力仓在老实例",
+              "chartLabel": "左上 Q2 · 高产待迁仓团队 ({{uq_q2_n}}个部)",
+              "headline": "{{uq_q2_n}} 个三级部",
+              "subhead": "急需迁仓工程托底",
+              "text": "极光核心引擎部（人均 {{spark_top_mr}} MR 居首）、云文档核心研发部、容器编排平台部等干劲极足。",
+              "actionLabel": "差异化动作（工程搬家）",
+              "action": "不贴落后标签；由研发效能中心提供一键迁仓脚本与开箱门禁模板，两周内打通回传。",
+              "pins": [
+                "极光·核心引擎研发部 (人均256 MR)",
+                "企服·云文档核心研发部"
+              ]
+            },
+            "q1": {
+              "tag": "右上 Q1 · 高频交付且门禁闭环成熟",
+              "chartLabel": "右上 Q1 · 门禁闭环领跑团队 ({{uq_q1_n}}个部)",
+              "headline": "{{uq_q1_n}} 个三级部",
+              "subhead": "内部现成标杆样板",
+              "text": "AI工程效能部、实时计算平台部、应用工作流部、知识图谱平台部等已跑顺完整自动化闭环。",
+              "actionLabel": "差异化动作（深化质量）",
+              "action": "从覆盖率转向单测拦截有效性与线上缺陷率闭环，输出标准模板反哺左上兄弟团队。",
+              "pins": [
+                "AI工程效能部 / 实时计算平台部",
+                "知识图谱平台部 (88%门禁率)"
+              ]
+            },
+            "q3": {
+              "tag": "左下 Q3 · 算力训模与政企驻场单元",
+              "chartLabel": "左下 Q3 · 算力/驻场非标单元 ({{uq_q3_n}}个部)",
+              "headline": "{{uq_q3_n}} 个三级部",
+              "subhead": "切换专用评估标尺",
+              "text": "多模态训模实验室、政企驻场运维部、战略大客交付部及生态运营单元，工作形态非标准微服务。",
+              "actionLabel": "差异化动作（分类观察）",
+              "action": "不硬套常规微服务 MR 指标，改为结合 GPU 实验记录、驻场 SLA 实绩与网关全量 Tokens 观察。",
+              "pins": [
+                "多模态训模实验室 / 政企驻场部"
+              ]
+            },
+            "q4": {
+              "tag": "右下 Q4 · 门禁已通但整体节奏偏稳态",
+              "chartLabel": "右下 Q4 · 稳态局部上轨 ({{uq_q4_n}}个部)",
+              "headline": "{{uq_q4_n}} 个三级部",
+              "subhead": "归拢存量核查投向",
+              "text": "协同办公系统部与存储底座维护部工程门禁链路已通，整体处于成熟系统低频演进阶段。",
+              "actionLabel": "差异化动作（盘点聚焦）",
+              "action": "归拢剩余零星旧仓，结合在研工作面盘点驻留人力投入产出比，释放冗余产能。",
+              "pins": [
+                "协同办公系统部 (74%门禁率)"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "routine-loop",
+      "section": "三 · 常态化机制与推进阶梯",
+      "layout": "focus",
+      "surface": "paper",
+      "title": "与其阶段性突击拉榜，不如搭一套「四象限日常体检循环」",
+      "highlight": "「四象限日常体检循环」",
+      "lead": "把数据清洗与双维并表交给平台自动跑，把项目核对与管理取舍交还各级业务负责人，不折腾一线也能长期运转",
+      "claim": "target",
+      "steps": [
+        {
+          "text": "前两步由各三级主管半天轻量勾选项目与主力仓映射，研发效能平台自动拉通多实例 MR 与模型网关电表。",
+          "hold": 5000
+        },
+        {
+          "text": "后两步由平台为左上团队提供迁仓门禁托底，按双周自动生成三张四象限体检视图，支撑业务自主奖惩与减负。",
+          "hold": 5400,
+          "actions": [
+            {
+              "type": "morph",
+              "target": "loop-rail",
+              "at": 0,
+              "lens": 1
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "loop-rail",
+          "type": "roadmap",
+          "lenses": [
+            {
+              "activePhases": 2
+            },
+            {
+              "activePhases": 4
+            }
+          ],
+          "phases": [
+            {
+              "stepLabel": "STEP 01 · 夯实地基",
+              "title": "半天轻量对齐项目与仓",
+              "text": "各三级负责人在导出清单上勾选“在研工作面 ↔ 主力仓 ↔ 人员角色”，一次对准后续仅做增量微调。",
+              "deliverable": "交付物：18 个三级部工作面映射表"
+            },
+            {
+              "stepLabel": "STEP 02 · 自动并表",
+              "title": "MR + Tokens 双维合成",
+              "text": "效能平台自动拉通各代码实例 MR、门禁流水与全量模型网关 Tokens 电表，彻底告别手工拉表。",
+              "deliverable": "交付物：零人工干预实时干净底账"
+            },
+            {
+              "stepLabel": "STEP 03 · 工程托底",
+              "title": "降低老仓搬家与门禁门槛",
+              "text": "针对左上象限 5 个高产待迁仓三级部，提供平滑迁仓脚本与开箱即用的 AI 代码评审、单测门禁模板。",
+              "deliverable": "交付物：主力老仓平滑迁入或回传"
+            },
+            {
+              "stepLabel": "STEP 04 · 差异化治理",
+              "title": "四象限辅助业务自主取舍",
+              "text": "双周输出人、项目、团队四象限：先锋重奖、单兵补 AB 角、长尾归档减负、双低先核实后处置。",
+              "deliverable": "交付物：平台摆清分布，判断归业务"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stepping-options",
+      "section": "三 · 常态化机制与推进阶梯",
+      "layout": "focus",
+      "surface": "paper",
+      "title": "面向月底阶段复盘，三个由近及远的推进阶梯可按整体精力灵活组合",
+      "highlight": "三个由近及远的推进阶梯",
+      "lead": "不必一下子铺太满：建议先把可控的三大业务群样板做扎实，再按效果决定横向推广宽度与非编码场景深度",
+      "steps": [
+        {
+          "text": "阶梯 A 建议本周优先落地：并入三大业务群全量网关 Tokens、完成 18 个三级部项目挂接，并托底迁入高频主力老仓。",
+          "hold": 5400,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "opt-tiers",
+              "at": 0,
+              "focus": 0
+            }
+          ]
+        },
+        {
+          "text": "阶梯 B 与阶梯 C 可按月中效果弹性叠加：向全集团横向开放同套自查视图，并从高 Tokens 产品骨干中提炼通用办公 Skill。",
+          "hold": 5400,
+          "actions": [
+            {
+              "type": "spotlight",
+              "target": "opt-tiers",
+              "at": 0,
+              "focus": null
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "opt-tiers",
+          "type": "options",
+          "tiers": [
+            {
+              "badge": "阶梯 A · 建议优先落地",
+              "timing": "本周即可启动",
+              "recommended": true,
+              "tone": "accent",
+              "title": "把三大业务群四象限样板做实",
+              "points": [
+                "并入全量电表：将三大业务群全量模型网关 Tokens 并入人员底表；",
+                "核准工作面桥梁：请 {{unit_total}} 个三级部完成在研项目与 {{rp_core}} 个活跃仓轻量挂接；",
+                "重点迁仓托底：协助极光与企服把高频主航道老仓迁入新平台或打通回传。"
+              ],
+              "deliverableLabel": "月底可拿出的扎实结果",
+              "deliverable": "经业务负责人签字认可的《三业务群人·项目·团队四象限实盘样板》"
+            },
+            {
+              "badge": "阶梯 B · 视样板效果横向延伸",
+              "timing": "月中下旬可选",
+              "tone": "blue",
+              "title": "同套四象限视图开放全集团",
+              "points": [
+                "若三业务群实跑证明“MR + Tokens + 协同四象限”公道准确、业务认可；",
+                "由研发效能中心复用同一套排噪规则与编译器，为其余事业群生成自查核对包。"
+              ],
+              "deliverableLabel": "月底可拿出的扎实结果",
+              "deliverable": "口径统一、兼顾编码与非编码角色的全集团 AI-Native 客观进展全景"
+            },
+            {
+              "badge": "阶梯 C · 自有产品小步试跑",
+              "timing": "按需组合推进",
+              "tone": "slate",
+              "title": "非编码 Skill 与业务场景小闭环",
+              "points": [
+                "从右下 Q4 高 Tokens 产品与咨询骨干中，提炼 3～5 个高频调研/标书推演 Skill；",
+                "沉淀在内部自有知识库与协同工作台上试跑闭环，验证非产研侧提效实绩。"
+              ],
+              "deliverableLabel": "月底可拿出的扎实结果",
+              "deliverable": "跑在自有协同产品底座上的非编码角色 AI 实战样板案例集"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alignment-closing",
+      "section": "主线收尾 · 决策拍板与查账入口",
+      "layout": "grid-3",
+      "surface": "dark",
+      "title": "建议碰头先围绕这三个具体问题对齐节奏，会中可直达附录查账",
+      "highlight": "这三个具体问题",
+      "lead": "定下评估标尺、项目挂接范围与月底前发力主次即可稳步推进；如需核查任一部门或员工明细，点击下方入口免切换直达。",
+      "steps": [
+        {
+          "text": "主线收束为三个具体拍板议题：确认双维四象限标尺、确认三业务群半天轻量挂接、定下月底前阶梯组合节奏。",
+          "hold": 5400
+        },
+        {
+          "text": "下方已内置离线现场数据查询台：可随时跳转第 12 页查 18 个三级单元，或跳第 13 页检索 400 人明细并一键导出 CSV 派单表。",
+          "hold": 5400
+        }
+      ],
+      "blocks": [
+        {
+          "type": "cards",
+          "columns": 3,
+          "items": [
+            {
+              "badge": "议题 01 · 观察与分布标尺",
+              "title": "双维标尺 + 三张四象限是否公道贴切？",
+              "text": "审定“MR × Tokens 看人”“迭代 × 协同看项目”“动能 × 门禁看团队”这套分类处方是否贴合管理实际。",
+              "footer": "近期可动：本周内完成三大业务群全量模型网关 Tokens 并表"
+            },
+            {
+              "badge": "议题 02 · 工作面与仓库挂接",
+              "title": "是否先在 18 个三级部做半天轻量核对？",
+              "text": "基于已排噪的 {{rp_core}} 个活跃自研仓，请各三级主管花半天对清“在研工作面 ↔ 主力仓 ↔ AB角分工”。",
+              "footer": "近期可动：从第 13 页一键导出各部核对 CSV 发主管确认并排定迁仓批次"
+            },
+            {
+              "badge": "议题 03 · 月底前推进主次",
+              "title": "近期精力优先锁定哪几个阶梯组合？",
+              "text": "拍板先集中做实阶梯 A 三业务群样板，还是中下旬同步叠加阶梯 B 横向延伸或阶梯 C 非编码闭环。",
+              "footer": "讨论目标：定下主次节奏与责任分工，做成一件算一件"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "step": 2,
+          "span": "full",
+          "columns": 1,
+          "items": [
+            {
+              "badge": "嵌入式离线数据核对台（同一文件免切换 · 零外网请求）",
+              "title": "内置全部 {{unit_total}} 个三级单元与 {{staff_total}} 名在岗人员联动下钻及 CSV 派单导出",
+              "text": "点击下方按钮可直接跳转交互附录：在第 12 页点击任一三级部门行，将自动联动过滤第 13 页该部门全员名单。",
+              "links": [
+                {
+                  "label": "查看 18 个三级单元台账 (P12) →",
+                  "targetSlide": "unit-ledger",
+                  "primary": true
+                },
+                {
+                  "label": "检索 400 人明细与导出 CSV (P13) →",
+                  "targetSlide": "people-ledger"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unit-ledger",
+      "section": "交互附录（一）· 三级单元总台账",
+      "layout": "focus",
+      "surface": "paper",
+      "title": "三大业务群 {{unit_total}} 个三级单元客观汇总与四象限归属（点击行下钻人员）",
+      "highlight": "点击行下钻人员",
+      "lead": "支持按业务群与四象限实时筛选 · 点击任意三级部门行，自动跳转第 13 页并过滤出该部门全部在岗员工明细",
+      "claim": "observation",
+      "scope": "三大业务群 18 个三级组织单元客观实测汇总",
+      "steps": [
+        {
+          "text": "交互附录一展示全部 {{unit_total}} 个三级单元的在岗/核心研发人数、累计合入 MR、人均动能与门禁覆盖率，点击任意行可直达员工明细。",
+          "hold": 6000
+        }
+      ],
+      "blocks": [
+        {
+          "id": "l3-console",
+          "type": "ledger",
+          "source": "units",
+          "filters": [
+            {
+              "field": "sector",
+              "label": "全部业务群",
+              "kind": "pills"
+            },
+            {
+              "field": "quadrant",
+              "label": "全部象限",
+              "kind": "pills"
+            }
+          ],
+          "backSlide": {
+            "targetSlide": "alignment-closing",
+            "label": "← 返回拍板页 (P11)"
+          },
+          "drillDown": {
+            "targetSlide": "people-ledger",
+            "sourceField": "unit",
+            "targetField": "unit",
+            "hint": "点击任意三级部门行 → 自动跳转第 13 页展示该部门人员明细"
+          },
+          "exportCsv": {
+            "filename": "nebulatech-l3-units-summary.csv",
+            "label": "导出三级单元汇总 (.CSV)"
+          },
+          "columns": [
+            {
+              "field": "sector",
+              "label": "业务群"
+            },
+            {
+              "field": "l2",
+              "label": "二级中心"
+            },
+            {
+              "field": "unit",
+              "label": "三级单元"
+            },
+            {
+              "field": "staff_summary",
+              "label": "在岗 / 核心研发",
+              "align": "right"
+            },
+            {
+              "field": "total_mrs",
+              "label": "累计合入MR",
+              "align": "right"
+            },
+            {
+              "field": "mr_per_rd",
+              "label": "研发人均MR",
+              "align": "right"
+            },
+            {
+              "field": "gate_display",
+              "label": "新平台门禁率",
+              "align": "right"
+            },
+            {
+              "field": "status_label",
+              "label": "四象限归属诊断",
+              "badge": true,
+              "toneField": "tone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "people-ledger",
+      "section": "交互附录（二）· 在岗员工核对与派单台",
+      "layout": "focus",
+      "surface": "paper",
+      "title": "{{staff_total}} 名在岗员工多维现状检索、四象限筛选与数据核对单导出",
+      "highlight": "数据核对单导出",
+      "lead": "编译期已自动剥离未声明敏感字段 · 支持按业务群、三级部、岗位序列与象限组合检索，一键导出当前筛选 CSV 发主管核对",
+      "claim": "observation",
+      "scope": "三大业务群 400 名实名在岗人员脱敏效能与网关电表核对台账",
+      "steps": [
+        {
+          "text": "交互附录二支持按业务群、三级部门、角色序列与四象限多维组合检索，并可在纯离线环境下直接导出 UTF-8 CSV 核对表。",
+          "hold": 6000
+        }
+      ],
+      "blocks": [
+        {
+          "id": "emp-console",
+          "type": "ledger",
+          "source": "employees",
+          "filters": [
+            {
+              "field": "sector",
+              "label": "全部业务群",
+              "kind": "select"
+            },
+            {
+              "field": "unit",
+              "label": "全部三级部门",
+              "kind": "select"
+            },
+            {
+              "field": "role_family",
+              "label": "全部岗位序列",
+              "kind": "select"
+            },
+            {
+              "field": "person_quad",
+              "label": "全部人员象限",
+              "kind": "select"
+            }
+          ],
+          "searchFields": [
+            "name_display",
+            "org_path",
+            "audit_note"
+          ],
+          "searchPlaceholder": "搜姓名 / 工号 / 部门 / 备注...",
+          "backSlide": {
+            "targetSlide": "unit-ledger",
+            "label": "← 查三级单元 (P12)"
+          },
+          "exportCsv": {
+            "filename": "nebulatech-people-verification.csv",
+            "label": "导出当前筛选核对表 (.CSV)"
+          },
+          "columns": [
+            {
+              "field": "name_display",
+              "label": "姓名 (账号)"
+            },
+            {
+              "field": "org_path",
+              "label": "二级 / 三级组织"
+            },
+            {
+              "field": "role_family",
+              "label": "岗位序列"
+            },
+            {
+              "field": "commits_5m",
+              "label": "近5月提交",
+              "align": "right"
+            },
+            {
+              "field": "merged_mrs",
+              "label": "合入MR",
+              "align": "right"
+            },
+            {
+              "field": "tokens_display",
+              "label": "网关Tokens",
+              "align": "right"
+            },
+            {
+              "field": "person_quad",
+              "label": "四象限分布定位",
+              "badge": true,
+              "toneField": "quad_tone"
+            },
+            {
+              "field": "audit_note",
+              "label": "客观备注与管理核对建议"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

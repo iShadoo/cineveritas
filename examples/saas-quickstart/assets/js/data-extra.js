@@ -1,4 +1,4 @@
-/* Fictional Orbital Topology for NovaCloud English Quickstart Demo */
+/* Fictional Orbital Topology for Sevrinoxel Cloud English Quickstart Demo */
 window.DECK_EXTRA = {
   hierarchy: [
     {

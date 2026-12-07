@@ -1,4 +1,4 @@
-/* AetherAI 2026 Enterprise Agent Production & Token Economics Audit — Native English Pack (?lang=en)
+/* Kintavrel AI 2026 Enterprise Agent Production & Token Economics Audit — Native English Pack (?lang=en)
  * Zero-CORS file:// safe · License: MIT */
 (function () {
   "use strict";
@@ -34,10 +34,10 @@
   window.DECK_DATA = {
     theme: "violet",
     meta: {
-      title: "AetherAI 2026 Enterprise Agent & Token Economics Audit",
+      title: "Kintavrel AI 2026 Enterprise Agent & Token Economics Audit",
       badge: "AI AUDIT",
       subtitle: "6 Vertical Agent Clouds · 1,860 Enterprise Tenants · 42.8B Monthly Gateway Tokens Reconciled",
-      kicker: "AETHER-AI · 2026 PRODUCTION AGENT & TOKEN ECONOMICS BENCHMARK"
+      kicker: "KINTAVREL AI · 2026 PRODUCTION AGENT & TOKEN ECONOMICS BENCHMARK"
     },
     cosmos: {
       emblem: "AI26",
@@ -46,7 +46,7 @@
       l3Label: "Workflow Pods",
       leafLabel: "Active Agents"
     },
-    defaultSource: "Scope: AetherAI 100% Synthetic Benchmark Dataset (6 Vertical Clouds · 12 Delivery Clusters · FY2026 Telemetry Simulation).",
+    defaultSource: "Scope: Kintavrel AI 100% Synthetic Benchmark Dataset (6 Vertical Clouds · 12 Delivery Clusters · FY2026 Telemetry Simulation).",
 
     ledgerScope: {
       heroTokens: 42.8,
@@ -313,7 +313,7 @@
   }
 
   window.VOICE_TIMELINE = {
-    "cover": [makeCue("Welcome to the AetherAI twenty twenty-six production audit. Our orbital stage maps twelve thousand four hundred active agents, across six enterprise clouds.", 7600)],
+    "cover": [makeCue("Welcome to the Kintavrel AI twenty twenty-six production audit. Our orbital stage maps twelve thousand four hundred active agents, across six enterprise clouds.", 7600)],
     "ledger-scope": [
       makeCue("On paper, monthly gateway throughput surged six point four times, reaching forty-two point eight billion tokens.", 5800),
       makeCue("Yet reconciling four ledgers shows human re-contact tracking covers just seventy-nine percent, hiding massive false closures.", 6200)
@@ -403,58 +403,6 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupEnglishDom);
   else setupEnglishDom();
 
-  window.SLIDE_LIST = [];
-  window.SlideComposer = (function () {
-    function scaffold(container, spec) {
-      var fallbackSrc = (window.DECK_DATA && window.DECK_DATA.defaultSource) || "";
-      var canvasCls = "cd-canvas" + (spec.split ? " is-split" : "") + (spec.compact ? " is-compact" : "");
-      container.innerHTML =
-        '<header class="cd-header">' +
-        (spec.kicker ? '<div class="cd-kicker cd-enter">' + spec.kicker + "</div>" : "") +
-        '<h2 class="cd-title cd-enter cd-blur">' + spec.title + "</h2>" +
-        (spec.lead ? '<p class="cd-lead cd-enter">' + spec.lead + "</p>" : "") +
-        '</header><div class="' + canvasCls + '"></div>' +
-        '<footer class="cd-footnote cd-enter cd-fade-only">' + (spec.source || fallbackSrc) + "</footer>";
-      return container.querySelector(".cd-canvas");
-    }
-    function revealHeader(container) {
-      Animator.reveal(container.querySelectorAll(".cd-header .cd-enter"), { stagger: 120 });
-      Animator.reveal(container.querySelectorAll(".cd-footnote"), { delay: 620 });
-    }
-    function card(heading, caption, widthPx) {
-      var box = Animator.make(
-        "div",
-        "cd-panel cd-enter",
-        '<h3 class="cd-panel-heading">' + heading + '</h3><div class="cd-panel-slot"></div>' +
-        (caption ? '<p class="cd-panel-caption">' + caption + "</p>" : "")
-      );
-      if (widthPx) box.style.width = widthPx + "px";
-      box.bodySlot = box.querySelector(".cd-panel-slot");
-      return box;
-    }
-    function addChapter(spec) {
-      window.SLIDE_LIST.push({
-        id: spec.id, section: spec.section, label: "", backdrop: "chapter", beam: true, className: "is-chapter", holds: [5400],
-        mount: function (container) {
-          container.innerHTML =
-            '<div class="cd-chap-num cd-enter cd-from-left">' + spec.num + "</div>" +
-            '<i class="cd-chap-bar"></i>' +
-            '<h2 class="cd-chap-heading cd-enter cd-blur">' + spec.title + "</h2>" +
-            '<div class="cd-chap-metrics cd-enter">' + spec.metricsHtml + "</div>" +
-            '<p class="cd-chap-summary cd-enter">' + spec.summary + "</p>";
-          return [function () {
-            Animator.reveal(container.querySelectorAll(".cd-chap-num"), { delay: 280 });
-            Animator.after(280, function () { var b = container.querySelector(".cd-chap-bar"); if (b) b.classList.add("is-visible"); });
-            Animator.reveal(container.querySelectorAll(".cd-chap-heading"), { delay: 520 });
-            Animator.reveal(container.querySelectorAll(".cd-chap-metrics"), { delay: 980 });
-            Animator.reveal(container.querySelectorAll(".cd-chap-summary"), { delay: 1360 });
-          }];
-        }
-      });
-    }
-    return { scaffold: scaffold, revealHeader: revealHeader, card: card, addChapter: addChapter, register: function (s) { window.SLIDE_LIST.push(s); } };
-  })();
-
   var D = window.DECK_DATA;
   var X = window.DECK_EXTRA;
   var PALETTE = Animator.PALETTE, reveal = Animator.reveal, rollNumber = Animator.rollNumber, after = Animator.after, make = Animator.make, seededRandom = Animator.seededRandom;
@@ -502,7 +450,7 @@
         '<div class="cd-hero-scrim"></div>' +
         '<div class="cd-hero-block">' +
           '<div class="cd-kicker cd-enter">' + D.meta.kicker + "</div>" +
-          '<h1 class="cd-hero-title cd-enter cd-blur" style="font-size:66px">AetherAI 2026<br>Token Audit<small class="cd-num">' + D.meta.badge + "</small></h1>" +
+          '<h1 class="cd-hero-title cd-enter cd-blur" style="font-size:66px">Kintavrel AI 2026<br>Token Audit<small class="cd-num">' + D.meta.badge + "</small></h1>" +
           '<p class="cd-hero-sub cd-enter">' + D.meta.subtitle + "</p>" +
           '<div class="cd-hero-kpis">' +
             '<div class="cd-enter"><b class="cd-num is-accent">42.8B</b><span>Q4 Monthly Raw Gateway Tokens</span></div>' +
@@ -1024,7 +972,7 @@
         '<div class="cd-kicker cd-enter" style="margin-bottom:18px">' + D.finale.kicker + "</div>" +
         '<h2 class="cd-finale-line cd-enter cd-blur" style="font-size:62px">' + D.finale.headline + "</h2>" +
         '<p class="cd-finale-sub cd-enter">' + D.finale.subline + "</p>" +
-        '<div class="cd-finale-foot cd-enter cd-fade-only">AetherAI FY2026 Synthetic Benchmark · Powered by CineVeritas (MIT Open-Source Skill)</div>';
+        '<div class="cd-finale-foot cd-enter cd-fade-only">Kintavrel AI FY2026 Synthetic Benchmark · Powered by CineVeritas (MIT Open-Source Skill)</div>';
       return [function () { reveal(el.querySelectorAll(".cd-enter"), { delay: 340, stagger: 220 }); }];
     }
   });

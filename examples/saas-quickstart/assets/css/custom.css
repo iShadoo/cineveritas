@@ -1,1 +1,3 @@
-/* Project-specific layout overrides */
+[data-slide="home"] .cd-hero-title {
+  font-size: 70px;
+}

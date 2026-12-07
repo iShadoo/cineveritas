@@ -1,0 +1,8 @@
+[
+  {"quarter":"2026Q2","segment":"企业版","opening_arr":500,"expansion_arr":40,"contraction_arr":10,"churn_arr":5,"closing_existing_arr":525,"new_logo_arr":45,"closing_arr":570},
+  {"quarter":"2026Q2","segment":"成长版","opening_arr":320,"expansion_arr":15,"contraction_arr":8,"churn_arr":16,"closing_existing_arr":311,"new_logo_arr":40,"closing_arr":351},
+  {"quarter":"2026Q2","segment":"自助版","opening_arr":180,"expansion_arr":8,"contraction_arr":6,"churn_arr":12,"closing_existing_arr":170,"new_logo_arr":25,"closing_arr":195},
+  {"quarter":"2026Q3","segment":"企业版","opening_arr":570,"expansion_arr":42,"contraction_arr":11,"churn_arr":9,"closing_existing_arr":592,"new_logo_arr":52,"closing_arr":644},
+  {"quarter":"2026Q3","segment":"成长版","opening_arr":351,"expansion_arr":13,"contraction_arr":12,"churn_arr":28,"closing_existing_arr":324,"new_logo_arr":60,"closing_arr":384},
+  {"quarter":"2026Q3","segment":"自助版","opening_arr":195,"expansion_arr":9,"contraction_arr":10,"churn_arr":20,"closing_existing_arr":174,"new_logo_arr":40,"closing_arr":214}
+]

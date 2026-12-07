@@ -1,194 +1,245 @@
-/* Cinematic Data Deck — Clean-Room Deterministic Runtime (Animator + SlideComposer + PlayerEngine)
- * License: MIT */
+/* CineVeritas standalone presentation runtime — MIT */
 window.Animator = (function () {
   "use strict";
-  let generation = 0;
-  let instantFlag = false;
 
+  const stage = () => document.getElementById("cd-stage");
+  const clamp = (value, lower = 0, upper = 1) => Math.min(upper, Math.max(lower, value));
+  const lerp = (from, to, progress) => from + (to - from) * progress;
+  const easeInCubic = (t) => t ** 3;
+  const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+  const easeInOutCubic = (t) => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+  const eases = {
+    linear: (t) => t,
+    inCubic: easeInCubic, outCubic: easeOutCubic, inOutCubic: easeInOutCubic,
+    easeInCubic, easeOutCubic, easeInOutCubic,
+    outQuart: (t) => 1 - (1 - t) ** 4,
+  };
+  const themeAccents = {
+    emerald: ["#2DD48F", "#147655"], cobalt: ["#4BA3FF", "#245DAB"],
+    amber: ["#F7B249", "#A95F1E"], violet: ["#A794FF", "#6951BC"],
+    crimson: ["#FF6B63", "#AD3B46"],
+  };
   const PALETTE = {
-    accent: "#2DD48F",
-    accentDark: "#0F7D4F",
-    blue: "#5EAEFD",
-    amber: "#F7B249",
-    coral: "#FF6B63",
-    violet: "#A794FF",
-    slate: "#6B7886",
-    dim: "#39434E",
-    ink: "#EDF2F7",
-    sub: "#8F9CA9",
-    muted: "#5C6875",
+    accent: themeAccents.emerald[0], accentDark: themeAccents.emerald[1],
+    blue: "#4BA3FF", amber: "#F7B249", coral: "#FF6B63", violet: "#A794FF",
+    slate: "#8091AA", muted: "#9DABBE", dim: "#65778F", ink: "#F4F7FC", sub: "#C2CEE0",
   };
+  const paletteKeys = Object.keys(PALETTE);
+  const numberValues = new WeakMap();
+  const jobs = new Set();
+  const motion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  let generation = 0;
+  let instant = false;
 
-  const CURVES = {
-    linear: (u) => u,
-    cubicOut: (u) => 1 - Math.pow(1 - u, 3),
-    quintOut: (u) => 1 - Math.pow(1 - u, 5),
-    cubicInOut: (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
-    expoOut: (u) => (u >= 1 ? 1 : 1 - Math.pow(2, -10 * u)),
-  };
-
-  function syncThemeTokens() {
-    const stageEl = typeof document !== "undefined" ? document.getElementById("cd-stage") : null;
-    if (stageEl && window.DECK_DATA && window.DECK_DATA.theme) {
-      stageEl.setAttribute("data-theme", window.DECK_DATA.theme);
-    }
-    if (stageEl && typeof getComputedStyle === "function") {
-      const style = getComputedStyle(stageEl);
-      const acc = (style.getPropertyValue("--cd-accent") || "").trim();
-      const accDark = (style.getPropertyValue("--cd-accent-dark") || "").trim();
-      const blue = (style.getPropertyValue("--cd-blue") || "").trim();
-      if (acc) PALETTE.accent = acc;
-      if (accDark) PALETTE.accentDark = accDark;
-      if (blue) PALETTE.blue = blue;
-    }
-  }
-
-  function animate(spec) {
-    const startVal = spec.from == null ? 0 : spec.from;
-    const endVal = spec.to == null ? 1 : spec.to;
-    const duration = spec.duration == null ? 1000 : spec.duration;
-    const curve = spec.curve || CURVES.cubicOut;
-    if (instantFlag || duration <= 0) {
-      spec.onTick(endVal, 1);
-      if (spec.onFinish) spec.onFinish();
-      return;
-    }
-    const token = generation;
-    const tStart = performance.now() + (spec.delay || 0);
-    function stepFrame(now) {
-      if (token !== generation) return;
-      const raw = (now - tStart) / duration;
-      if (raw < 0) {
-        requestAnimationFrame(stepFrame);
-        return;
-      }
-      if (raw >= 1) {
-        spec.onTick(endVal, 1);
-        if (spec.onFinish) spec.onFinish();
-        return;
-      }
-      const eased = curve(raw);
-      spec.onTick(startVal + (endVal - startVal) * eased, eased);
-      requestAnimationFrame(stepFrame);
-    }
-    requestAnimationFrame(stepFrame);
-  }
-
-  function after(delayMs, callback) {
-    if (instantFlag || delayMs <= 0) {
-      callback();
-      return;
-    }
-    const token = generation;
-    window.setTimeout(() => {
-      if (token === generation) callback();
-    }, delayMs);
-  }
-
-  function formatNumber(val, decimals) {
-    const d = decimals || 0;
-    return Number(val).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-  }
-
-  function rollNumber(targetEl, finalVal, opts) {
-    if (!targetEl) return;
-    const cfg = opts || {};
-    const dec = cfg.decimals || 0;
-    const prefix = cfg.prefix || "";
-    const suffix = cfg.suffix || "";
-    const formatter = cfg.formatter || ((x) => formatNumber(x, dec));
-    animate({
-      from: cfg.from || 0,
-      to: finalVal,
-      duration: cfg.duration || 1350,
-      delay: cfg.delay || 0,
-      curve: cfg.curve || CURVES.expoOut,
-      onTick: function (cur) {
-        targetEl.textContent = prefix + formatter(cur) + suffix;
-      },
+  function synchronizeTheme() {
+    const host = stage();
+    const theme = (window.DECK_DATA && window.DECK_DATA.theme) || (host && host.dataset.theme);
+    const accent = themeAccents[theme] || themeAccents.emerald;
+    PALETTE.accent = accent[0];
+    PALETTE.accentDark = accent[1];
+    if (!host || !window.getComputedStyle) return;
+    const style = window.getComputedStyle(host);
+    paletteKeys.forEach((key) => {
+      const token = key === "accentDark" ? "accent-dark" : key;
+      const value = style.getPropertyValue("--cd-" + token).trim();
+      if (value) PALETTE[key] = value;
     });
   }
 
-  function make(tag, cls, html) {
+  function nextGeneration() {
+    generation += 1;
+    jobs.forEach((cancel) => cancel());
+    jobs.clear();
+    return generation;
+  }
+
+  function after(ms, callback) {
+    if (instant || !ms || (motion && motion.matches)) {
+      callback();
+      return () => {};
+    }
+    const current = generation;
+    const timer = window.setTimeout(() => {
+      jobs.delete(cancel);
+      if (current === generation) callback();
+    }, ms);
+    function cancel() {
+      window.clearTimeout(timer);
+      jobs.delete(cancel);
+    }
+    jobs.add(cancel);
+    return cancel;
+  }
+
+  function animate({ from = 0, to = 1, duration = 650, delay = 0, curve, onTick, onFinish }) {
+    const current = generation;
+    if (instant || (motion && motion.matches) || (!duration && !delay)) {
+      if (onTick) onTick(to, 1);
+      if (onFinish && current === generation) onFinish();
+      return () => {};
+    }
+    const ease = typeof curve === "function" ? curve : eases[curve] || easeOutCubic;
+    const start = window.performance.now() + Math.max(0, delay);
+    let frame = window.requestAnimationFrame(update);
+    let cancelled = false;
+    jobs.add(cancel);
+    return cancel;
+
+    function cancel() {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+      jobs.delete(cancel);
+    }
+
+    function update(now) {
+      if (cancelled || current !== generation) return;
+      if (now < start) {
+        frame = window.requestAnimationFrame(update);
+        return;
+      }
+      const progress = duration > 0 ? clamp((now - start) / duration) : 1;
+      if (onTick) onTick(progress === 1 ? to : lerp(from, to, ease(progress)), progress);
+      if (cancelled || current !== generation) return;
+      if (progress === 1) {
+        jobs.delete(cancel);
+        if (onFinish) onFinish();
+      } else {
+        frame = window.requestAnimationFrame(update);
+      }
+    }
+  }
+
+  function make(tag, className, html) {
     const node = document.createElement(tag);
-    if (cls) node.className = cls;
+    if (className) node.className = className;
     if (html != null) node.innerHTML = html;
     return node;
   }
 
-  function makeSvg(tag, attrs) {
+  function makeSvg(tag, attrs = {}) {
     const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    if (attrs) {
-      Object.keys(attrs).forEach(function (k) {
-        node.setAttribute(k, attrs[k]);
-      });
-    }
+    Object.entries(attrs).forEach(([name, value]) => {
+      if (value != null) node.setAttribute(name, value);
+    });
     return node;
   }
 
-  function resolveNodes(input, scope) {
-    if (input == null) return [];
-    if (typeof input === "string") return Array.prototype.slice.call((scope || document).querySelectorAll(input));
-    return input instanceof Element ? [input] : Array.prototype.slice.call(input);
+  function nodesOf(targets, root) {
+    if (!targets) return [];
+    if (typeof targets === "string") return Array.from(root.querySelectorAll(targets));
+    if (targets.classList) return [targets];
+    return Array.from(targets);
   }
 
-  function reveal(target, opts) {
-    const cfg = opts || {};
-    const baseDelay = cfg.delay || 0;
-    const stepDelay = cfg.stagger || 0;
-    resolveNodes(target, cfg.root).forEach(function (node, idx) {
-      node.style.setProperty("--cd-delay", baseDelay + idx * stepDelay + "ms");
+  function reveal(targets, { delay = 0, stagger = 0, root = document } = {}) {
+    nodesOf(targets, root).forEach((node, index) => {
+      node.style.setProperty("--cd-delay", (instant || (motion && motion.matches) ? 0 : delay + index * stagger) + "ms");
       node.classList.add("is-visible");
     });
   }
 
-  function conceal(target, opts) {
-    const cfg = opts || {};
-    resolveNodes(target, cfg.root).forEach(function (node) {
-      node.style.setProperty("--cd-delay", (cfg.delay || 0) + "ms");
+  function conceal(targets, { root = document } = {}) {
+    nodesOf(targets, root).forEach((node) => {
+      node.style.setProperty("--cd-delay", "0ms");
       node.classList.remove("is-visible");
     });
   }
 
-  /* Deterministic xorshift32 PRNG */
+  function formatNumber(value, decimals = 0) {
+    const digits = Number.isFinite(decimals) ? clamp(Math.trunc(decimals), 0, 20) : 0;
+    return Number(value).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function rollNumber(node, target, { from, decimals = 0, prefix = "", suffix = "", duration = 800, delay = 0 } = {}) {
+    const previous = numberValues.get(node);
+    if (previous) previous.cancel();
+    const record = { value: from ?? (previous ? previous.value : 0), cancel: () => {} };
+    numberValues.set(node, record);
+    record.cancel = animate({ from: record.value, to: target, duration, delay, onTick(value) {
+      record.value = value;
+      node.textContent = prefix + formatNumber(value, decimals) + suffix;
+    } });
+    return record.cancel;
+  }
+
   function seededRandom(seed) {
-    let state = (seed >>> 0) || 2463534242;
+    let state = (Number(seed) >>> 0) || 0x9e3779b9;
     return function () {
       state ^= state << 13;
       state ^= state >>> 17;
       state ^= state << 5;
-      return (state >>> 0) / 4294967296;
+      return (state >>> 0) / 0x100000000;
     };
   }
 
-  function ceilScale(maxVal) {
-    if (maxVal <= 0) return 1;
-    const exp = Math.pow(10, Math.floor(Math.log10(maxVal)));
-    const norm = maxVal / exp;
-    const niceSteps = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
-    for (let i = 0; i < niceSteps.length; i++) {
-      if (norm <= niceSteps[i] + 1e-9) return niceSteps[i] * exp;
-    }
-    return 10 * exp;
+  synchronizeTheme();
+  return {
+    PALETTE, syncThemeTokens: synchronizeTheme, make, makeSvg, reveal, conceal,
+    after, animate, seededRandom, rollNumber, formatNumber, clamp, lerp,
+    easeInCubic, easeOutCubic, easeInOutCubic, eases, nextGeneration,
+    get isInstant() { return instant; },
+    setInstant(value) {
+      const previous = instant;
+      instant = Boolean(value);
+      return previous;
+    },
+  };
+})();
+
+window.SLIDE_LIST = window.SLIDE_LIST || [];
+window.SlideComposer = (function () {
+  "use strict";
+
+  const { make, reveal } = window.Animator;
+
+  function register(specification) {
+    const deck = window.SLIDE_LIST;
+    if (!deck.some((entry) => entry.id === specification.id)) deck.push(specification);
+    return specification;
   }
 
-  return {
-    PALETTE,
-    CURVES,
-    animate,
-    after,
-    formatNumber,
-    rollNumber,
-    make,
-    makeSvg,
-    reveal,
-    conceal,
-    seededRandom,
-    ceilScale,
-    syncThemeTokens,
-    bumpGen: function () { generation += 1; },
-    setInstant: function (flag) { instantFlag = !!flag; },
-    get isInstant() { return instantFlag; },
-    clamp: function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); },
-  };
+  function scaffold(container, { kicker, title, lead, source, split, compact } = {}) {
+    const header = make("header", "cd-header");
+    if (kicker) header.append(make("div", "cd-kicker cd-enter", kicker));
+    if (title) header.append(make("h2", "cd-title cd-enter cd-blur", title));
+    if (lead) header.append(make("p", "cd-lead cd-enter", lead));
+    const canvas = make("div", "cd-canvas");
+    canvas.classList.toggle("is-split", Boolean(split));
+    canvas.classList.toggle("is-compact", Boolean(compact));
+    container.append(header, canvas);
+    const note = source || (window.DECK_DATA && window.DECK_DATA.defaultSource);
+    if (note) container.append(make("footer", "cd-footnote cd-enter cd-fade-only", note));
+    return canvas;
+  }
+
+  function revealHeader(container) {
+    reveal(".cd-header .cd-enter, .cd-footnote", { root: container, delay: 80, stagger: 115 });
+  }
+
+  function card(heading, caption, widthPx) {
+    const panel = make("section", "cd-panel cd-enter");
+    if (widthPx != null) panel.style.width = Number.isFinite(widthPx) ? widthPx + "px" : widthPx;
+    if (heading) panel.append(make("h3", "cd-panel-heading cd-panel-title", heading));
+    if (caption) panel.append(make("p", "cd-panel-caption", caption));
+    panel.bodySlot = make("div", "cd-panel-body cd-body");
+    panel.append(panel.bodySlot);
+    return panel;
+  }
+
+  function addChapter({ id, section, num, title, metricsHtml, summary }) {
+    return register({
+      id, section, label: section, backdrop: "chapter", beam: true, className: "is-chapter", holds: [6500],
+      mount(container) {
+        const body = make("div", "cd-chapter");
+        body.append(make("div", "cd-chapter-num cd-kicker cd-enter", num));
+        body.append(make("h2", "cd-chapter-title cd-enter cd-blur", title));
+        if (metricsHtml) body.append(make("div", "cd-chapter-metrics cd-enter", metricsHtml));
+        if (summary) body.append(make("p", "cd-chapter-lead cd-chapter-summary cd-enter", summary));
+        container.append(body);
+        return [() => reveal(".cd-enter", { root: body, delay: 100, stagger: 155 })];
+      },
+    });
+  }
+
+  return { register, scaffold, revealHeader, card, addChapter };
 })();

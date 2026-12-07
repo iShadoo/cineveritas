@@ -1,55 +1,3 @@
-window.SLIDE_LIST = [];
-window.SlideComposer = (function () {
-  "use strict";
-  function scaffold(container, spec) {
-    const fallbackSrc = (window.DECK_DATA && window.DECK_DATA.defaultSource) || "";
-    const canvasCls = "cd-canvas" + (spec.split ? " is-split" : "") + (spec.compact ? " is-compact" : "");
-    container.innerHTML =
-      '<header class="cd-header">' +
-      (spec.kicker ? '<div class="cd-kicker cd-enter">' + spec.kicker + "</div>" : "") +
-      '<h2 class="cd-title cd-enter cd-blur">' + spec.title + "</h2>" +
-      (spec.lead ? '<p class="cd-lead cd-enter">' + spec.lead + "</p>" : "") +
-      '</header><div class="' + canvasCls + '"></div>' +
-      '<footer class="cd-footnote cd-enter cd-fade-only">' + (spec.source || fallbackSrc) + "</footer>";
-    return container.querySelector(".cd-canvas");
-  }
-  function revealHeader(container) {
-    Animator.reveal(container.querySelectorAll(".cd-header .cd-enter"), { stagger: 120 });
-    Animator.reveal(container.querySelectorAll(".cd-footnote"), { delay: 620 });
-  }
-  function card(heading, caption, widthPx) {
-    const box = Animator.make(
-      "div",
-      "cd-panel cd-enter",
-      '<h3 class="cd-panel-heading">' + heading + '</h3><div class="cd-panel-slot"></div>' +
-      (caption ? '<p class="cd-panel-caption">' + caption + "</p>" : "")
-    );
-    if (widthPx) box.style.width = widthPx + "px";
-    box.bodySlot = box.querySelector(".cd-panel-slot");
-    return box;
-  }
-  function addChapter(spec) {
-    window.SLIDE_LIST.push({
-      id: spec.id, section: spec.section, label: "", backdrop: "chapter", beam: true, className: "is-chapter", holds: [5200],
-      mount: function (container) {
-        container.innerHTML =
-          '<div class="cd-chap-num cd-enter cd-from-left">' + spec.num + '</div><i class="cd-chap-bar"></i>' +
-          '<h2 class="cd-chap-heading cd-enter cd-blur">' + spec.title + "</h2>" +
-          '<div class="cd-chap-metrics cd-enter">' + spec.metricsHtml + "</div>" +
-          '<p class="cd-chap-summary cd-enter">' + spec.summary + "</p>";
-        return [function () {
-          Animator.reveal(container.querySelectorAll(".cd-chap-num"), { delay: 300 });
-          Animator.after(300, function () { container.querySelector(".cd-chap-bar").classList.add("is-visible"); });
-          Animator.reveal(container.querySelectorAll(".cd-chap-heading"), { delay: 540 });
-          Animator.reveal(container.querySelectorAll(".cd-chap-metrics"), { delay: 1020 });
-          Animator.reveal(container.querySelectorAll(".cd-chap-summary"), { delay: 1400 });
-        }];
-      },
-    });
-  }
-  return { scaffold, revealHeader, card, addChapter, register: (s) => window.SLIDE_LIST.push(s) };
-})();
-
 (function () {
   "use strict";
   const D = window.DECK_DATA;
@@ -65,7 +13,7 @@ window.SlideComposer = (function () {
         '<div class="cd-hero-scrim"></div>' +
         '<div class="cd-hero-block">' +
           '<div class="cd-kicker cd-enter">' + D.meta.kicker + "</div>" +
-          '<h1 class="cd-hero-title cd-enter cd-blur">NovaCloud FY26<br>ARR &amp; Cohort Audit<small class="cd-num">' + D.meta.badge + "</small></h1>" +
+          '<h1 class="cd-hero-title cd-enter cd-blur">Sevrinoxel Cloud<br>ARR &amp; Cohort Audit<small class="cd-num">' + D.meta.badge + "</small></h1>" +
           '<p class="cd-hero-sub cd-enter">2,400 Active Enterprise Accounts Across 5 Global Clouds · Separating Paid Acquisition from True Net Retention</p>' +
           '<div class="cd-hero-kpis">' +
             '<div class="cd-enter"><b class="cd-num is-accent" data-roll="79.2" data-dec="1" data-pre="$" data-suf="M">$0M</b><span>Q4 Ending Recurring ARR</span></div>' +
@@ -333,7 +281,7 @@ window.SlideComposer = (function () {
     mount: function (el) {
       el.innerHTML =
         '<h2 class="cd-finale-line cd-enter cd-blur">Paid acquisition rents scale; <em>workflow activation</em> earns enterprise compounding.</h2>' +
-        '<p class="cd-finale-sub cd-enter">NovaCloud FY2026 Synthetic Benchmark · Zero-Dependency Offline HTML Stage</p>' +
+        '<p class="cd-finale-sub cd-enter">Sevrinoxel Cloud FY2026 Synthetic Benchmark · Zero-Dependency Offline HTML Stage</p>' +
         '<div class="cd-finale-foot cd-enter cd-fade-only">Powered by CineVeritas (MIT Open-Source Skill) · Native English &amp; CJK Support</div>';
       return [
         function () { reveal(el.querySelectorAll(".cd-enter"), { delay: 380, stagger: 320 }); },

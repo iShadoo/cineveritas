@@ -1,20 +1,20 @@
-/* Fictional SaaS Executive Demo Dataset (NovaCloud FY2026) — 100% Synthetic Benchmark
+/* Fictional SaaS Executive Demo Dataset (Sevrinoxel Cloud FY2026) — 100% Synthetic Benchmark
  * License: MIT */
 window.DECK_DATA = {
   theme: "cobalt",
   meta: {
-    title: "NovaCloud FY26 ARR & Cohort Audit",
+    title: "Sevrinoxel Cloud FY26 ARR & Cohort Audit",
     badge: "FY2026",
     subtitle: "Synthetic B2B Cloud SaaS Benchmark · Billing Reconciliation, Legacy Cohort NDR & Territory Economics",
     kicker: "CINEVERITAS ENGLISH QUICKSTART · ZERO-DEPENDENCY OFFLINE STAGE",
   },
   cosmos: {
-    emblem: "NOVA",
+    emblem: "SVX",
     l1Label: "Business Units",
     l2Label: "Territories",
     leafLabel: "Active Accounts",
   },
-  defaultSource: "Source: NovaCloud Synthetic Benchmark Dataset (FY2026 audited subscription ledger & telemetry; created solely to showcase CineVeritas).",
+  defaultSource: "Source: Sevrinoxel Cloud Synthetic Benchmark Dataset (FY2026 audited subscription ledger & telemetry; created solely to showcase CineVeritas).",
   quarters: ["Q1", "Q2", "Q3", "Q4"],
   arrAll: [42.0, 51.5, 63.8, 79.2],
   arrNewLogo: [8.4, 15.2, 26.5, 42.8],

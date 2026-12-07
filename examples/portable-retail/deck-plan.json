@@ -1,0 +1,145 @@
+{
+  "meta": {
+    "title": "澄湾零售渠道预算会",
+    "subtitle": "决策简报 · 2026 年 9–11 月 · 虚构案例",
+    "lang": "zh-CN",
+    "theme": "amber"
+  },
+  "brief": {
+    "audience": "经营负责人及渠道预算会参会人",
+    "decision": "决定投流预算是否按账面销售增速调整，以及先复核哪条渠道",
+    "thesis": "三渠道账面额增长 {{gross_growth}}，扣退款后增长 {{net_growth}}。第三方平台占十一月退款金额的 {{platform_refund_share}}，应优先补齐该渠道的成本数据再评估投流回报。"
+  },
+  "sources": {
+    "sales": {
+      "path": "sales.csv",
+      "label": "澄湾零售渠道月报（虚构）",
+      "locator": "2026 年 9–11 月 · 渠道×月汇总"
+    }
+  },
+  "metrics": {
+    "sep_gross": {"source":"sales","op":"sum","field":"gross_sales","where":{"month":"2026-09"},"unit":"万元","expect":1050},
+    "oct_gross": {"source":"sales","op":"sum","field":"gross_sales","where":{"month":"2026-10"},"unit":"万元","expect":1140},
+    "nov_gross": {"source":"sales","op":"sum","field":"gross_sales","where":{"month":"2026-11"},"unit":"万元","expect":1380},
+    "sep_net": {"source":"sales","op":"sum","field":"net_sales","where":{"month":"2026-09"},"unit":"万元","expect":965},
+    "oct_net": {"source":"sales","op":"sum","field":"net_sales","where":{"month":"2026-10"},"unit":"万元","expect":1027},
+    "nov_net": {"source":"sales","op":"sum","field":"net_sales","where":{"month":"2026-11"},"unit":"万元","expect":1175},
+    "nov_refunds": {"source":"sales","op":"sum","field":"refunds","where":{"month":"2026-11"},"unit":"万元","expect":205},
+    "nov_reconciled": {"op":"difference","args":["nov_gross","nov_refunds"],"unit":"万元","expect":1175},
+    "gross_growth": {"op":"changePct","args":["nov_gross","sep_gross"],"unit":"%","decimals":1,"expect":31.4},
+    "net_growth": {"op":"changePct","args":["nov_net","sep_net"],"unit":"%","decimals":1,"expect":21.8},
+    "nov_store_gross": {"source":"sales","op":"sum","field":"gross_sales","where":{"month":"2026-11","channel":"直营门店"},"unit":"万元","expect":575},
+    "nov_mini_gross": {"source":"sales","op":"sum","field":"gross_sales","where":{"month":"2026-11","channel":"自营小程序"},"unit":"万元","expect":325},
+    "nov_platform_gross": {"source":"sales","op":"sum","field":"gross_sales","where":{"month":"2026-11","channel":"第三方平台"},"unit":"万元","expect":480},
+    "nov_store_refunds": {"source":"sales","op":"sum","field":"refunds","where":{"month":"2026-11","channel":"直营门店"},"unit":"万元","expect":36},
+    "nov_mini_refunds": {"source":"sales","op":"sum","field":"refunds","where":{"month":"2026-11","channel":"自营小程序"},"unit":"万元","expect":29},
+    "nov_platform_refunds": {"source":"sales","op":"sum","field":"refunds","where":{"month":"2026-11","channel":"第三方平台"},"unit":"万元","expect":140},
+    "nov_store_refund_rate": {"op":"share","args":["nov_store_refunds","nov_store_gross"],"unit":"%","decimals":1,"expect":6.3},
+    "nov_mini_refund_rate": {"op":"share","args":["nov_mini_refunds","nov_mini_gross"],"unit":"%","decimals":1,"expect":8.9},
+    "nov_platform_refund_rate": {"op":"share","args":["nov_platform_refunds","nov_platform_gross"],"unit":"%","decimals":1,"expect":29.2},
+    "platform_refund_share": {"op":"share","args":["nov_platform_refunds","nov_refunds"],"unit":"%","decimals":1,"expect":68.3},
+    "after_store_refunds": {"op":"difference","args":["nov_gross","nov_store_refunds"],"unit":"万元","expect":1344},
+    "after_mini_refunds": {"op":"difference","args":["after_store_refunds","nov_mini_refunds"],"unit":"万元","expect":1315},
+    "after_platform_refunds": {"op":"difference","args":["after_mini_refunds","nov_platform_refunds"],"unit":"万元","expect":1175},
+    "store_refund_delta": {"op":"difference","args":["after_store_refunds","nov_gross"],"unit":"万元","expect":-36},
+    "mini_refund_delta": {"op":"difference","args":["after_mini_refunds","after_store_refunds"],"unit":"万元","expect":-29},
+    "platform_refund_delta": {"op":"difference","args":["after_platform_refunds","after_mini_refunds"],"unit":"万元","expect":-140}
+  },
+  "slides": [
+    {
+      "id":"briefing","section":"预算决策","kind":"cover",
+      "title":"渠道预算先核第三方退款",
+      "lead":"澄湾零售 · 2026 年 9–11 月 · 虚构案例",
+      "references":["sales"],
+      "steps":[{"text":"这次预算会有两个问题。扣退款后卖了多少？哪条渠道的预算最该先复核？"}]
+    },
+    {
+      "id":"sales-trend","section":"数据与判断","claim":"comparison","layout":"split",
+      "title":"扣退款后增长 {{net_growth}}，低于账面 {{gross_growth}}",
+      "lead":"账面额和净销售额都在上升，用同一组渠道、同一窗口比较。",
+      "scope":"2026 年 9–11 月，覆盖直营门店、自营小程序和第三方平台。增幅以 9 月为基期，净销售额仅扣同月归属退款。",
+      "checks":[
+        {"left":"nov_gross","op":">","right":"sep_gross"},
+        {"left":"nov_net","op":">","right":"sep_net"},
+        {"left":"net_growth","op":"<","right":"gross_growth"}
+      ],
+      "steps":[
+        {"text":"先看两条销售曲线，三条渠道使用同一组月份。"},
+        {"text":"九至十一月，账面销售增长 {{gross_growth}}。扣掉退款后，净销售增长 {{net_growth}}。"}
+      ],
+      "blocks":[
+        {"type":"line","title":"三渠道月度销售额","unit":"万元","categories":["9 月","10 月","11 月"],
+          "series":[
+            {"name":"退款前销售额","color":"blue","values":["sep_gross","oct_gross","nov_gross"]},
+            {"name":"扣退款后净销售额","color":"accent","values":["sep_net","oct_net","nov_net"]}
+          ]},
+        {"type":"kpis","step":2,"title":"9 月 → 11 月","items":[
+          {"label":"退款前增幅","value":"{{gross_growth}}"},
+          {"label":"扣退款后增幅","value":"{{net_growth}}"}
+        ]}
+      ]
+    },
+    {
+      "id":"sales-bridge","section":"数据与判断","claim":"observation","layout":"focus",
+      "title":"11 月账面 {{nov_gross}}，扣退款后为 {{nov_net}}",
+      "lead":"拆开退款扣减，对照月报的净销售额。",
+      "scope":"2026 年 11 月三渠道合计，金额单位为万元。按同月归属退款对账，未扣营销与履约费用。",
+      "checks":[
+        {"left":"nov_reconciled","op":"==","right":"nov_net"},
+        {"left":"after_platform_refunds","op":"==","right":"nov_net"}
+      ],
+      "steps":[{"text":"十一月账面为 {{nov_gross}}。依次扣三条渠道退款，合计 {{nov_refunds}}。与月报净销售 {{nov_net}} 对平。"}],
+      "blocks":[
+        {"type":"waterfall","title":"11 月退款扣减对账","unit":"万元","items":[
+          {"label":"退款前销售","value":"nov_gross","kind":"total"},
+          {"label":"直营门店退款","value":"store_refund_delta","kind":"delta"},
+          {"label":"自营小程序退款","value":"mini_refund_delta","kind":"delta"},
+          {"label":"第三方平台退款","value":"platform_refund_delta","kind":"delta"},
+          {"label":"扣退款后净销售","value":"nov_net","kind":"total"}
+        ]}
+      ]
+    },
+    {
+      "id":"refund-priority","section":"复核顺序","claim":"comparison","layout":"split",
+      "title":"第三方平台退款率 {{nov_platform_refund_rate}}，三渠道最高",
+      "lead":"先看渠道自身退款率，再看它在全渠道退款中的份额。两者使用不同分母。",
+      "scope":"2026 年 11 月。渠道退款率＝该渠道退款额÷该渠道退款前销售额。退款份额的分母是三渠道退款总额。",
+      "checks":[
+        {"left":"nov_platform_refund_rate","op":">","right":"nov_store_refund_rate"},
+        {"left":"nov_platform_refund_rate","op":">","right":"nov_mini_refund_rate"}
+      ],
+      "steps":[
+        {"text":"按各渠道自己的账面销售额计算，第三方平台的退款率最高，为 {{nov_platform_refund_rate}}。"},
+        {"text":"换成全渠道退款作分母，第三方平台占了 {{platform_refund_share}}。预算核验从这里开始。"}
+      ],
+      "blocks":[
+        {"type":"rank","title":"各渠道自身退款率","unit":"%","decimals":1,"items":[
+          {"label":"直营门店","value":"nov_store_refund_rate"},
+          {"label":"自营小程序","value":"nov_mini_refund_rate"},
+          {"label":"第三方平台","value":"nov_platform_refund_rate","color":"accent"}
+        ]},
+        {"type":"kpis","step":2,"title":"换成三渠道退款合计为分母","items":[
+          {"label":"第三方平台退款","value":"{{nov_platform_refunds}}"},
+          {"label":"占三渠道总退款","value":"{{platform_refund_share}}"}
+        ]}
+      ]
+    },
+    {
+      "id":"budget-action","section":"复核顺序","kind":"closing","claim":"hypothesis","layout":"focus",
+      "title":"第三方平台投流回报",
+      "lead":"现有月报有销售额和退款。判断投流回报需要费用与订单归因。",
+      "scope":"月报缺少投流花费、佣金、履约成本和毛利。",
+      "references":["sales"],
+      "steps":[
+        {"text":"月报只能确定退款复核顺序。要判断投流回报，先把费用和渠道订单匹配起来。"},
+        {"text":"预算会前，由渠道和财务联合交付一张净贡献对账表。用同一口径复核后，再决定是否追加预算。"}
+      ],
+      "blocks":[
+        {"type":"cards","title":"先补同口径记录","items":[{"title":"渠道订单与费用","text":"补采订单归因、投流花费、佣金、履约成本及订单毛利；按相同渠道和月份归集。"}]},
+        {"type":"actions","step":2,"title":"交付后再审预算","items":[
+          {"title":"第三方平台净贡献对账","owner":"渠道负责人、财务伙伴","due":"下次预算会前","acceptance":"同一归因窗对齐退款后的销售、毛利和投流费用，列出订单未匹配的差额，明确预算是否可比。"}
+        ]}
+      ]
+    }
+  ]
+}

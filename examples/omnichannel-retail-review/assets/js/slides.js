@@ -1,57 +1,5 @@
-/* 星澜零售 2026 全渠道经营复盘 · 开源版 Skill 全量组件验证场景脚本（18 页 / 45 步） */
+/* 栖尺零售 2026 全渠道经营复盘 · 开源版 Skill 全量组件验证场景脚本（18 页 / 45 步） */
 if (!window.__CD_LANG_EN) {
-window.SLIDE_LIST = window.SLIDE_LIST || [];
-window.SlideComposer = (function () {
-  "use strict";
-  function scaffold(container, spec) {
-    const fallbackSrc = (window.DECK_DATA && window.DECK_DATA.defaultSource) || "";
-    const canvasCls = "cd-canvas" + (spec.split ? " is-split" : "") + (spec.compact ? " is-compact" : "");
-    container.innerHTML =
-      '<header class="cd-header">' +
-      (spec.kicker ? '<div class="cd-kicker cd-enter">' + spec.kicker + "</div>" : "") +
-      '<h2 class="cd-title cd-enter cd-blur">' + spec.title + "</h2>" +
-      (spec.lead ? '<p class="cd-lead cd-enter">' + spec.lead + "</p>" : "") +
-      '</header><div class="' + canvasCls + '"></div>' +
-      '<footer class="cd-footnote cd-enter cd-fade-only">' + (spec.source || fallbackSrc) + "</footer>";
-    return container.querySelector(".cd-canvas");
-  }
-  function revealHeader(container) {
-    Animator.reveal(container.querySelectorAll(".cd-header .cd-enter"), { stagger: 120 });
-    Animator.reveal(container.querySelectorAll(".cd-footnote"), { delay: 600 });
-  }
-  function card(heading, caption, widthPx) {
-    const box = Animator.make(
-      "div",
-      "cd-panel cd-enter",
-      '<h3 class="cd-panel-heading">' + heading + '</h3><div class="cd-panel-slot"></div>' +
-      (caption ? '<p class="cd-panel-caption">' + caption + "</p>" : "")
-    );
-    if (widthPx) box.style.width = widthPx + "px";
-    box.bodySlot = box.querySelector(".cd-panel-slot");
-    return box;
-  }
-  function addChapter(spec) {
-    window.SLIDE_LIST.push({
-      id: spec.id, section: spec.section, label: "", backdrop: "chapter", beam: true, className: "is-chapter", holds: [5200],
-      mount: function (container) {
-        container.innerHTML =
-          '<div class="cd-chap-num cd-enter cd-from-left">' + spec.num + '</div><i class="cd-chap-bar"></i>' +
-          '<h2 class="cd-chap-heading cd-enter cd-blur">' + spec.title + "</h2>" +
-          '<div class="cd-chap-metrics cd-enter">' + spec.metricsHtml + "</div>" +
-          '<p class="cd-chap-summary cd-enter">' + spec.summary + "</p>";
-        return [function () {
-          Animator.reveal(container.querySelectorAll(".cd-chap-num"), { delay: 300 });
-          Animator.after(300, function () { container.querySelector(".cd-chap-bar").classList.add("is-visible"); });
-          Animator.reveal(container.querySelectorAll(".cd-chap-heading"), { delay: 540 });
-          Animator.reveal(container.querySelectorAll(".cd-chap-metrics"), { delay: 1000 });
-          Animator.reveal(container.querySelectorAll(".cd-chap-summary"), { delay: 1380 });
-        }];
-      },
-    });
-  }
-  return { scaffold, revealHeader, card, addChapter, register: (s) => window.SLIDE_LIST.push(s) };
-})();
-
 (function () {
   "use strict";
   const D = window.DECK_DATA, X = window.DECK_EXTRA;
@@ -91,7 +39,7 @@ window.SlideComposer = (function () {
     if (window.__mountLangToggle) window.__mountLangToggle(bar, false);
   }
 
-  /* ====================================================== 01. 序幕：星澜全渠道业务星轨 */
+  /* ====================================================== 01. 序幕：栖尺全渠道业务星轨 */
   SlideComposer.register({
     id: "home", section: "首页", label: "全渠道星轨", backdrop: "home", holds: [9500, 8000, 8000, 6500],
     mount: function (el) {
@@ -769,7 +717,7 @@ window.SlideComposer = (function () {
       el.innerHTML =
         '<h2 class="cd-finale-line cd-enter cd-blur">开店与补贴只能借来热闹，<em>同店复购与净毛利</em>才是真本事。</h2>' +
         '<p class="cd-finale-sub cd-enter">挤掉战报水分，守住黑卡家庭，压平履约长尾——让每一家存量门店重回健康内生增长。</p>' +
-        '<div class="cd-finale-foot cd-enter cd-fade-only">星澜零售 FY2026 虚构测试集 · Powered by CineVeritas · 真影 (MIT Open-Source Skill)</div>';
+        '<div class="cd-finale-foot cd-enter cd-fade-only">栖尺零售 FY2026 虚构测试集 · Powered by CineVeritas · 真影 (MIT Open-Source Skill)</div>';
       return [
         function () { reveal(el.querySelectorAll(".cd-enter"), { delay: 380, stagger: 320 }); },
       ];
