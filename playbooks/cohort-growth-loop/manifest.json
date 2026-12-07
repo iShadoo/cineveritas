@@ -1,0 +1,35 @@
+{
+  "id": "cohort-growth-loop",
+  "title": "Product Growth, Funnel & Cohort Retention",
+  "titleZh": "产品增长留存与商业化漏斗复盘",
+  "archetype": "product-growth-review",
+  "summary": "Growth and commercialization review: North-Star metric decomposition, multi-stage activation-to-monetization funnel, fixed acquisition cohort retention curves, and A/B experiment lift verification.",
+  "recommendedStyle": "cinematic",
+  "surfaces": ["dark", "paper"],
+  "slideRange": [7, 15],
+  "requiredBlocks": [["particles", "waterfall"], "line", ["bar", "rank"]],
+  "recommendedOperators": ["where", "share", "percentile", "groupBy"],
+  "requireComparisonCheck": true,
+  "beats": [
+    {
+      "act": "01",
+      "name": "North-Star Health & Active Definition",
+      "goal": "Separate genuine value-realized active users from top-of-funnel paid-traffic vanity spikes."
+    },
+    {
+      "act": "02",
+      "name": "Activation-to-Monetization Funnel Drop-Off",
+      "goal": "Pinpoint the steepest conversion cliff across onboarding, habit loop, and paid conversion."
+    },
+    {
+      "act": "03",
+      "name": "Cohort Retention Flattening vs. Decay",
+      "goal": "Compare early vs. recent acquisition cohorts at D7/D30/M3 to verify whether product iterations lifted the asymptote."
+    },
+    {
+      "act": "04",
+      "name": "Experiment Bets & Next-Sprint Roadmap",
+      "goal": "Rank validated growth levers and commit engineering capacity to highest-elasticity bottlenecks."
+    }
+  ]
+}

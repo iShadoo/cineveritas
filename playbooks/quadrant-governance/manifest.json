@@ -1,0 +1,40 @@
+{
+  "id": "quadrant-governance",
+  "title": "Quadrant Governance & Interactive Verification Ledger",
+  "titleZh": "浅底咨询治理级四象限诊断书 + 现场交互查账台",
+  "archetype": "differentiated-governance",
+  "summary": "Dark-bookend + editorial-paper governance playbook: disarm resistance, clean dual denominators, bridge entities to real workstreams, classify People/Projects/Teams into 2x2 action quadrants with audio-synced spotlighting, propose A/B/C stepping-stone options, and embed cross-filtering drill-down CSV verification consoles.",
+  "recommendedStyle": "cinematic",
+  "surfaces": ["dark", "paper"],
+  "slideRange": [9, 16],
+  "requiredBlocks": ["bridge", "quadrant", "options", "ledger"],
+  "recommendedOperators": ["where", "share", "percentile", "groupBy"],
+  "requireComparisonCheck": true,
+  "beats": [
+    {
+      "act": "01",
+      "name": "Consensus Affirmation & Three Deep-Water Hurdles",
+      "goal": "Affirm early phase breakthroughs first to disarm defensive pushback, then frame why one-dimensional summary tables fail across diverse roles, legacy platforms, and unmapped workstreams."
+    },
+    {
+      "act": "02",
+      "name": "Dual Denominator Hygiene, Semantic Bridge & Persona Proof",
+      "goal": "Clean both entity denominators (roles & active core assets), expose the missing middle semantic bridge (Organization <-> Workstream <-> Asset), and prove with concrete micro-cases why single metrics misjudge contributors."
+    },
+    {
+      "act": "03",
+      "name": "Three Orthogonal 2x2 Action Quadrants",
+      "goal": "Map People (Output x Tool Depth), Projects/Assets (Intensity x Collaboration Balance), and Organizational Units (Momentum x Process Maturity) into 2x2 scatter-plus-prescription grids where every cell drives a distinct management action."
+    },
+    {
+      "act": "04",
+      "name": "Routine Governance Loop & A/B/C Stepping-Stone Options",
+      "goal": "Replace one-off campaign rankings with an automated platform-plus-owner loop, offer A/B/C modular execution tiers, and close the main arc with 3 concrete alignment questions."
+    },
+    {
+      "act": "05",
+      "name": "Embedded Drill-Down Verification & CSV Dispatch Consoles",
+      "goal": "Provide in-deck interactive unit and individual consoles with instant filtering, unit-to-person row drill-down, and one-click CSV verification sheet export."
+    }
+  ]
+}

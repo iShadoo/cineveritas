@@ -1,0 +1,40 @@
+{
+  "id": "panoramic-searchlight",
+  "title": "Panoramic Searchlight Audit",
+  "titleZh": "暗色电影级全景探照灯审计",
+  "archetype": "org-wide-audit",
+  "summary": "Dark-stage documentary briefing for organization-wide or network-wide baseline audits: 3D hierarchy galaxy, gross-to-net waterfall decontamination, fixed-cohort trend truth, Pareto particle clouds, Lorenz concentration, and multi-lens unit rankings.",
+  "recommendedStyle": "cinematic",
+  "surfaces": ["dark"],
+  "slideRange": [10, 33],
+  "requiredBlocks": ["waterfall", ["particles", "line"], ["bar", "rank"]],
+  "recommendedOperators": ["where", "percentile", "topShare", "share", "groupBy"],
+  "requireComparisonCheck": true,
+  "beats": [
+    {
+      "act": "01",
+      "name": "Panoramic Hierarchy & Decontamination",
+      "goal": "Orient the audience with the full entity galaxy, strip out non-commercial/bot noise via waterfall cuts, and inoculate scope calibers and redlines upfront."
+    },
+    {
+      "act": "02",
+      "name": "Trend Truth & Fixed-Cohort Verification",
+      "goal": "Separate seasonal/expansion volume inflation from genuine structural gains by locking a continuous fixed cohort."
+    },
+    {
+      "act": "03",
+      "name": "Sparsity & Pareto Concentration",
+      "goal": "Make extreme skew visceral through funnel survival, Marimekko headcount-to-value remap, and Lorenz diagonal curves."
+    },
+    {
+      "act": "04",
+      "name": "Multi-Lens Cross-Examination",
+      "goal": "Morph across 3–4 orthogonal yardsticks on the same coordinate axis (mean vs P50 tick, coverage thresholds, explicit null bottoming)."
+    },
+    {
+      "act": "05",
+      "name": "Governance Sign-Off Roadmap",
+      "goal": "Transition from v0.1 observational searchlight to v0.2 full-cost / business-mapped accountability."
+    }
+  ]
+}

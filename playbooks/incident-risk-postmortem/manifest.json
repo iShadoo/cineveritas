@@ -1,0 +1,35 @@
+{
+  "id": "incident-risk-postmortem",
+  "title": "Blameless Incident & Risk Defense Postmortem",
+  "titleZh": "重大故障与风控安全攻防复盘",
+  "archetype": "reliability-security-postmortem",
+  "summary": "High-trust reliability, security, or risk-control postmortem: exact blast-radius quantification, minute-by-minute detection-to-mitigation timeline, Swiss-cheese defense-layer breach bridge, and owned P0/P1 structural remediations.",
+  "recommendedStyle": "operations",
+  "surfaces": ["dark", "paper"],
+  "slideRange": [6, 14],
+  "requiredBlocks": ["line", "bridge", ["actions", "roadmap"]],
+  "recommendedOperators": ["where", "share", "max", "percentile"],
+  "requireComparisonCheck": true,
+  "beats": [
+    {
+      "act": "01",
+      "name": "Blast Radius & Blameless Charter",
+      "goal": "Quantify exact customer/SLO/financial impact, separate unaffected traffic, and affirm blameless systemic root-cause focus."
+    },
+    {
+      "act": "02",
+      "name": "Detection-to-Recovery Telemetry Timeline",
+      "goal": "Trace latency/error/attack rate across T0 trigger, alert lag, mitigation switch, and full tail recovery."
+    },
+    {
+      "act": "03",
+      "name": "Defense-in-Depth Breach Chain",
+      "goal": "Show why canary, circuit-breaker, or rule-gate layers failed simultaneously using a multi-node causal bridge."
+    },
+    {
+      "act": "04",
+      "name": "Hardened Guardrails & Verification Dates",
+      "goal": "Lock P0 immediate containment and P1 architectural immunity with explicit owners, due dates, and automated acceptance tests."
+    }
+  ]
+}
