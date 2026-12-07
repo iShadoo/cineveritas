@@ -231,7 +231,7 @@ cineveritas create-playbook hospital-drg-audit --title "医院科室 DRG 绩效�
       </p>
     </td>
     <td width="50%" valign="top">
-      <a href="./examples/quadrant-governance">
+      <a href="https://ishadoo.github.io/cineveritas/examples/quadrant-governance/">
         <img src="./assets/previews/quadrant-showcase.jpg" alt="星云数科 2x2 四象限治理与跨表下钻 CSV 查账台" width="100%" />
       </a>
       <h4>04 · 星云数科 AI-Native 产研协同与四象限治理洞察（本地可编译样板）</h4>
@@ -240,11 +240,13 @@ cineveritas create-playbook hospital-drg-audit --title "医院科室 DRG 绩效�
       <p>
         <code>cineveritas build --plan examples/quadrant-governance/deck-plan.json --out ./preview/qg --overwrite</code><br/>
         <a href="./examples/quadrant-governance">查看声明式源码与合成数据集</a> &nbsp;|&nbsp;
-        <a href="https://ishadoo.github.io/cineveritas/?lang=zh"><b>👉 打开在线展厅总站</b></a>
+        <a href="https://ishadoo.github.io/cineveritas/examples/quadrant-governance/"><b>▶ 在线启动演示</b></a>
       </p>
     </td>
   </tr>
 </table>
+
+> 🌌 另有在线演示：**[岚衡物流 · 3D 履约星系](https://ishadoo.github.io/cineveritas/examples/galaxy-logistics/)**，由 [`examples/galaxy-logistics`](./examples/galaxy-logistics) 直接编译（每个光点对应一票虚构货件）。
 
 > **虚构数据合规声明**：`examples/` 中的绎衡矩阵（Kintavrel AI）、栖尺零售（Arelquay Retail）、Sevrinoxel Cloud、星云数科（NebulaTech）等全部案例均为 **随机合成的虚构测试数据集**，仅用于展示开源编译器能力，不对应任何真实机构、个人或品牌，如有雷同纯属巧合。
 

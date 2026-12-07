@@ -18,6 +18,8 @@ PUBLIC_FILES = (
     "assets/previews/retail-showcase-en.jpg",
     "assets/previews/retail-showcase.jpg",
     "assets/previews/saas-showcase.jpg",
+    "assets/previews/quadrant-showcase.jpg",
+    "assets/previews/logistics-galaxy.jpg",
 )
 DECK_FILES = (
     "index.html",
@@ -45,6 +47,20 @@ LOGISTICS_FILES = DECK_FILES + (
     "assets/js/vendor/three.min.js",
     "assets/js/vendor/three-LICENSE.txt",
 )
+GOVERNANCE_DEMO = "examples/quadrant-governance"
+GOVERNANCE_SOURCES = {
+    "units": "l3_units.csv",
+    "roles": "role_composition.csv",
+    "repo_clean": "repo_cleaning.csv",
+    "employees": "employees.csv",
+    "repos": "repos.csv",
+}
+GOVERNANCE_FILES = DECK_FILES + ("LICENSE",)
+# Compiled demos: (directory, approved source files, approved brand SVG or None, files to publish)
+COMPILED_DEMOS = (
+    (LOGISTICS_DEMO, LOGISTICS_SOURCES, "logo.svg", LOGISTICS_FILES),
+    (GOVERNANCE_DEMO, GOVERNANCE_SOURCES, None, GOVERNANCE_FILES),
+)
 
 
 def approved_file(root, relative):
@@ -58,22 +74,24 @@ def approved_file(root, relative):
     return path
 
 
-def build_logistics(root, output):
-    plan = approved_file(root, f"{LOGISTICS_DEMO}/deck-plan.json")
-    for name in LOGISTICS_SOURCES.values():
-        approved_file(root, f"{LOGISTICS_DEMO}/{name}")
-    approved_file(root, f"{LOGISTICS_DEMO}/logo.svg")
+def build_compiled_demo(root, demo, sources, brand, output):
+    plan = approved_file(root, f"{demo}/deck-plan.json")
+    for name in sources.values():
+        approved_file(root, f"{demo}/{name}")
+    if brand:
+        approved_file(root, f"{demo}/{brand}")
     spec = json.loads(plan.read_text(encoding="utf-8"))
     try:
         source_paths = {name: source["path"] for name, source in spec["sources"].items()}
-        brand_path = spec["galaxy"]["brand"]["path"]
+        brand_path = spec["galaxy"]["brand"]["path"] if brand else None
     except (KeyError, AttributeError, TypeError) as exc:
-        raise ValueError("The Pages logistics plan must use the approved CSV and SVG") from exc
-    if source_paths != LOGISTICS_SOURCES or brand_path != "logo.svg":
-        raise ValueError("The Pages logistics plan must use the approved CSV and SVG")
+        raise ValueError(f"The Pages plan for {demo} must use the approved CSV and SVG") from exc
+    if source_paths != sources or brand_path != brand:
+        raise ValueError(f"The Pages plan for {demo} must use the approved CSV and SVG")
 
     builder = approved_file(root, "scripts/build_deck.py")
     subprocess.run([sys.executable, "-B", str(builder), "--plan", str(plan), "--out", str(output)], check=True)
+
 
 
 def stage_pages(root, output):
@@ -93,12 +111,13 @@ def stage_pages(root, output):
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".cineveritas-pages-", dir=output.parent) as scratch:
         work = Path(scratch).resolve()
-        generated = work / "logistics"
-        build_logistics(root, generated)
-        for name in LOGISTICS_FILES:
-            manifest[f"{LOGISTICS_DEMO}/{name}"] = approved_file(generated, name)
-        if manifest[f"{LOGISTICS_DEMO}/LICENSE"].read_bytes() != manifest["LICENSE"].read_bytes():
-            raise ValueError("The generated logistics LICENSE must match the repository LICENSE")
+        for demo, sources, brand, files in COMPILED_DEMOS:
+            generated = work / Path(demo).name
+            build_compiled_demo(root, demo, sources, brand, generated)
+            for name in files:
+                manifest[f"{demo}/{name}"] = approved_file(generated, name)
+            if manifest[f"{demo}/LICENSE"].read_bytes() != manifest["LICENSE"].read_bytes():
+                raise ValueError(f"The generated {demo} LICENSE must match the repository LICENSE")
 
         site = work / "site"
         for relative, source in manifest.items():

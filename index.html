@@ -15,6 +15,7 @@
     --violet: #a794ff;
     --emerald: #2dd48f;
     --cobalt: #4ba3ff;
+    --amber: #f7b249;
   }
   * { box-sizing: border-box; }
   body {
@@ -148,6 +149,9 @@
   .card.violet:hover { border-color: rgba(167, 148, 255, 0.55); }
   .card.emerald:hover { border-color: rgba(45, 212, 143, 0.55); }
   .card.cobalt:hover { border-color: rgba(75, 163, 255, 0.55); }
+  .card.amber:hover { border-color: rgba(247, 178, 73, 0.55); }
+  .amber .badge { background: rgba(247, 178, 73, 0.14); color: var(--amber); border: 1px solid rgba(247, 178, 73, 0.35); }
+  .amber .btn { background: var(--amber); color: #1a1004; }
   .thumb {
     width: 100%;
     border-radius: 10px;
@@ -222,6 +226,7 @@
   [data-lang] { display: none; }
   html[data-ui="en"] [data-lang="en"] { display: revert; }
   html[data-ui="zh"] [data-lang="zh"] { display: revert; }
+  html[data-ui="en"] [data-lang="zh"], html[data-ui="zh"] [data-lang="en"] { display: none !important; }
 </style>
 </head>
 <body>
@@ -319,6 +324,46 @@
         <a class="btn" href="./examples/omnichannel-retail-review/index.html?lang=en" data-lang="en">▶ Launch Retail CFO Flagship (EN)</a>
         <a class="btn" href="./examples/omnichannel-retail-review/index.html" data-lang="zh">▶ 启动全渠道零售旗舰案例</a>
       </article>
+
+      <article class="card amber">
+        <a href="./examples/quadrant-governance/index.html"><img class="thumb" src="./assets/previews/quadrant-showcase.jpg" alt="NebulaTech 2x2 Quadrant Governance &amp; Drill-Down CSV Ledger"></a>
+        <span class="badge" data-lang="en">COMPILED 03 · QUADRANT GOVERNANCE (Chinese UI)</span>
+        <span class="badge" data-lang="zh">编译案例 03 · 四象限治理与下钻查账</span>
+        <h2 data-lang="en">NebulaTech 2×2 Quadrant Governance &amp; Verification Ledger</h2>
+        <h2 data-lang="zh">星云数科 AI-Native 产研洞察与四象限治理</h2>
+        <p data-lang="en">Compiled straight from <code>deck-plan.json</code> + synthetic CSVs: decontamination waterfall, unit / repo / people 2×2 quadrants, and an offline drill-down ledger with CSV export. Unreferenced columns are stripped at build time.</p>
+        <p data-lang="zh">由 <code>deck-plan.json</code> 与虚构 CSV 直接编译：去噪瀑布、部门 / 仓库 / 人员三张四象限，以及可离线下钻、导出 CSV 的查账台；未声明字段在编译期剥离。</p>
+        <ul class="meta-list" data-lang="en">
+          <li>• <strong>Scale:</strong> 13 Slides · 41 Recomputed Metrics</li>
+          <li>• <strong>Data:</strong> 18 units · 480 repos · 400 synthetic people</li>
+        </ul>
+        <ul class="meta-list" data-lang="zh">
+          <li>• <strong>规模：</strong>13 页 · 41 个重算指标</li>
+          <li>• <strong>数据：</strong>18 个部门 · 480 个仓库 · 400 名虚构人员</li>
+        </ul>
+        <a class="btn" href="./examples/quadrant-governance/index.html" data-lang="en">▶ Launch Quadrant Governance Deck</a>
+        <a class="btn" href="./examples/quadrant-governance/index.html" data-lang="zh">▶ 启动四象限治理案例</a>
+      </article>
+
+      <article class="card cobalt">
+        <a href="./examples/galaxy-logistics/index.html"><img class="thumb" src="./assets/previews/logistics-galaxy.jpg" alt="Lanheng Logistics 3D Fulfillment Galaxy"></a>
+        <span class="badge" data-lang="en">COMPILED 04 · 3D DATA GALAXY (Chinese UI)</span>
+        <span class="badge" data-lang="zh">编译案例 04 · 3D 数据星系</span>
+        <h2 data-lang="en">Lanheng Logistics Weekly Fulfillment Galaxy</h2>
+        <h2 data-lang="zh">岚衡物流 · 履约周报星系</h2>
+        <p data-lang="en">Region → hub → service hierarchy rendered as a 3D galaxy where every particle is one signed parcel, with a swappable local SVG brand mark and WebGL-free fallback.</p>
+        <p data-lang="zh">区域 → 分拨 → 服务类型三级层级渲染为 3D 星系，每个光点对应一票已签收货件；支持替换本地 SVG 徽标，关闭 WebGL 时自动降级为平面。</p>
+        <ul class="meta-list" data-lang="en">
+          <li>• <strong>Scale:</strong> 6 Slides · 67 Recomputed Metrics</li>
+          <li>• <strong>Data:</strong> 3 regions · 6 hubs · 1,195 synthetic parcels</li>
+        </ul>
+        <ul class="meta-list" data-lang="zh">
+          <li>• <strong>规模：</strong>6 页 · 67 个重算指标</li>
+          <li>• <strong>数据：</strong>3 个区域 · 6 个分拨 · 1,195 票虚构货件</li>
+        </ul>
+        <a class="btn" href="./examples/galaxy-logistics/index.html" data-lang="en">▶ Launch Logistics Galaxy Deck</a>
+        <a class="btn" href="./examples/galaxy-logistics/index.html" data-lang="zh">▶ 启动物流星系案例</a>
+      </article>
     </div>
 
     <div class="pillars">
@@ -349,8 +394,8 @@
     </div>
 
     <footer>
-      <span data-lang="en">Synthetic Data Disclaimer: Sevrinoxel Cloud, Kintavrel AI, and Arelquay Retail are 100% synthetic benchmarks created solely to showcase CineVeritas.</span>
-      <span data-lang="zh">数据合规声明：Sevrinoxel Cloud、绎衡矩阵（Kintavrel AI）与栖尺零售（Arelquay Retail）均为 100% 随机合成的虚构测试数据集，如有雷同纯属巧合。</span>
+      <span data-lang="en">Synthetic Data Disclaimer: Sevrinoxel Cloud, Kintavrel AI, Arelquay Retail, NebulaTech and Lanheng Logistics are fully synthetic benchmarks created solely to showcase CineVeritas. Any resemblance to real organizations or people is coincidental.</span>
+      <span data-lang="zh">数据合规声明：Sevrinoxel Cloud、绎衡矩阵（Kintavrel AI）、栖尺零售（Arelquay Retail）、星云数科与岚衡物流均为随机合成的虚构测试数据集，不对应任何真实机构或个人，如有雷同纯属巧合。</span>
       <span>CineVeritas · MIT License</span>
     </footer>
   </div>
