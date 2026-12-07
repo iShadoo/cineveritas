@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [3.0.0] - Beta
+
+### Added
+- Declarative `deck-plan.json` compiler (`scripts/build_deck.py`) with source-recomputed metrics and `tools/evidence.json` proof ledger.
+- Unified `cineveritas` CLI: `playbooks`, `inspect`, `lint`, `build`, `voice`, `audit`, `create-playbook`.
+- Six Playbook Packs (`panoramic-searchlight`, `quadrant-governance`, `fpa-variance-bridge`, `cohort-growth-loop`, `incident-risk-postmortem`, `strategy-option-memo`) and domain adapters.
+- Interactive `ledger` blocks with drill-down, filters and offline CSV export; non-referenced columns are stripped at compile time.
+- 3D data galaxy (bundled Three.js r147), six report styles, dark/paper surfaces.
+- Voiceover pipeline with `auto` / `macos` / `edge` / `openai` backends and inline voice packs.
+- Unit tests, headless Chrome playback test, GitHub Pages staging.
+- `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates, `.gitattributes`.
+
+### Changed
+- Voice backend now defaults to `auto` (local `say` or installed `edge-tts`; remote OpenAI is never auto-selected).
+- Development status set to Beta; marketing claims toned down.
+- `quadrant-governance` sample data renamed to clearly fictional identifiers.
+
+### Known limitations
+- Runtime assets are read from the source checkout: install with `pip install -e .` or run `python3 scripts/cineveritas_cli.py`. Plain wheel installs are not supported yet.
+
+## [1.0.0]
+
+- Initial open-source release: cinematic runtime, scaffolder, timeline builder, deck auditor and three showcase decks.
