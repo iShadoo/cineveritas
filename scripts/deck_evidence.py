@@ -557,6 +557,8 @@ def resolve_metrics(plan: dict, plan_dir: Path) -> dict:
             raw_path = source.get("path")
             if not isinstance(raw_path, str) or not raw_path or Path(raw_path).is_absolute():
                 raise ValueError(f"source {source_id!r} requires a local path relative to the plan")
+            if not (plan_dir / raw_path).resolve().is_relative_to(Path(plan_dir).resolve()):
+                raise ValueError(f"source {source_id!r} path must stay inside the plan directory (no '..' escapes or outbound symlinks)")
             try:
                 source_rows[source_id] = read_source(plan_dir / raw_path, source)
             except (OSError, UnicodeError, csv.Error, ValueError) as error:

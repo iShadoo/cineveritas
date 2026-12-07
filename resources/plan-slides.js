@@ -1330,9 +1330,15 @@
       expBtn.type = "button";
       expBtn.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        const header = block.columns.map((c) => '"' + String(c.label).replace(/"/g, '""') + '"').join(",");
+        // Quote every cell and neutralize spreadsheet formula injection (=, +, @, tab/CR, or "-" not followed by a number).
+        const csvCell = (value) => {
+          let s = String(value ?? "");
+          if (/^[=+@\t\r]/.test(s) || /^-(?![\d.])/.test(s)) s = "'" + s;
+          return '"' + s.replace(/"/g, '""') + '"';
+        };
+        const header = block.columns.map((c) => csvCell(c.label)).join(",");
         const lines = currentFiltered.map((row) =>
-          block.columns.map((c) => '"' + String(row[c.field] ?? "").replace(/"/g, '""') + '"').join(",")
+          block.columns.map((c) => csvCell(row[c.field])).join(",")
         );
         const csvContent = "\uFEFF" + [header, ...lines].join("\r\n");
         const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });

@@ -21,6 +21,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - Development status set to Beta; marketing claims toned down.
 - `quadrant-governance` sample data renamed to clearly fictional identifiers.
 
+### Security
+- Data source and brand SVG paths must stay inside the plan directory (no `..` escapes or outbound symlinks).
+- Ledger CSV export neutralizes spreadsheet formula injection.
+
 ### Known limitations
 - Runtime assets are read from the source checkout: install with `pip install -e .` or run `python3 scripts/cineveritas_cli.py`. Plain wheel installs are not supported yet.
 
