@@ -260,7 +260,7 @@ cineveritas create-playbook hospital-drg-audit --title "医院科室 DRG 绩效�
 | **纯标准库确定性证据引擎 (`deck_evidence.py`)** | 零第三方依赖实时复算分位数 `percentile`（P50/P90）、头部集中度 `topShare`、条件子集占比 `subsetShare`、量价结构归因 `pvmVolume` / `pvmPrice`、`groupBy` + `having` 固定队列、`allowNull` 缺失置底及编译期 `checks` / `expect` 断言。 |
 | **四象限咨询治理与离线查账台 (`deck_governance.py` + `plan-slides.js`)** | 原生支持分段阈值锚定的 `2×2` `quadrant` 散点气泡+管理处方卡、`bridge` 演进与三层语义映射桥、`options` A/B/C 推进阶梯、深浅混排底色（`surface: "dark" \| "paper"`）、音画同步区块聚光灯（`spotlight`），以及编译期白名单脱敏、跨页点击下钻与导出 UTF-8 BOM `.CSV` 的嵌入式 `ledger` 查账台。 |
 | **高管叙事图表与 3D 数据星系 (`PlotKit` + `data-galaxy.js`)** | 单调样条防撞尾标折线与 45° 洛伦兹线、负向红斜纹瀑布图、多标尺原位变形柱图与洗牌榜、TypedArray 粒子漏斗与 Marimekko 重排、3D 透视叶序力弛豫星系盘与 Three.js 品牌立体徽标（参见[数据星系说明](references/data-galaxy.md)与[虚构物流示例](examples/galaxy-logistics)）。 |
-| **手工编排底层工具链 (`init_deck.py` + `audit_deck.py`)** | 除声明式 `deck-plan.json` 编译外，亦保留 `scripts/init_deck.py` 供前端开发者直接手写 `slides.js` 定制极致自由舞台，统一共享 `audit_deck.py` 零跨域与无头浏览器回放门禁。 |
+| **手工编排底层工具链 (`init_deck.py` + `audit_deck.py`)** | 除声明式 `deck-plan.json` 编译外，亦保留 `scripts/init_deck.py`（`--lang zh-CN` / `en`）供前端开发者直接手写 `slides.js` 定制极致自由舞台，统一共享 `audit_deck.py` 零跨域与无头浏览器回放门禁。 |
 
 ---
 
