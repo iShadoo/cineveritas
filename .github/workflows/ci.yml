@@ -10,6 +10,25 @@ permissions:
   contents: read
 
 jobs:
+  unit-tests:
+    name: Unit tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests
+        run: python3 -B -m unittest discover -s tests
+
   audit-and-verify:
     name: Zero-CORS, Syntax & Headless Deck Audit
     runs-on: ubuntu-latest
@@ -58,7 +77,7 @@ jobs:
             if [ -f "${deck}index.html" ]; then
               found=$((found + 1))
               echo ">>> Auditing ${deck}"
-              python3 scripts/audit_deck.py --root "${deck}"
+              python3 scripts/audit_deck.py --root "${deck}" --require-license
             fi
           done
           if [ "$found" -eq 0 ]; then
@@ -66,85 +85,19 @@ jobs:
             exit 1
           fi
 
-      - name: Headless VM execution smoke test on all example decks
+      - name: Verify Playbook Pack registry
+        run: python3 -B scripts/cineveritas_cli.py playbooks
+
+      - name: Build and verify evidence-backed examples
+        run: python3 -B -m unittest discover -s tests
+
+      - name: Check generated showcase files
+        run: python3 -B scripts/rebuild_showcases.py --check
+
+      - name: Verify offline playback in Chrome
         run: |
-          node - <<'JS'
-          const fs = require("fs");
-          const path = require("path");
-          const vm = require("vm");
-
-          class Element {
-            constructor(tag) {
-              this.tagName = String(tag || "div").toUpperCase();
-              this.id = ""; this.className = ""; this.innerHTML = ""; this.textContent = "";
-              this.style = { setProperty(){}, removeProperty(){} };
-              this.attributes = {}; this.children = [];
-              this.firstChild = { textContent: "", style: {} };
-              this.classList = { add(){}, remove(){}, toggle(){}, contains(){ return false; } };
-            }
-            setAttribute(k, v) { this.attributes[k] = String(v); }
-            getAttribute(k) { return this.attributes[k] || ""; }
-            appendChild(c) { this.children.push(c); return c; }
-            addEventListener(){}
-            removeEventListener(){}
-            getBoundingClientRect(){ return { left:0, top:0, width:1920, height:1080 }; }
-            getContext(){
-              return {
-                setTransform(){}, clearRect(){}, beginPath(){}, arc(){}, fill(){}, stroke(){},
-                fillRect(){}, moveTo(){}, lineTo(){}, save(){}, restore(){}, translate(){},
-                scale(){}, fillText(){}, measureText(){ return { width: 42 }; },
-                createRadialGradient(){ return { addColorStop(){} }; },
-                createLinearGradient(){ return { addColorStop(){} }; }
-              };
-            }
-            querySelector() { return new Element("div"); }
-            querySelectorAll() { return Array.from({ length: 8 }, () => new Element("div")); }
-          }
-
-          for (const entry of fs.readdirSync("examples", { withFileTypes: true })) {
-            if (!entry.isDirectory()) continue;
-            const dir = path.join("examples", entry.name);
-            if (!fs.existsSync(path.join(dir, "index.html"))) continue;
-
-            const ctx = {
-              console, Math, Number, String, Array, Object, Float32Array, Uint8Array, Promise, URLSearchParams, Element,
-              innerWidth: 1920, innerHeight: 1080, devicePixelRatio: 2,
-              location: { search: "?manual=1", pathname: "/index.html", hash: "" },
-              performance: { now: () => 1000 },
-              requestAnimationFrame: () => {},
-              setTimeout: () => 1, clearTimeout: () => {},
-              setInterval: () => 1, clearInterval: () => {},
-              addEventListener: () => {}, removeEventListener: () => {},
-              getComputedStyle: () => ({ getPropertyValue: () => "" }),
-              Audio: function(){ return { play: () => Promise.resolve(), pause(){}, addEventListener(){} }; },
-              document: {
-                readyState: "complete",
-                documentElement: new Element("html"),
-                body: new Element("body"),
-                getElementById: () => new Element("div"),
-                createElement: (t) => new Element(t),
-                createElementNS: (_, t) => new Element(t),
-                addEventListener(){}
-              }
-            };
-            ctx.window = ctx;
-            vm.createContext(ctx);
-
-            for (const f of ["data.js", "data-extra.js", "timeline.js", "core.js", "plots.js", "cosmos.js", "en-pack.js", "slides.js", "player.js"]) {
-              const p = path.join(dir, "assets/js", f);
-              if (fs.existsSync(p)) {
-                vm.runInContext(fs.readFileSync(p, "utf8"), ctx, { filename: `${entry.name}/${f}` });
-              }
-            }
-            ctx.Animator.setInstant(true);
-            let stepsRun = 0;
-            for (const sl of ctx.SLIDE_LIST) {
-              const steps = sl.mount(new Element("section"));
-              if (!Array.isArray(steps) || steps.length !== sl.holds.length) {
-                throw new Error(`[${entry.name}] Slide ${sl.id} step count (${steps.length}) != holds (${sl.holds.length})`);
-              }
-              steps.forEach((fn) => { fn(); stepsRun++; });
-            }
-            console.log(`[SMOKE-PASS] ${entry.name}: ${ctx.SLIDE_LIST.length} slides, ${stepsRun} steps executed cleanly.`);
-          }
-          JS
+          python3 -B scripts/init_deck.py --out "$RUNNER_TEMP/scaffold"
+          python3 -B scripts/build_deck.py --plan examples/portable-retail/deck-plan.json --out "$RUNNER_TEMP/compiled"
+          python3 -B scripts/build_deck.py --plan examples/galaxy-logistics/deck-plan.json --out "$RUNNER_TEMP/logistics"
+          python3 -B scripts/cineveritas_cli.py build --plan examples/quadrant-governance/deck-plan.json --out "$RUNNER_TEMP/governance"
+          node tests/browser_playback.cjs "$RUNNER_TEMP/scaffold" "$RUNNER_TEMP/compiled" "$RUNNER_TEMP/logistics" "$RUNNER_TEMP/governance"
