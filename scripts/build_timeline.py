@@ -4,6 +4,8 @@ Cinematic Data Deck — Clean-Room Subtitle & Voiceover Timeline Builder (MIT)
 Splits spoken scripts into single-line clauses, computes syllable-weighted proportional
 endings, and probes exact MP3 durations when pre-rendered audio exists.
 """
+from __future__ import annotations
+
 import argparse
 import json
 import re
@@ -61,7 +63,21 @@ def display_units(s: str) -> int:
     return sum(2 if ord(ch) > 127 else 1 for ch in s)
 
 
-def segment_clauses(text: str, limit_units: int = 56) -> list[str]:
+def wrap_long_clause(clause: str, limit_units: int) -> list[str]:
+    tokens = re.findall(r"\d[\d,]*(?:\.\d+)?%?|[A-Za-z]+(?:[-'][A-Za-z]+)*|\s+|.", clause)
+    chunks = []
+    current = ""
+    for token in tokens:
+        if current.strip() and display_units(current + token) > limit_units:
+            chunks.append(current.strip())
+            current = ""
+        current += token
+    if current.strip():
+        chunks.append(current.strip())
+    return chunks
+
+
+def segment_clauses(text: str, limit_units: int = 68) -> list[str]:
     has_cjk = any("\u4e00" <= ch <= "\u9fff" for ch in text)
     joiner = "，" if has_cjk else ", "
     sentences = [p.strip() for p in re.split(r"(?:[。！？；!?;]+|\.(?=\s|$))", text.strip()) if p.strip()]
@@ -70,7 +86,7 @@ def segment_clauses(text: str, limit_units: int = 56) -> list[str]:
         if display_units(sent) <= limit_units:
             out.append(sent)
             continue
-        raw_parts = [c.strip() for c in re.split(r"[，：,:]\s*", sent) if c.strip()]
+        raw_parts = [c.strip() for c in re.split(r"[，：]|——|(?<!\d)[,:]|[,:](?!\d)", sent) if c.strip()]
         parts: list[str] = []
         for rp in raw_parts:
             if not has_cjk and display_units(rp) > 68:
@@ -88,7 +104,7 @@ def segment_clauses(text: str, limit_units: int = 56) -> list[str]:
                 acc = part
         if acc:
             out.append(acc)
-    return out or [text.strip()]
+    return [chunk for clause in out for chunk in wrap_long_clause(clause, limit_units)] or [text.strip()]
 
 
 def read_audio_seconds(mp3_file: Path) -> float | None:
@@ -108,7 +124,7 @@ def read_audio_seconds(mp3_file: Path) -> float | None:
                 stripped = proc.stdout.strip()
                 if re.match(r"^[0-9.]+$", stripped):
                     return round(float(stripped), 2)
-        except FileNotFoundError:
+        except (FileNotFoundError, subprocess.TimeoutExpired):
             continue
     return round(mp3_file.stat().st_size * 8 / 64000.0, 2)
 
@@ -131,17 +147,32 @@ def compile_js(narration: dict, audio_dir: Path, rel_prefix: str, rate_cps: floa
             for idx, w in enumerate(weights):
                 running += w
                 stops.append(1.0 if idx == len(weights) - 1 else round(running / weight_sum, 3))
-            rel_audio = entry.get("audio") or f"{rel_prefix.rstrip('/')}/{slide_id}-{step_no}.mp3"
-            disk_audio = audio_dir / Path(rel_audio).name
-            seconds = entry.get("dur") or read_audio_seconds(disk_audio) or round(weight_sum / rate_cps + len(clauses) * 0.28, 2)
+            rel_audio = entry.get("audio", f"{rel_prefix.rstrip('/')}/{slide_id}-{step_no}.mp3")
+            is_inline = isinstance(rel_audio, str) and rel_audio.startswith("voice-pack:")
+            audio_file_name = f"{rel_audio.split(':', 1)[1]}.mp3" if is_inline else (Path(rel_audio).name if rel_audio else "")
+            audio_seconds = read_audio_seconds(audio_dir / audio_file_name) if audio_file_name else None
+            seconds = audio_seconds or entry.get("dur") or round(weight_sum / rate_cps + len(clauses) * 0.28, 2)
             min_hold = entry.get("hold")
+            speech = ", speech: false" if entry.get("speech") is False else ""
+            caption_starts = entry.get("captionStarts")
+            timing = ""
+            if caption_starts is not None:
+                if audio_seconds and caption_starts and max(caption_starts) >= seconds * 1000:
+                    seconds = round((max(caption_starts) + 400) / 1000, 2)
+                if (not isinstance(caption_starts, list) or len(caption_starts) != len(clauses) or
+                    not caption_starts or caption_starts[0] != 0 or
+                    any(type(t) is not int or not 0 <= t < seconds * 1000 for t in caption_starts) or
+                    any(a >= b for a, b in zip(caption_starts, caption_starts[1:]))):
+                    raise ValueError(f"Invalid authored caption timings: {slide_id}.{step_no}")
+                stops = [round(t / (seconds * 1000), 6) for t in caption_starts[1:]] + [1.0]
+                timing = f", captionStarts: {json.dumps(caption_starts)}"
             buf.append(
                 f"    {{ cue: {json.dumps(cue, ensure_ascii=False)}, "
                 f"text: {json.dumps(full_text, ensure_ascii=False)}, "
                 f"segs: {json.dumps(clauses, ensure_ascii=False)}, "
                 f"ends: {json.dumps(stops)}, "
                 f"audio: {json.dumps(rel_audio, ensure_ascii=False)}, "
-                f"dur: {seconds}, hold: {'null' if min_hold is None else int(min_hold)} }},"
+                f"dur: {seconds}, hold: {'null' if min_hold is None else int(min_hold)}{speech}{timing} }},"
             )
         buf.append("  ],")
     buf.append("};")

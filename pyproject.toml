@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cineveritas"
+version = "3.0.0"
+description = "Agent-first declarative briefing compiler: recomputed evidence ledgers, executive playbooks, and offline HTML decks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "iShadoo & CineVeritas Contributors" }]
+keywords = ["executive-briefing", "data-storytelling", "ai-skill", "declarative-compiler", "governance"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/iShadoo/cineveritas"
+Documentation = "https://github.com/iShadoo/cineveritas#readme"
+Issues = "https://github.com/iShadoo/cineveritas/issues"
+Changelog = "https://github.com/iShadoo/cineveritas/blob/main/CHANGELOG.md"
+Showcase = "https://ishadoo.github.io/cineveritas/"
+
+# NOTE: runtime assets (resources/, playbooks/) are read from the source checkout.
+# Install with `pip install -e .` from a clone; a plain wheel install is not supported yet.
+
+[project.scripts]
+cineveritas = "cineveritas_cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "scripts" }
+py-modules = [
+  "cineveritas_cli",
+  "build_deck",
+  "audit_deck",
+  "init_deck",
+  "build_timeline",
+  "deck_evidence",
+  "deck_galaxy",
+  "deck_governance",
+  "deck_styles",
+  "deck_playbooks",
+  "render_voice",
+]

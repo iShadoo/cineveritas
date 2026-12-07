@@ -4,12 +4,17 @@ Cinematic Data Deck — Clean-Room Pre-Delivery Quality & Compliance Auditor (MI
 Verifies file:// offline compatibility, JS syntax, slide-to-timeline parity,
 Assertion-Evidence headline highlights, and single-line subtitle bounds.
 """
+from __future__ import annotations
+
 import argparse
+import json
 import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import unquote, urlsplit
 
 LEAD_DELAY_MS = 200
 POST_GAP_MS = 320
@@ -17,16 +22,78 @@ MIN_STEP_MS = 2800
 BEAM_MS = 440
 
 
-def verify_offline_safety(deck_root: Path, js_dir: Path, issues: list[str]) -> None:
+class EntryAssets(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.references = []
+        self.module = False
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == "script":
+            self.module |= (attrs.get("type") or "").strip().lower() == "module"
+        if tag == "link" and "stylesheet" in (attrs.get("rel") or "").lower().split():
+            self.references.append((tag, attrs.get("href")))
+        elif tag in ("script", "img", "audio", "video", "source") and attrs.get("src"):
+            self.references.append((tag, attrs["src"]))
+
+
+def verify_offline_safety(deck_root: Path, js_dir: Path, issues: list[str]) -> bool:
+    declares_cineveritas_mit = False
     entry = deck_root / "index.html"
     if not entry.is_file():
         issues.append(f"Missing index.html at {entry}")
     else:
-        html = entry.read_text(encoding="utf-8")
-        if re.search(r'<script[^>]+type=["\']module["\']', html, re.I):
+        assets = EntryAssets()
+        assets.feed(entry.read_text(encoding="utf-8"))
+        if assets.module:
             issues.append("index.html contains type='module', violating file:// zero-CORS portability")
+        scripts = []
+        for tag, target in assets.references:
+            if not target:
+                issues.append(f"Missing {tag} asset path in index.html")
+                continue
+            url = urlsplit(target)
+            if url.scheme == "data" and tag in {"img", "audio", "video", "source"}:
+                continue
+            if url.scheme or url.netloc or url.path.startswith("/"):
+                issues.append(f"Non-portable asset URL in index.html: {target}")
+                continue
+            asset = (deck_root / unquote(url.path)).resolve()
+            if not asset.is_relative_to(deck_root) or not asset.is_file():
+                issues.append(f"Missing or out-of-package asset in index.html: {target}")
+                continue
+            if tag == "script" and asset.is_relative_to(js_dir):
+                scripts.append(asset.relative_to(js_dir).as_posix())
+        script_order = ["data.js", "data-extra.js", "timeline.js", "core.js", "plots.js", "cosmos.js", "slides.js", "player.js"]
+        required = set(script_order)
+        if [name for name in scripts if name in required] != script_order:
+            issues.append("Missing, duplicated or out-of-order core scripts in index.html")
+        data_file = js_dir / "data.js"
+        if data_file.is_file():
+            data = data_file.read_text(encoding="utf-8")
+            marker = re.search(r"^window\.DECK_DATA =\s*\{", data, re.M)
+            if marker:
+                try:
+                    metadata, _ = json.JSONDecoder().raw_decode(data[marker.end() - 1:])
+                except ValueError:
+                    metadata = None  # Legacy author-written script rather than JSON.
+                declares_cineveritas_mit = bool(metadata and metadata.get("cineveritasLicense") == "MIT")
+                if metadata and (metadata.get("galaxy") or {}).get("brand"):
+                    logo_scripts = ["vendor/three.min.js", "galaxy-logo.js", "cosmos.js"]
+                    if [name for name in scripts if name in logo_scripts] != logo_scripts:
+                        issues.append("Missing or out-of-order local 3D galaxy scripts")
+        if "vendor/three.min.js" in scripts or "galaxy-logo.js" in scripts:
+            notice = js_dir / "vendor/three-LICENSE.txt"
+            expected = Path(__file__).resolve().parents[1] / "resources/vendor/three-LICENSE.txt"
+            if notice.is_symlink() or not notice.is_file():
+                issues.append("Missing license for bundled Three.js")
+            elif notice.read_bytes() != expected.read_bytes():
+                issues.append("Bundled Three.js license differs from the repository's full notice")
 
     node_exe = shutil.which("node")
+    if not node_exe:
+        print("[INFO] JavaScript syntax check skipped (Node.js unavailable)")
     for js_file in sorted(js_dir.glob("*.js")):
         src = js_file.read_text(encoding="utf-8")
         if re.search(r"\bfetch\s*\(", src):
@@ -35,9 +102,32 @@ def verify_offline_safety(deck_root: Path, js_dir: Path, issues: list[str]) -> N
             chk = subprocess.run([node_exe, "--check", str(js_file)], capture_output=True, text=True, check=False)
             if chk.returncode != 0:
                 issues.append(f"Syntax error in {js_file.name}:\n{chk.stderr.strip()}")
+    return declares_cineveritas_mit
+
+
+def license_issue(deck_root: Path) -> str | None:
+    notice = deck_root / "LICENSE"
+    if notice.is_symlink() or not notice.is_file():
+        return "Missing packaged root LICENSE with the CineVeritas MIT notice"
+    try:
+        actual = " ".join(notice.read_text(encoding="utf-8").split())
+    except (OSError, UnicodeError):
+        return "Unreadable root LICENSE with the CineVeritas MIT notice"
+    expected = " ".join((Path(__file__).resolve().parents[1] / "LICENSE").read_text(encoding="utf-8").split())
+    if f" {expected} " not in f" {actual} ":
+        return "Root LICENSE is missing the complete CineVeritas MIT notice"
+    return None
 
 
 def extract_slides(js_dir: Path) -> list[dict]:
+    data = (js_dir / "data.js").read_text(encoding="utf-8") if (js_dir / "data.js").is_file() else ""
+    marker = "window.DECK_PLAN = "
+    if marker in data:
+        payload, _ = json.JSONDecoder().raw_decode(data.split(marker, 1)[1].lstrip())
+        return [{"id": s["id"], "kind": "addChapter" if s.get("kind") == "chapter" else "plan",
+                 "beam": s.get("kind") == "chapter", "file": "data.js", "expected": len(s["steps"])}
+                for s in payload["slides"]]
+
     found: list[dict] = []
     for sf in sorted(js_dir.glob("slides*.js")):
         content = sf.read_text(encoding="utf-8")
@@ -47,12 +137,14 @@ def extract_slides(js_dir: Path) -> list[dict]:
             window_txt = content[match.start():match.start() + 950]
             has_beam = (kind == "addChapter") or bool(re.search(r"beam:\s*true", window_txt[:260]))
             title_hit = re.search(r"title:\s*[\"']([^\"']+)[\"']", window_txt)
+            holds = re.search(r"\bholds\s*:\s*\[(\s*\d+(?:\s*,\s*\d+)*\s*,?\s*)\]", window_txt[:500])
             found.append({
                 "id": sid,
                 "kind": kind,
                 "beam": has_beam,
                 "title": title_hit.group(1) if title_hit else "",
                 "file": sf.name,
+                "expected": 1 if kind == "addChapter" else len(re.findall(r"\d+", holds.group(1))) if holds else None,
             })
     return found
 
@@ -71,7 +163,7 @@ def extract_timeline(timeline_file: Path) -> dict[str, list[dict]]:
             d_hit = re.search(r"dur:\s*([0-9.]+)", ln)
             h_hit = re.search(r"hold:\s*(null|[0-9]+)", ln)
             s_hit = re.search(r"segs:\s*(\[.*?\])\s*,\s*ends:", ln)
-            segs = re.findall(r'"([^"]*)"', s_hit.group(1)) if s_hit else []
+            segs = json.loads(s_hit.group(1)) if s_hit else []
             cues.append({
                 "audio": a_hit.group(1) if a_hit else None,
                 "dur": float(d_hit.group(1)) if d_hit else 0.0,
@@ -86,6 +178,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Audit a Cinematic Data Deck project")
     parser.add_argument("--root", default=".", help="Deck root directory")
     parser.add_argument("--require-mp3", action="store_true", help="Fail if static MP3 files are absent")
+    parser.add_argument("--require-license", action="store_true", help="Require the full CineVeritas MIT notice even in older decks")
     args = parser.parse_args()
 
     deck_root = Path(args.root).resolve()
@@ -97,29 +190,52 @@ def main() -> int:
 
     errors: list[str] = []
     warnings: list[str] = []
-    verify_offline_safety(deck_root, js_dir, errors)
+    declares_cineveritas_mit = verify_offline_safety(deck_root, js_dir, errors)
+    notice_issue = license_issue(deck_root)
+    if notice_issue:
+        (errors if declares_cineveritas_mit or args.require_license else warnings).append(notice_issue)
 
-    slides = extract_slides(js_dir)
-    timeline = extract_timeline(timeline_file)
+    try:
+        slides = extract_slides(js_dir)
+        timeline = extract_timeline(timeline_file)
+    except (ValueError, TypeError, KeyError) as exc:
+        print(f"[ERROR] Invalid scene or timeline metadata: {exc}")
+        return 1
     if not slides:
-        errors.append("No SlideComposer.register / addChapter calls found in assets/js/slides*.js")
+        errors.append("No generated deck plan or legacy slide registrations found")
 
     slide_ids = {s["id"] for s in slides}
+    if len(slide_ids) != len(slides):
+        errors.append("Duplicate slide IDs")
     for s in slides:
         sid = s["id"]
         if sid not in timeline:
             errors.append(f"Slide '{sid}' ({s['file']}) is missing from timeline.js")
+        elif s["expected"] is not None and len(timeline[sid]) != s["expected"]:
+            errors.append(f"Slide '{sid}' expects {s['expected']} steps, timeline has {len(timeline[sid])}")
         if s["kind"] == "register" and sid not in ("home", "finale") and s["title"] and "<em>" not in s["title"]:
             warnings.append(f"Slide '{sid}' title lacks <em> contrast highlight: {s['title']}")
 
     for tid in timeline:
         if tid not in slide_ids:
-            warnings.append(f"Orphaned timeline entry not mounted in slides: '{tid}'")
+            errors.append(f"Orphaned timeline entry not mounted in slides: '{tid}'")
 
     runtime_ms = 0.0
     step_count = 0
     unbaked_mp3 = 0
     overflow_clauses: list[str] = []
+
+    voice_pack_keys: set[str] = set()
+    voice_pack_file = js_dir / "voice-pack.js"
+    if voice_pack_file.is_file():
+        vp_raw = voice_pack_file.read_text(encoding="utf-8")
+        vp_hit = re.search(r"window\.VOICE_PACK\s*=\s*\{", vp_raw)
+        if vp_hit:
+            try:
+                vp_obj, _ = json.JSONDecoder().raw_decode(vp_raw[vp_hit.end() - 1:])
+                voice_pack_keys = {k for k, v in vp_obj.items() if isinstance(v, str) and v.startswith("data:audio/") and len(v) > 128}
+            except ValueError:
+                errors.append("Malformed JSON payload in assets/js/voice-pack.js")
 
     for s in slides:
         cues = timeline.get(s["id"], [])
@@ -127,10 +243,22 @@ def main() -> int:
         for idx, cue in enumerate(cues, start=1):
             floor_ms = cue["hold"] or MIN_STEP_MS
             runtime_ms += max(LEAD_DELAY_MS + cue["dur"] * 1000.0 + POST_GAP_MS, floor_ms)
-            if cue["audio"]:
-                f_audio = deck_root / cue["audio"]
-                if not f_audio.is_file() or f_audio.stat().st_size <= 512:
-                    unbaked_mp3 += 1
+            audio_ref = cue["audio"]
+            has_audio = False
+            if isinstance(audio_ref, str) and audio_ref.startswith("voice-pack:"):
+                vp_key = audio_ref.split(":", 1)[1]
+                if vp_key in voice_pack_keys:
+                    has_audio = True
+                else:
+                    errors.append(f"Missing inline voice-pack key: {audio_ref}")
+            elif audio_ref:
+                f_audio = deck_root / audio_ref
+                if not f_audio.resolve().is_relative_to(deck_root):
+                    errors.append(f"Out-of-package audio: {audio_ref}")
+                elif f_audio.is_file() and f_audio.stat().st_size > 512:
+                    has_audio = True
+            if not has_audio:
+                unbaked_mp3 += 1
             for cl in cue["segs"]:
                 vis_len = sum(2 if ord(ch) > 127 else 1 for ch in cl)
                 if vis_len > 68:
@@ -145,7 +273,7 @@ def main() -> int:
     print(f"• Steps:  {step_count} · Planned Runtime: {mm_ss} ({int(runtime_ms)} ms)")
 
     if unbaked_mp3:
-        note = f"{unbaked_mp3}/{step_count} steps use Browser Web Speech API + timer subtitle fallback (no static MP3)"
+        note = f"{unbaked_mp3}/{step_count} steps have no packaged MP3 (use the configured subtitle/voice fallback)"
         if args.require_mp3:
             errors.append(note)
         else:
@@ -160,7 +288,7 @@ def main() -> int:
 
     if errors:
         return 1
-    print("[PASS] Zero CORS hazards, clean syntax, and 100% timeline alignment verified.")
+    print("[PASS] Static asset and timeline checks passed. Verify actual slide playback in the browser.")
     return 0
 
 

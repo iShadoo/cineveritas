@@ -4,6 +4,7 @@ Cinematic Data Deck — Clean-Room Project Scaffolder (MIT)
 Creates a standalone, file:// offline-playable executive presentation directory.
 """
 import argparse
+import html
 import json
 import shutil
 import subprocess
@@ -34,14 +35,17 @@ def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     res_dir = repo_root / "resources"
     out_dir = Path(args.out).resolve()
+    if out_dir.exists() and (not out_dir.is_dir() or any(out_dir.iterdir())):
+        parser.error("--out must be a new or empty directory")
 
     for sub in ("assets/css", "assets/js", "assets/audio", "tools"):
         (out_dir / sub).mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(repo_root / "LICENSE", out_dir / "LICENSE")
 
-    html = (res_dir / "template.html").read_text(encoding="utf-8")
-    html = html.replace("<title>Executive Data Deck</title>", f"<title>{args.title}</title>")
-    html = html.replace('data-theme="emerald"', f'data-theme="{args.theme}"')
-    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    entry = (res_dir / "template.html").read_text(encoding="utf-8")
+    entry = entry.replace("<title>Executive Data Deck</title>", f"<title>{html.escape(args.title)}</title>")
+    entry = entry.replace('data-theme="emerald"', f'data-theme="{args.theme}"')
+    (out_dir / "index.html").write_text(entry, encoding="utf-8")
 
     shutil.copyfile(res_dir / "cinema-stage.css", out_dir / "assets/css/stage.css")
     (out_dir / "assets/css/custom.css").write_text("/* Project-specific layout overrides */\n", encoding="utf-8")
@@ -53,6 +57,7 @@ def main() -> int:
     (out_dir / "assets/js/player.js").write_text(player_code, encoding="utf-8")
 
     deck_data = {
+        "cineveritasLicense": "MIT",
         "theme": args.theme,
         "meta": {
             "title": args.title,
@@ -66,7 +71,7 @@ def main() -> int:
             "l2Label": "二级单元",
             "leafLabel": "活跃客户",
         },
-        "defaultSource": "Source: Audited operational ledger & cohort telemetry. Metrics diagnose structural bottlenecks, not individuals.",
+        "defaultSource": "草稿状态 · 数据来源与统计范围待补充",
     }
     (out_dir / "assets/js/data.js").write_text(
         "window.DECK_DATA = " + json.dumps(deck_data, ensure_ascii=False, indent=2) + ";\n",
@@ -94,9 +99,13 @@ def main() -> int:
         '<div class="cd-hero-scrim"></div>' +
         '<div class="cd-hero-block">' +
           '<div class="cd-kicker cd-enter">EXECUTIVE DATA BRIEFING</div>' +
-          '<h1 class="cd-hero-title cd-enter cd-blur">' + D.meta.title + '<small class="cd-num">' + D.meta.badge + "</small></h1>" +
-          '<p class="cd-hero-sub cd-enter">' + D.meta.subtitle + "</p>" +
+          '<h1 class="cd-hero-title cd-enter cd-blur"><small class="cd-num"></small></h1>' +
+          '<p class="cd-hero-sub cd-enter"></p>' +
         "</div>";
+      const title = el.querySelector(".cd-hero-title");
+      title.prepend(document.createTextNode(D.meta.title));
+      title.querySelector("small").textContent = D.meta.badge;
+      el.querySelector(".cd-hero-sub").textContent = D.meta.subtitle;
       return [
         function () {
           OrbitalStage.playBoot();
@@ -116,8 +125,9 @@ def main() -> int:
     holds: [7000],
     mount: function (el) {
       el.innerHTML =
-        '<h2 class="cd-finale-line cd-enter cd-blur">穿透表象规模，<em>守住真实留存闭环</em>。</h2>' +
-        '<p class="cd-finale-sub cd-enter">' + D.meta.title + "</p>";
+        '<h2 class="cd-finale-line cd-enter cd-blur">汇报<em>草稿</em></h2>' +
+        '<p class="cd-finale-sub cd-enter"></p>';
+      el.querySelector(".cd-finale-sub").textContent = D.meta.title;
       return [
         function () {
           reveal(el.querySelectorAll(".cd-enter"), { delay: 400, stagger: 300 });
@@ -130,8 +140,8 @@ def main() -> int:
     (out_dir / "assets/js/slides.js").write_text(starter_slides, encoding="utf-8")
 
     narration_seed = {
-        "home": [{"cue": "星轨展开，主标题浮现", "text": f"各位好，欢迎观看{args.title}。我们将沿着核心证据链，穿透表面规模看清真实业务闭环。"}],
-        "finale": [{"cue": "光束转场进入结语", "text": "穿透表象规模，守住真实留存闭环。感谢各位观看。"}],
+        "home": [{"cue": "星轨展开，主标题浮现", "text": f"各位好，这是{args.title}的草稿。"}],
+        "finale": [{"cue": "光束转场进入结语", "text": "下一步补充数据、结论和行动安排。"}],
     }
     nar_file = out_dir / "tools/narration.json"
     nar_file.write_text(json.dumps(narration_seed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
