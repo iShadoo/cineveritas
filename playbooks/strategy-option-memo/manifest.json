@@ -1,0 +1,35 @@
+{
+  "id": "strategy-option-memo",
+  "title": "Strategic Investment & Architecture Option Appraisal",
+  "titleZh": "战略立项与技术/商业方案比选备忘录",
+  "archetype": "decision-appraisal-memo",
+  "summary": "Investment committee and architecture review board memo: empirical bottleneck diagnosis, status-quo cost of inaction, A/B/C option trade-off matrix (TCO, ROI, risk, timeline), and stage-gated execution plan.",
+  "recommendedStyle": "consulting",
+  "surfaces": ["dark", "paper"],
+  "slideRange": [6, 14],
+  "requiredBlocks": ["options", ["table", "bar", "dumbbell"], "roadmap"],
+  "recommendedOperators": ["where", "share", "percentile", "ratio"],
+  "requireComparisonCheck": true,
+  "beats": [
+    {
+      "act": "01",
+      "name": "Bottleneck Proof & Cost of Inaction",
+      "goal": "Prove with empirical baseline data why incremental patching no longer scales and quantify 12-month status-quo drag."
+    },
+    {
+      "act": "02",
+      "name": "A/B/C Strategic Options & Trade-Offs",
+      "goal": "Present three genuine alternatives (Conservative, Recommended Balanced, Aggressive) with honest TCO, risk, and time-to-value trade-offs."
+    },
+    {
+      "act": "03",
+      "name": "Sensitivity & Downside Guardrails",
+      "goal": "Show worst-case vs. base-case ROI spans and reversibility checkpoints."
+    },
+    {
+      "act": "04",
+      "name": "Stage-Gated Milestones & Decision Ask",
+      "goal": "Define Phase-1 proof-of-value exit criteria before unlocking full budget."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "fpa-variance-bridge",
+  "title": "FP&A Variance & Unit Economics Review",
+  "titleZh": "财务经营损益与量价结构归因复盘",
+  "archetype": "financial-operating-review",
+  "summary": "Board and operating committee financial review: budget-vs-actual Price-Volume-Mix (PVM) bridge, unit economics survival thresholds (LTV/CAC, gross margin per unit), loss-making tail triage, and capital allocation options.",
+  "recommendedStyle": "board",
+  "surfaces": ["dark", "paper"],
+  "slideRange": [7, 16],
+  "requiredBlocks": ["waterfall", ["bar", "rank", "quadrant"]],
+  "recommendedOperators": ["pvm", "share", "percentile", "topShare"],
+  "requireComparisonCheck": true,
+  "beats": [
+    {
+      "act": "01",
+      "name": "Headline P&L Verdict & Accounting Scope",
+      "goal": "State net revenue/EBITDA variance upfront and clarify cash vs. accrual, FX constant-currency, and one-off exclusion rules."
+    },
+    {
+      "act": "02",
+      "name": "Price-Volume-Mix (PVM) Variance Bridge",
+      "goal": "Decompose period or budget delta deterministically into volume expansion, realized price/yield shift, cost inflation, and mix effects."
+    },
+    {
+      "act": "03",
+      "name": "Unit Economics & Tail Loss Triage",
+      "goal": "Cross-examine scale against net contribution margin per unit (2x2 quadrant or multi-lens rank) to isolate cash-burning tail units."
+    },
+    {
+      "act": "04",
+      "name": "Capital Reallocation & Sign-Off Actions",
+      "goal": "Commit owned turnarounds, sunset lists, and next-quarter margin guardrails."
+    }
+  ]
+}
