@@ -115,7 +115,7 @@ Using a desktop chat client instead of a terminal agent? CineVeritas ships a **z
   }
 }
 ```
-> *Security tip*: `--root` confines all table reads and deck writes strictly inside your data workspace; add `"--offline-only"` to disable online TTS backends in air-gapped environments.
+> *Security & testing tip*: `--root` confines all table reads and deck writes strictly inside your data workspace; add `"--offline-only"` to disable online TTS backends in air-gapped environments. You can also explore compatible servers in the [Glama MCP Server Directory](https://glama.ai/mcp/servers) ([`iShadoo/cineveritas`](https://glama.ai/mcp/servers/iShadoo/cineveritas)) or interactively debug tool calls with the [Glama MCP Inspector](https://glama.ai/mcp/inspector).
 
 #### Step 2: Drop Your Data Tables & Send One Prompt
 

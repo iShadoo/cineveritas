@@ -115,7 +115,7 @@ git clone https://github.com/iShadoo/cineveritas.git .agents/skills/cineveritas 
   }
 }
 ```
-> *安全提示*：`--root` 会把所有数据读取与汇报写出严格限制在指定工作目录内；内网涉密环境可追加 `"--offline-only"` 参数禁用所有在线 TTS 后端。
+> *安全与调试提示*：`--root` 会把所有数据读取与汇报写出严格限制在指定工作目录内；内网涉密环境可追加 `"--offline-only"` 参数禁用所有在线 TTS 后端。您也可以通过 [Glama MCP Server 目录](https://glama.ai/mcp/servers)（[`iShadoo/cineveritas`](https://glama.ai/mcp/servers/iShadoo/cineveritas)）发现更多 MCP 生态组件，或使用 [Glama MCP Inspector](https://glama.ai/mcp/inspector) 在线联调工具协议。
 
 #### 第 2 步：放入业务数据表，复制任一提示词发给 AI
 
