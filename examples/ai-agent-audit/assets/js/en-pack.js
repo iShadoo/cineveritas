@@ -592,91 +592,88 @@
     ]
   };
 
-  function makeCue(text, holdMs) {
-    var parts = text.split(/(?<=[.!?;,])\s+/).filter(Boolean);
-    var total = parts.reduce(function (a, s) { return a + s.length; }, 0) || 1;
-    var acc = 0;
-    var ends = parts.map(function (s) {
-      acc += s.length;
-      return Number((acc / total).toFixed(3));
-    });
-    if (ends.length) ends[ends.length - 1] = 1;
-    var dur = Math.max(3.8, Number((text.split(/\s+/).length / 2.65).toFixed(2)));
-    return { dur: dur, hold: holdMs || 5600, text: text, segs: parts, ends: ends };
-  }
-
   window.VOICE_TIMELINE = {
-    "cover": [makeCue("Welcome to the Kintavrel AI twenty twenty-six production audit. Our orbital stage maps twelve thousand four hundred active agents, across six enterprise clouds.", 7600)],
+    "cover": [
+      { cue: "Orbital stage overview", text: "Welcome to the Kintavrel AI FY26 production audit. Our live orbital map tracks 12,400 production agents running across six enterprise clouds.", segs: ["Welcome to the Kintavrel AI FY26 production audit", "Our live orbital map tracks 12,400 production agents running", "across six enterprise clouds"], ends: [0.42, 0.847, 1.0], audio: "assets/audio/en/cover-1.mp3", dur: 12.62, hold: 7600 },
+    ],
     "ledger-scope": [
-      makeCue("On paper, monthly gateway throughput surged six point four times, reaching forty-two point eight billion tokens.", 5800),
-      makeCue("Yet reconciling four ledgers shows human re-contact tracking covers just seventy-nine percent, hiding massive false closures.", 6200)
+      { cue: "42.8B monthly gateway throughput", text: "On paper, Q4 gateway volume surged 6.4× to 42.8B tokens a month, pushing quarterly compute spend past $6.4M.", segs: ["On paper, Q4 gateway volume surged 6.4× to 42.8B tokens a month", "pushing quarterly compute spend past $6.4M"], ends: [0.663, 1.0], audio: "assets/audio/en/ledger-scope-1.mp3", dur: 10.78, hold: 5800 },
+      { cue: "Four-ledger reconciliation gap", text: "Yet once we reconcile all four operational ledgers, 24h human re-contact tracking covers just 79.2%—hiding a huge layer of false closures.", segs: ["Yet once we reconcile all four operational ledgers", "24h human re-contact tracking covers just 79.2%—hiding a huge layer", "of false closures"], ends: [0.33, 0.897, 1.0], audio: "assets/audio/en/ledger-scope-2.mp3", dur: 12.1, hold: 6200 },
     ],
     "token-waterfall": [
-      makeCue("Let us decontaminate all forty-two point eight billion monthly tokens, to see where compute budget actually goes.", 5200),
-      makeCue("Stripping twenty-eight percent retry loops, thirty-one percent uncached system prompts, and seventeen percent abandoned chats.", 6200),
-      makeCue("Net useful tokens resolving real tickets stand at ten point one billion, or just twenty-three point five percent.", 5800)
+      { cue: "Raw 42.8B token baseline", text: "Let's strip the bloat out of those 42.8B monthly tokens to see where our GPU budget actually goes.", segs: ["Let's strip the bloat out of those 42.8B monthly tokens to see where", "our GPU budget actually goes"], ends: [0.682, 1.0], audio: "assets/audio/en/token-waterfall-1.mp3", dur: 8.04, hold: 5200 },
+      { cue: "Three waste cuts", text: "We lose 28% to schema retry loops, 31% to uncached 10k-token system prompts, and another 17% to mid-session drop-offs.", segs: ["We lose 28% to schema retry loops", "31% to uncached 10k-token system prompts", "and another 17% to mid-session drop-offs"], ends: [0.296, 0.659, 1.0], audio: "assets/audio/en/token-waterfall-2.mp3", dur: 11.95, hold: 6200 },
+      { cue: "10.1B net useful output", text: "Net useful tokens that actually resolve a customer ticket come down to 10.1B—an effective yield of just 23.5%.", segs: ["Net useful tokens that actually resolve a customer ticket come down", "to 10.1B—an effective yield of just 23.5%"], ends: [0.473, 1.0], audio: "assets/audio/en/token-waterfall-3.mp3", dur: 8.88, hold: 5800 },
     ],
     "audit-redlines": [
-      makeCue("Before reviewing cluster metrics, we enforce three statistical red-lines: offline evals drop fifty-three points in production.", 5800),
-      makeCue("Most critically, never equate token burn with customer value; runaway retry loops actively hurt renewal rates.", 5800)
+      { cue: "Offline evals vs production gap", text: "Before reviewing cluster numbers, we lock three red-lines: 94% offline benchmark scores drop by half on messy live docs, and a 2.4-second mean hides 20-second tail stalls.", segs: ["Before reviewing cluster numbers, we lock three red-lines", "94% offline benchmark scores drop by half on messy live docs", "and a 2.4-second mean hides 20-second tail stalls"], ends: [0.301, 0.674, 1.0], audio: "assets/audio/en/audit-redlines-1.mp3", dur: 13.25, hold: 5800 },
+      { cue: "Anti-vanity token rule", text: "Most importantly, never confuse raw token burn with customer value—runaway retry bills are actively eroding enterprise renewals.", segs: ["Most importantly, never confuse raw token burn", "with customer value—runaway retry bills are actively eroding", "enterprise renewals"], ends: [0.338, 0.85, 1.0], audio: "assets/audio/en/audit-redlines-2.mp3", dur: 9.1, hold: 5800 },
     ],
-    "ch-01": [makeCue("Chapter One: stripping Q3 free-credit subsidies to measure fixed-cohort ticket closures.", 5400)],
+    "ch-01": [
+      { cue: "Chapter 1 transition", text: "Chapter One—stripping Q3 free compute vouchers to measure organic ticket closures across our core paying cohort.", segs: ["Chapter One—stripping Q3 free compute vouchers to measure organic", "ticket closures", "across our core paying cohort"], ends: [0.62, 0.778, 1.0], audio: "assets/audio/en/ch-01-1.mp3", dur: 8.42, hold: 5400 },
+    ],
     "cohort-divergence": [
-      makeCue("Headline gateway token volume surged five hundred forty percent by December, fueled by Q3 free trial credits.", 5400),
-      makeCue("Locking our Q1 cohort of four hundred twenty paying tenants, true closed tickets grew a modest thirty-eight percent.", 5600),
-      makeCue("That five-fold divergence proves raw token inflation failed to translate into deeper workflow retention.", 5600)
+      { cue: "Raw gateway surge line", text: "The dashed curve tracks total gateway tokens, which jumped 540% by year-end after Q3's $1.7M free voucher campaign.", segs: ["The dashed curve tracks total gateway tokens", "which jumped 540% by year-end after Q3's $1.7M free voucher campaign"], ends: [0.305, 1.0], audio: "assets/audio/en/cohort-divergence-1.mp3", dur: 10.42, hold: 5400 },
+      { cue: "Q1 fixed cohort solid line", text: "Now look at the solid curve locking our Q1 cohort of 420 paying tenants: verified closed tickets grew a steady 38%.", segs: ["Now look at the solid curve locking our Q1 cohort of 420 paying", "tenants", "verified closed tickets grew a steady 38%"], ends: [0.54, 0.597, 1.0], audio: "assets/audio/en/cohort-divergence-2.mp3", dur: 9.36, hold: 5600 },
+      { cue: "5x divergence takeaway", text: "That five-fold gap proves raw compute inflation never translated into deeper workflow adoption inside existing accounts.", segs: ["That five-fold gap proves raw compute inflation never translated", "into deeper workflow adoption inside existing accounts"], ends: [0.515, 1.0], audio: "assets/audio/en/cohort-divergence-3.mp3", dur: 8.45, hold: 5600 },
     ],
     "latency-trap": [
-      makeCue("Weekly reports show mean response latency under four seconds across all six enterprise workflows.", 5400),
-      makeCue("Splitting P50 median from P99 tail exposes the trap: supply orchestration P99 hits twenty-six point four seconds.", 6200),
-      makeCue("Telemetry confirms sixty-four percent of users abandon sessions once end-to-end wait exceeds eight seconds.", 5600)
+      { cue: "Reported arithmetic mean latency", text: "Next, response speed: in standard weekly reports, average latency sits under 4 seconds across every workflow, looking completely healthy.", segs: ["Next, response speed, in standard weekly reports", "average latency sits under 4 seconds across every workflow", "looking completely healthy"], ends: [0.308, 0.795, 1.0], audio: "assets/audio/en/latency-trap-1.mp3", dur: 9.46, hold: 5400 },
+      { cue: "Split P50 median vs P99 tail", text: "Splitting P50 median from P99 tail exposes the real pain—supply-chain orchestration P99 spikes to 26.4 seconds, blowing past our 8-second patience cliff.", segs: ["Splitting P50 median from P99 tail exposes the real pain—", "supply-chain orchestration P99 spikes to 26.4 seconds", "blowing past our 8-second patience cliff"], ends: [0.381, 0.805, 1.0], audio: "assets/audio/en/latency-trap-2.mp3", dur: 13.39, hold: 6200 },
+      { cue: "64% abandonment above 8s", text: "Live session telemetry is unforgiving: once end-to-end wait crosses 8 seconds, user abandonment jumps to 64%.", segs: ["Live session telemetry is unforgiving", "once end-to-end wait crosses 8 seconds", "user abandonment jumps to 64%"], ends: [0.341, 0.625, 1.0], audio: "assets/audio/en/latency-trap-3.mp3", dur: 9.26, hold: 5600 },
     ],
     "suite-span": [
-      makeCue("Even on the exact same frontier model, task resolution spans fifty-three percentage points across suites.", 5800),
-      makeCue("Success depends on strict tool schema contracts, not foundation model parameter count.", 5800)
+      { cue: "Intra-cloud resolution span", text: "Why do workflows running on the exact same frontier model perform wildly differently? Look at this intra-cloud resolution span.", segs: ["Why do workflows running on the exact same frontier model perform", "wildly differently", "Look at this intra-cloud resolution span"], ends: [0.5, 0.676, 1.0], audio: "assets/audio/en/suite-span-1.mp3", dur: 8.74, hold: 5800 },
+      { cue: "Strict tool schema contracts", text: "Inside Supply Chain Cloud alone, suites span 53pp—proving production reliability comes from strict JSON tool contracts, not model size.", segs: ["Inside Supply Chain Cloud alone", "suites span 53pp—proving production reliability comes from strict", "JSON tool contracts", "not model size"], ends: [0.197, 0.725, 0.902, 1.0], audio: "assets/audio/en/suite-span-2.mp3", dur: 11.11, hold: 5800 },
     ],
-    "ch-02": [makeCue("Chapter Two: tracing five-stage session attrition and GPU Pareto concentration.", 5400)],
+    "ch-02": [
+      { cue: "Chapter 2 transition", text: "Chapter Two—tracing five-stage session attrition and pinpointing who is burning 63% of our GPU budget.", segs: ["Chapter Two—tracing five-stage session attrition and pinpointing", "who is burning 63% of our GPU budget"], ends: [0.502, 1.0], audio: "assets/audio/en/ch-02-1.mp3", dur: 8.81, hold: 5400 },
+    ],
     "agent-funnel": [
-      makeCue("We map one hundred eighty-four million monthly sessions onto thirty-six hundred live particles.", 5000),
-      makeCue("Policy and intent guardrails filter out fifteen point two percent off-topic or unauthorized requests.", 4800),
-      makeCue("Hybrid RAG retrieval drops another fifteen percent where authoritative chunks are missing or expired.", 4800),
-      makeCue("Sixty-one point eight percent finish tool calls without human handoff, our traditional surface success rate.", 5000),
-      makeCue("Auditing twenty-four hour re-contacts leaves forty-one point two percent gold true closures.", 5800)
+      { cue: "184M sessions particle cloud", text: "We map 184M monthly production sessions onto 3,600 live particles to trace drop-off layer by layer.", segs: ["We map 184M monthly production sessions onto 3,600 live particles to", "trace drop-off layer by layer"], ends: [0.81, 1.0], audio: "assets/audio/en/agent-funnel-1.mp3", dur: 9.0, hold: 5000 },
+      { cue: "Guardrail filtering", text: "First, policy and intent guardrails block 15.2% of off-topic or unauthorized requests right at the gate.", segs: ["First", "policy and intent guardrails block 15.2% of off-topic or", "unauthorized requests right at the gate"], ends: [0.03, 0.697, 1.0], audio: "assets/audio/en/agent-funnel-2.mp3", dur: 8.71, hold: 4800 },
+      { cue: "RAG retrieval drop", text: "At hybrid RAG retrieval, another 15.2% miss authoritative knowledge chunks, dropping survival to 69.6%.", segs: ["At hybrid RAG retrieval", "another 15.2% miss authoritative knowledge chunks", "dropping survival to 69.6%"], ends: [0.171, 0.659, 1.0], audio: "assets/audio/en/agent-funnel-3.mp3", dur: 9.53, hold: 4800 },
+      { cue: "Surface resolution rate", text: "61.8% complete tool execution without an immediate human handoff—the surface metric dashboards used to celebrate.", segs: ["61.8% complete tool execution without an immediate human handoff—", "the surface metric dashboards used to celebrate"], ends: [0.662, 1.0], audio: "assets/audio/en/agent-funnel-4.mp3", dur: 9.14, hold: 5000 },
+      { cue: "24h zero-recontact gold closure", text: "Once we audit 24h human re-contacts and silent hallucinations, verified gold closures settle at 41.2%.", segs: ["Once we audit 24h human re-contacts and silent hallucinations", "verified gold closures settle at 41.2%"], ends: [0.553, 1.0], audio: "assets/audio/en/agent-funnel-5.mp3", dur: 9.22, hold: 5800 },
     ],
     "failure-ring": [
-      makeCue("Root-cause tracing across seventy million failed sessions overturns engineering intuition.", 5400),
-      makeCue("Teams blamed model IQ for sixty-five percent of bugs, yet core reasoning errors represent just ten point four percent.", 5600),
-      makeCue("Stale RAG chunks and tool schema hallucinations drive seventy-five point four percent of all failures.", 5800)
+      { cue: "70.29M failure attribution ring", text: "Blind trace audits across 70.3M failed sessions completely overturn what engineering teams assumed.", segs: ["Blind trace audits", "across 70.3M failed sessions completely overturn what engineering", "teams assumed"], ends: [0.134, 0.899, 1.0], audio: "assets/audio/en/failure-ring-1.mp3", dur: 7.94, hold: 5400 },
+      { cue: "Subjective blame vs blind trace", text: "Internal surveys blamed weak model reasoning for 65% of failures, yet pure model reasoning errors account for just 10.4%.", segs: ["Internal surveys blamed weak model reasoning for 65% of failures", "yet pure model reasoning errors account for just 10.4%"], ends: [0.527, 1.0], audio: "assets/audio/en/failure-ring-2.mp3", dur: 9.65, hold: 5600 },
+      { cue: "Stale RAG and schema errors", text: "The real culprits are stale RAG chunks at 46.8% and tool schema mismatches at 28.6%—over three-quarters of bugs are pure data and engineering hygiene.", segs: ["The real culprits are stale RAG chunks at 46.8% and tool schema", "mismatches at 28.6%—over three-quarters of bugs are pure data and", "engineering hygiene"], ends: [0.422, 0.89, 1.0], audio: "assets/audio/en/failure-ring-3.mp3", dur: 13.03, hold: 5800 },
     ],
     "pareto-burn": [
-      makeCue("Compute spend follows an extreme Pareto curve: eight percent of runaway agents burn sixty-three percent of GPU budget.", 5400),
-      makeCue("Those runaway instances route seventy-eight percent of routine lookups straight into expensive frontier models.", 5600),
-      makeCue("Our target four-tier router absorbs seventy-seven percent via semantic cache and specialist eight-billion models.", 5600)
+      { cue: "GPU Lorenz concentration curve", text: "Compute spend is just as skewed: the top 8% of runaway agent instances burn 63% of total GPU budget.", segs: ["Compute spend is just as skewed", "the top 8% of runaway agent instances burn 63% of total GPU budget"], ends: [0.197, 1.0], audio: "assets/audio/en/pareto-burn-1.mp3", dur: 9.38, hold: 5400 },
+      { cue: "Model tier overkill", text: "The tier breakdown shows why—those runaway agents send 78% of simple parcel and address lookups straight to frontier models.", segs: ["The tier breakdown shows why—those runaway agents send 78% of", "simple parcel and address lookups straight to frontier models"], ends: [0.568, 1.0], audio: "assets/audio/en/pareto-burn-2.mp3", dur: 9.74, hold: 5600 },
+      { cue: "4-tier router target state", text: "Under our four-tier router, semantic cache and 8B specialist models absorb 77% of traffic, reserving frontier models for the hardest 8%.", segs: ["Under our four-tier router", "semantic cache and 8B specialist models absorb 77% of traffic", "reserving frontier models for the hardest 8%"], ends: [0.161, 0.673, 1.0], audio: "assets/audio/en/pareto-burn-3.mp3", dur: 11.28, hold: 5600 },
     ],
-    "ch-03": [makeCue("Chapter Three: reversing negative gross margins via four-tier semantic cascade routing.", 5400)],
+    "ch-03": [
+      { cue: "Chapter 3 transition", text: "Chapter Three—reversing negative unit margins through four-tier semantic routing and re-ranking all 12 delivery clusters.", segs: ["Chapter Three—reversing negative unit margins through four-tier", "semantic routing and re-ranking all 12 delivery clusters"], ends: [0.465, 1.0], audio: "assets/audio/en/ch-03-1.mp3", dur: 8.35, hold: 5400 },
+    ],
     "routing-margin": [
-      makeCue("Routing all traffic to frontier models pushed four of six clouds into negative gross margins.", 5600),
-      makeCue("Deploying our four-tier semantic cascade router flips every cloud profitable, topping seventy-four percent in Support and Tax.", 6000),
-      makeCue("Compute cost per verified closed ticket plunges eighty-three point two percent, from fifty-three cents to nine cents.", 5800)
+      { cue: "Legacy negative gross margins", text: "Sending every turn to frontier models pushed four of six clouds underwater, with Retail Concierge losing 24% gross margin.", segs: ["Sending every turn to frontier models pushed four of six clouds", "underwater", "with Retail Concierge losing 24% gross margin"], ends: [0.455, 0.568, 1.0], audio: "assets/audio/en/routing-margin-1.mp3", dur: 8.69, hold: 5600 },
+      { cue: "4-tier cascade margin flip", text: "Switching on four-tier cascade routing flips every single cloud positive, lifting Support and Tax above 74% gross margin.", segs: ["Switching on four-tier cascade routing flips every single cloud", "positive", "lifting Support and Tax above 74% gross margin"], ends: [0.455, 0.54, 1.0], audio: "assets/audio/en/routing-margin-2.mp3", dur: 9.29, hold: 6000 },
+      { cue: "83.2% unit cost drop", text: "Compute cost per verified closed ticket drops 83.2%—falling from 53 cents down to just 9 cents.", segs: ["Compute cost per verified closed ticket drops 83.2%—falling from 53", "cents down to just 9 cents"], ends: [0.803, 1.0], audio: "assets/audio/en/routing-margin-3.mp3", dur: 8.38, hold: 5800 },
     ],
     "cluster-rank": [
-      makeCue("Re-ranking twelve delivery clusters: US East Banking leads raw token burn due to heavy document retries.", 5200),
-      makeCue("Switching to Gold True Resolution puts APAC E-Commerce first at fifty-eight point six percent.", 5200),
-      makeCue("Sorting ascending by P99 latency crowns Smart Factory Edge at three point two seconds.", 5200),
-      makeCue("Ranking by unit gross margin puts Global SaaS Tax first at seventy-four point five percent.", 5200),
-      makeCue("Four lenses prove one rule: disciplined model routing beats brute-force token consumption.", 5800)
+      { cue: "Lens 1 raw token volume", text: "Now let's rank all 12 delivery clusters across four lenses: by raw token volume, US East Banking and Federal Legal top the chart.", segs: ["Now let's rank all 12 delivery clusters across four lenses", "by raw token volume, US East Banking and Federal Legal top the chart"], ends: [0.48, 1.0], audio: "assets/audio/en/cluster-rank-1.mp3", dur: 8.83, hold: 5200 },
+      { cue: "Lens 2 gold true closure", text: "Switch to verified Gold Closure and APAC E-Commerce jumps to #1 at 58.6%, while US East Banking slides to #8.", segs: ["Switch to verified Gold Closure and APAC E-Commerce jumps to #1 at", "58.6%", "while US East Banking slides to #8"], ends: [0.503, 0.71, 1.0], audio: "assets/audio/en/cluster-rank-2.mp3", dur: 10.08, hold: 5200 },
+      { cue: "Lens 3 P99 latency ascending", text: "Sort by P99 tail latency and Smart Factory Edge leads at 3.2 seconds, while token-heavy clusters lag at the bottom.", segs: ["Sort by P99 tail latency and Smart Factory Edge leads at 3.2 seconds", "while token-heavy clusters lag at the bottom"], ends: [0.647, 1.0], audio: "assets/audio/en/cluster-rank-3.mp3", dur: 9.19, hold: 5200 },
+      { cue: "Lens 4 unit gross margin", text: "Finally, rank by unit gross margin: Global SaaS Tax takes #1 at 74.5%, with six clusters clearing our 60% SaaS benchmark.", segs: ["Finally, rank by unit gross margin", "Global SaaS Tax takes #1 at 74.5%", "with six clusters clearing our 60% SaaS benchmark"], ends: [0.258, 0.651, 1.0], audio: "assets/audio/en/cluster-rank-4.mp3", dur: 11.33, hold: 5200 },
+      { cue: "Leaderboard verdict", text: "All four lenses tell the same story—disciplined model routing compounds margin, while brute-force token burn destroys it.", segs: ["All four lenses tell the same story—disciplined model routing", "compounds margin", "while brute-force token burn destroys it"], ends: [0.541, 0.672, 1.0], audio: "assets/audio/en/cluster-rank-5.mp3", dur: 7.82, hold: 5800 },
     ],
     "board-faq": [
-      makeCue("Addressing four investment committee questions: cheaper APIs cannot fix nineteen-second tail latency.", 5800),
-      makeCue("We pivot monetization from token packs to outcome-based pricing, and halt bespoke seventy-billion fine-tuning.", 5800),
-      makeCue("Every cent saved by semantic routing now flows directly into software gross margin.", 5400)
+      { cue: "IC Q1 and Q2", text: "Addressing four key Investment Committee questions: first, API price cuts won't fix 19-second tail latency; second, high PoC scores came from hand-cleaned PDFs.", segs: ["Addressing four key Investment Committee questions, first", "API price cuts won't fix 19-second tail latency", "second, high PoC scores came from hand-cleaned PDFs"], ends: [0.336, 0.733, 1.0], audio: "assets/audio/en/board-faq-1.mp3", dur: 11.57, hold: 5800 },
+      { cue: "IC Q3 and Q4", text: "Third, we shift contracts from raw token packs to verified-closure pricing; fourth, we halt bespoke 70B full-parameter fine-tuning immediately.", segs: ["Third", "we shift contracts from raw token packs to verified-closure pricing", "fourth, we halt bespoke 70B full-parameter fine-tuning immediately"], ends: [0.026, 0.441, 1.0], audio: "assets/audio/en/board-faq-2.mp3", dur: 10.22, hold: 5800 },
+      { cue: "Software margin moat", text: "Pairing outcome pricing externally with semantic routing internally turns every engineering efficiency straight into gross margin.", segs: ["Pairing outcome pricing externally", "with semantic routing internally turns every engineering efficiency", "straight", "into gross margin"], ends: [0.263, 0.842, 0.868, 1.0], audio: "assets/audio/en/board-faq-3.mp3", dur: 8.59, hold: 5400 },
     ],
     "action-roadmap": [
-      makeCue("Three iron laws anchor execution: retire gross token KPIs, clean RAG chunks first, and cap frontier fallback at eight percent.", 5600),
-      makeCue("Days one to forty-five enforce loop circuit breakers, prefix caching, and expired document quarantine.", 5600),
-      makeCue("By Day ninety, full semantic routing and outcome billing lock blended gross margin above sixty-eight percent.", 5800)
+      { cue: "Three iron laws", text: "Three iron laws govern execution: retire gross token KPIs, fix RAG data hygiene first, and cap frontier escalation at 8%.", segs: ["Three iron laws govern execution, retire gross token KPIs", "fix RAG data hygiene first, and cap frontier escalation at 8%"], ends: [0.456, 1.0], audio: "assets/audio/en/action-roadmap-1.mp3", dur: 10.63, hold: 5600 },
+      { cue: "Days 1 to 45 gates", text: "In the first 45 days, we enforce loop circuit-breakers, global prefix caching, and automated quarantine of expired RAG docs.", segs: ["In the first 45 days, we enforce loop circuit-breakers", "global prefix caching, and automated quarantine of expired RAG docs"], ends: [0.443, 1.0], audio: "assets/audio/en/action-roadmap-2.mp3", dur: 9.22, hold: 5600 },
+      { cue: "Days 46 to 90 gates", text: "By Day 70 all clusters run four-tier routing at or below 9 cents a ticket, locking blended gross margin above 68% by Day 90.", segs: ["By Day 70 all clusters run four-tier routing at or below 9 cents a", "ticket", "locking blended gross margin above 68% by Day 90"], ends: [0.485, 0.536, 1.0], audio: "assets/audio/en/action-roadmap-3.mp3", dur: 10.13, hold: 5800 },
     ],
-    "finale": [makeCue("The next era of AI rewards deterministic closures in the fewest steps, not burning the most tokens. Thank you.", 7600)]
+    "finale": [
+      { cue: "Closing verdict", text: "The next era of enterprise AI won't reward burning the most tokens—it rewards delivering deterministic closures in the fewest steps. Thank you.", segs: ["The next era of enterprise AI won't reward burning the most tokens—", "it rewards delivering deterministic closures in the fewest steps", "Thank you"], ends: [0.484, 0.953, 1.0], audio: "assets/audio/en/finale-1.mp3", dur: 10.1, hold: 7600 },
+    ],
   };
 
   function setupEnglishDom() {

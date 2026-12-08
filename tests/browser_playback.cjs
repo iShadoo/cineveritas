@@ -246,13 +246,47 @@ async function checkLaunch() {
   await evaluate(`(() => {
     const cue = VOICE_TIMELINE[SLIDE_LIST[0].id][0];
     cue.audio = 'https://example.invalid/audio.mp3';
-    cue.speech = false;
-    window.audioAttempts = 0;
-    window.Audio = function () { window.audioAttempts++; throw new Error('Audio test fixture'); };
+    cue.speech = true;
+    window.externalAudioAttempts = 0;
+    window.preloadedLocalAudio = 0;
+    window.spokenVoices = [];
+    window.Audio = function (initialSrc) {
+      let currentSrc = initialSrc || '';
+      const record = (val) => {
+        if (/^https?:/i.test(String(val || ''))) window.externalAudioAttempts++;
+        else if (/^file:/i.test(String(val || ''))) window.preloadedLocalAudio++;
+      };
+      if (currentSrc) record(currentSrc);
+      return Object.defineProperty({ preload: 'auto' }, 'src', {
+        get() { return currentSrc; },
+        set(v) { currentSrc = v; record(v); },
+      });
+    };
+    window.SpeechSynthesisUtterance = function (txt) { this.text = txt; };
+    Object.defineProperty(window, 'speechSynthesis', {
+      configurable: true,
+      value: {
+        speaking: false,
+        pending: false,
+        getVoices() {
+          return [
+            { name: 'Albert', lang: 'en-US', localService: true },
+            { name: 'Fred', lang: 'en-US', localService: true },
+            { name: 'Zarvox', lang: 'zh-CN', localService: true },
+            { name: 'Microsoft Yunyang Online (Natural) - Chinese (Mainland)', lang: 'zh-CN', localService: false },
+            { name: 'Microsoft Andrew Online (Natural) - English (United States)', lang: 'en-US', localService: false },
+          ];
+        },
+        cancel() {},
+        speak(u) { window.spokenVoices.push(u.voice && u.voice.name); },
+      },
+    });
   })()`);
   await evaluate('document.querySelector("#cd-gate-start").click()');
   assert.equal(await evaluate('document.querySelector("#cd-stage").dataset.auto'), 'true');
-  assert.equal(await evaluate('window.audioAttempts'), 0, 'An external audio URL must never be opened');
+  assert.equal(await evaluate('window.externalAudioAttempts'), 0, 'An external audio URL must never be opened');
+  assert.equal(await evaluate('window.preloadedLocalAudio'), 1, 'Next local packaged MP3 should preload cleanly');
+  assert.deepEqual(await evaluate('window.spokenVoices'), ['Microsoft Yunyang Online (Natural) - Chinese (Mainland)']);
   await key('p', 'KeyP', 80);
   assert.equal(await evaluate('document.querySelector("#cd-stage").dataset.auto'), 'false');
   await key('m', 'KeyM', 77);

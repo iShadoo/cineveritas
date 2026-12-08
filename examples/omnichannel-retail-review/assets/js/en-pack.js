@@ -503,90 +503,88 @@
     ]
   };
 
-  function makeCue(text, holdMs) {
-    var parts = text.split(/(?<=[.!?;,])\s+/).filter(Boolean);
-    var total = parts.reduce(function (a, s) { return a + s.length; }, 0) || 1;
-    var acc = 0;
-    var ends = parts.map(function (s) { acc += s.length; return Number((acc / total).toFixed(3)); });
-    if (ends.length) ends[ends.length - 1] = 1;
-    var dur = Math.max(3.8, Number((text.split(/\s+/).length / 2.65).toFixed(2)));
-    return { dur: dur, hold: holdMs || 6500, text: text, segs: parts, ends: ends };
-  }
-
   window.VOICE_TIMELINE = {
     "home": [
-      makeCue("Welcome to the Arelquay Retail fiscal twenty-six audit, tracking six hundred eighty stores and twelve point four million members.", 9500),
-      makeCue("Zooming into East Flagship Zone: two hundred ten stores generate one point six four billion net revenue at nineteen point six percent net margin.", 8000),
-      makeCue("In Direct Digital Mall, eighty-six hundred thousand Black-Card members renew at seventy-six percent, offsetting public livestream churn.", 8000),
-      makeCue("Click the top-right dots anytime to switch themes. Let us start by stripping headline GMV bloat.", 6500)
+      { cue: "Omnichannel constellation overview", text: "Welcome to the Arelquay Retail FY26 margin audit. Today we look inside 680 stores and 12.4M member records to separate headline GMV noise from real net profit.", segs: ["Welcome to the Arelquay Retail FY26 margin audit", "Today we look inside 680 stores and 12.4M member records to separate", "headline GMV noise from real net profit"], ends: [0.323, 0.801, 1.0], audio: "assets/audio/en/home-1.mp3", dur: 14.18, hold: 9500 },
+      { cue: "Spotlight East Flagship Zone", text: "Let's zoom into East Flagship Zone first—210 direct stores generating $1.64B in audited net revenue at a 19.6% net margin.", segs: ["Let's zoom", "into East Flagship Zone first—210 direct stores generating $1.64B", "in audited net revenue at a 19.6% net margin"], ends: [0.063, 0.578, 1.0], audio: "assets/audio/en/home-2.mp3", dur: 11.38, hold: 8000 },
+      { cue: "Spotlight Direct Digital Mall", text: "Over in Direct Digital Mall, 860,000 Black-Card households renew at 76%, helping offset heavy return drag from external livestreams.", segs: ["Over in Direct Digital Mall", "860,000 Black-Card households renew at 76%", "helping offset heavy return drag from external livestreams"], ends: [0.216, 0.616, 1.0], audio: "assets/audio/en/home-3.mp3", dur: 11.04, hold: 8000 },
+      { cue: "Return to global orbit", text: "Pulling back to the full constellation shows wide margin dispersion across our six units. Let's start by locking our accounting baseline.", segs: ["Pulling back to the full constellation shows wide margin dispersion", "across our six units", "Let's start by locking our accounting baseline"], ends: [0.472, 0.639, 1.0], audio: "assets/audio/en/home-4.mp3", dur: 9.24, hold: 6500 },
     ],
     "scope": [
-      makeCue("Every finding rests on forty-two point eight million raw order lines across all three hundred sixty-five days.", 7000),
-      makeCue("We cross-reconcile POS receipts, WMS rider trajectories, deduplicated VIP profiles, and batch COGS ledgers.", 8000)
+      { cue: "42.8M reconciled order lines", text: "Every number in this review rests on 42.8M raw order lines captured across all 365 days of fiscal 2026.", segs: ["Every number in this review rests on 42.8M raw order lines captured", "across all 365 days of fiscal 2026"], ends: [0.608, 1.0], audio: "assets/audio/en/scope-1.mp3", dur: 10.68, hold: 7000 },
+      { cue: "Four-ledger cross-check", text: "We cross-reconciled store POS receipts, Mini-App checkouts, WMS courier timestamps, and 186,000 batch COGS and rebate contracts.", segs: ["We cross-reconciled store POS receipts, Mini-App checkouts", "WMS courier timestamps, and 186,000 batch COGS and rebate contracts"], ends: [0.382, 1.0], audio: "assets/audio/en/scope-2.mp3", dur: 11.06, hold: 8000 },
     ],
     "waterfall": [
-      makeCue("War-room headline GMV reached six point eight four billion dollars, yet nearly thirty percent never became real revenue.", 6500),
-      makeCue("Stripping bot wash, unpaid cart holds, twenty-four hour promo returns, and internal stock transfers.", 8000),
-      makeCue("Audited net revenue stands at four point eight two billion, our sole baseline for every margin benchmark ahead.", 7500)
+      { cue: "$6.84B war-room GMV", text: "War-room dashboards celebrated $6.84B in raw GMV—yet nearly 30% of that volume never became banked revenue.", segs: ["War-room dashboards celebrated $6.84B in raw GMV—yet nearly 30% of", "that volume never became banked revenue"], ends: [0.734, 1.0], audio: "assets/audio/en/waterfall-1.mp3", dur: 9.96, hold: 6500 },
+      { cue: "Four non-revenue deductions", text: "Once we strip $0.42B in bot wash, $0.79B in unpaid cart holds, $0.46B in 24h promo returns, and $0.35B in internal stock transfers...", segs: ["Once we strip $0.42B in bot wash, $0.79B in unpaid cart holds", "$0.46B in 24h promo returns", "and $0.35B in internal stock transfers.."], ends: [0.434, 0.712, 1.0], audio: "assets/audio/en/waterfall-2.mp3", dur: 16.27, hold: 8000 },
+      { cue: "$4.82B audited net revenue", text: "Audited net revenue lands at $4.82B—our single clean denominator for every margin benchmark ahead.", segs: ["Audited net revenue lands at $4.82B—our single clean denominator", "for every margin benchmark ahead"], ends: [0.7, 1.0], audio: "assets/audio/en/waterfall-3.mp3", dur: 9.74, hold: 7500 },
     ],
     "blindspots": [
-      makeCue("First, we disclose three timing cutoffs: Q4 vendor rebates, deferred VIP fees, and walk-in cash attribution.", 7500),
-      makeCue("Second, we lock three red-lines: strict same-store cohorts, P90 tail reporting, and subsidy-deducted net margin.", 7500)
+      { cue: "Three timing cutoffs", text: "Before reading growth trends, note three timing cutoffs: $115M in unsigned Q4 vendor rebates, deferred VIP fees, and 14% unattributed cash walk-ins.", segs: ["Before reading growth trends, note three timing cutoffs", "$115M in unsigned Q4 vendor rebates, deferred VIP fees", "and 14% unattributed cash walk-ins"], ends: [0.253, 0.713, 1.0], audio: "assets/audio/en/blindspots-1.mp3", dur: 13.54, hold: 7500 },
+      { cue: "Three statistical red-lines", text: "We also enforce three hard rules: strict same-store cohorts, P90 tail reporting on delivery, and full deduction of traffic subsidies from zone margin.", segs: ["We also enforce three hard rules, strict same-store cohorts", "P90 tail reporting on delivery", "and full deduction of traffic subsidies from zone margin"], ends: [0.349, 0.639, 1.0], audio: "assets/audio/en/blindspots-2.mp3", dur: 9.94, hold: 7500 },
     ],
-    "ch-growth": [makeCue("Chapter One: separating new-store expansion from our four hundred ninety legacy same-store cohort.", 5200)],
+    "ch-growth": [
+      { cue: "Chapter 1 transition", text: "Chapter One—separating aggressive new-store openings from the true health of our 490 legacy locations.", segs: ["Chapter One—separating aggressive new-store openings from the true", "health of our 490 legacy locations"], ends: [0.619, 1.0], audio: "assets/audio/en/ch-growth-1.mp3", dur: 7.9, hold: 5200 },
+    ],
     "trend-gmv": [
-      makeCue("Headline net revenue rose thirty-four point six percent, boosted by June and November promo spikes.", 6500),
-      makeCue("Isolating four hundred ninety legacy stores reveals same-store revenue contracted slightly to zero point nine four times.", 8000),
-      makeCue("All net top-line expansion came from one hundred ninety new stores, whose payback stretched to twenty-three months.", 7500)
+      { cue: "Headline 12-month revenue curve", text: "At the top line, net revenue climbed 34.6% year over year, lifted by strong June and November promotional peaks.", segs: ["At the top line, net revenue climbed 34.6% year over year", "lifted by strong June and November promotional peaks"], ends: [0.594, 1.0], audio: "assets/audio/en/trend-gmv-1.mp3", dur: 8.95, hold: 6500 },
+      { cue: "Split 490 legacy vs 190 new stores", text: "Splitting the cohorts tells a different story: 490 mature stores contracted to 0.94× same-store sales, slipping 6.2% in December.", segs: ["Splitting the cohorts tells a different story", "490 mature stores contracted to 0.94× same-store sales", "slipping 6.2% in December"], ends: [0.275, 0.727, 1.0], audio: "assets/audio/en/trend-gmv-2.mp3", dur: 11.71, hold: 8000 },
+      { cue: "23-month new store payback", text: "More than 100% of net growth came from opening 190 new stores—whose average capex payback has stretched to 23 months.", segs: ["More than 100% of net growth came from opening 190 new stores—whose", "average capex payback has stretched to 23 months"], ends: [0.608, 1.0], audio: "assets/audio/en/trend-gmv-3.mp3", dur: 8.93, hold: 7500 },
     ],
     "cohort-bars": [
-      makeCue("New tier-two stores average just two point four thousand per square meter, below our three-thousand breakeven line.", 7000),
-      makeCue("Morphing to sixty-day post-promo retention: direct app buyers retain forty-four percent, while livestream buyers collapse to nine point four percent.", 8000),
-      makeCue("Subsidized flash-sale traffic fails to compound; capital must return to high-retention Black-Card cohorts.", 7000)
+      { cue: "Store productivity vs breakeven", text: "Looking at unit yield, new Tier-2 and Tier-3 stores average $2.4k/sqm a month—below our $3.0k/sqm breakeven floor.", segs: ["Looking at unit yield", "new Tier-2 and Tier-3 stores average $2.4k/sqm a month—below our $", "3.0k/sqm breakeven floor"], ends: [0.158, 0.743, 1.0], audio: "assets/audio/en/cohort-bars-1.mp3", dur: 12.82, hold: 7000 },
+      { cue: "Morph to 60-day unsubsidized retention", text: "Morphing the chart to Day-60 post-promo retention: direct App buyers hold at 44%, while influencer livestream buyers collapse to 9.4%.", segs: ["Morphing the chart to Day-60 post-promo retention", "direct App buyers hold at 44%", "while influencer livestream buyers collapse to 9.4%"], ends: [0.324, 0.584, 1.0], audio: "assets/audio/en/cohort-bars-2.mp3", dur: 11.28, hold: 8000 },
+      { cue: "Subsidy reallocation takeaway", text: "Subsidized flash-sale traffic evaporates the moment coupons stop; acquisition spend has to shift back to Black-Card cohorts.", segs: ["Subsidized flash-sale traffic evaporates the moment coupons stop", "acquisition spend has to shift back to Black-Card cohorts"], ends: [0.576, 1.0], audio: "assets/audio/en/cohort-bars-3.mp3", dur: 8.57, hold: 7000 },
     ],
     "profit-diverge": [
-      makeCue("New stores, private-label mix, and AI replenishment added seventy-nine million in gross profit.", 7000),
-      makeCue("Yet paid traffic subsidies and forty-two bleeding tail stores erased nearly ninety percent of those gains.", 7500)
+      { cue: "+$79M operational margin gains", text: "On our margin bridge, private-label expansion, new stores, and AI fresh replenishment worked hard to add $79M in gross profit.", segs: ["On our margin bridge, private-label expansion, new stores", "and AI fresh replenishment worked hard to add $79M in gross profit"], ends: [0.443, 1.0], audio: "assets/audio/en/profit-diverge-1.mp3", dur: 9.6, hold: 7000 },
+      { cue: "-$69.7M front-end margin bleed", text: "Yet $39M in paid traffic subsidies and $14.2M lost across 42 bleeding tail stores wiped out 88% of those operational gains.", segs: ["Yet $39M in paid traffic subsidies and $14.2M lost", "across 42 bleeding tail stores wiped out 88% of those operational", "gains"], ends: [0.453, 0.978, 1.0], audio: "assets/audio/en/profit-diverge-2.mp3", dur: 11.86, hold: 7500 },
     ],
-    "ch-funnel": [makeCue("Chapter Two: penetrating twelve point four million members and P90 fulfillment tail delays.", 5200)],
+    "ch-funnel": [
+      { cue: "Chapter 2 transition", text: "Chapter Two—drilling through 12.4M member accounts and exposing dinner-rush P90 delivery meltdowns.", segs: ["Chapter Two—drilling through 12.4M member accounts and exposing", "dinner-rush P90 delivery meltdowns"], ends: [0.639, 1.0], audio: "assets/audio/en/ch-funnel-1.mp3", dur: 8.45, hold: 5200 },
+    ],
     "member-cloud": [
-      makeCue("Thirty-six hundred particles map twelve point four million registered members at scale.", 6500),
-      makeCue("Only forty-two point three percent completed an active purchase this year; seven million accounts sit dormant.", 7500),
-      makeCue("Sixteen point nine percent reached quarterly cross-category repeat orders across fresh and private label.", 7500),
-      makeCue("At the core, three point eight percent Black-Card households generate forty-nine point two percent of company net profit.", 8000)
+      { cue: "3,600 member particles", text: "These 3,600 particles map all 12.4M deduplicated registered members to scale.", segs: ["These 3,600 particles map all 12.4M deduplicated registered members", "to scale"], ends: [0.898, 1.0], audio: "assets/audio/en/member-cloud-1.mp3", dur: 6.91, hold: 6500 },
+      { cue: "5.24M active paying members", text: "Filter to customers who actually paid for an order this year and only 42.3% remain—over 7M sign-ups went dormant after claiming welcome freebies.", segs: ["Filter to customers who actually paid for an order this year and", "only 42.3% remain—over 7M sign-ups went dormant after claiming", "welcome freebies"], ends: [0.379, 0.916, 1.0], audio: "assets/audio/en/member-cloud-2.mp3", dur: 10.66, hold: 7500 },
+      { cue: "2.10M cross-category repeaters", text: "Filter again for quarterly cross-category repeaters across produce and private label, and we narrow to 2.1M members, or 16.9%.", segs: ["Filter again for quarterly cross-category repeaters", "across produce and private label, and we narrow to 2.1M members", "or 16.9%"], ends: [0.346, 0.806, 1.0], audio: "assets/audio/en/member-cloud-3.mp3", dur: 10.85, hold: 7500 },
+      { cue: "470k Black-Card core", text: "At the center sit 470,000 Black-Card households—just 3.8% of accounts, yet they generate 49.2% of company-wide net margin.", segs: ["At the center sit 470,000 Black-Card households—just 3.8% of", "accounts", "yet they generate 49.2% of company-wide net margin"], ends: [0.489, 0.533, 1.0], audio: "assets/audio/en/member-cloud-4.mp3", dur: 10.32, hold: 8000 },
     ],
     "fulfill-span": [
-      makeCue("National mean delivery sits at thirty-eight minutes, masking severe regional dinner-rush congestion.", 7000),
-      makeCue("Southwest and North dark-stores spike to one hundred forty-two minutes at P90, triple East Kunshan.", 8000),
-      makeCue("Automatic late-delivery penalty coupons wiped out sixty-four percent of local instant-retail margin.", 7000)
+      { cue: "Mean vs P50-to-P90 delivery span", text: "Turning to instant-retail fulfillment: a blended 38-minute national average makes every hub look comfortably inside our 60-minute promise.", segs: ["Turning to instant-retail fulfillment", "a blended 38-minute national average makes every hub look", "comfortably inside our 60-minute promise"], ends: [0.227, 0.705, 1.0], audio: "assets/audio/en/fulfill-span-1.mp3", dur: 9.82, hold: 7000 },
+      { cue: "3.4x regional P90 gap", text: "Plotting P50 to P90 exposes the bottleneck—East Kunshan holds P90 at 42 minutes, while Southwest dinner-rush tails spike to 142 minutes.", segs: ["Plotting P50 to P90 exposes the bottleneck—East Kunshan holds P90", "at 42 minutes", "while Southwest dinner-rush tails spike to 142 minutes"], ends: [0.486, 0.63, 1.0], audio: "assets/audio/en/fulfill-span-2.mp3", dur: 11.69, hold: 8000 },
+      { cue: "Late-delivery voucher bleed", text: "Those slowest 10% of orders triggered automatic late-delivery vouchers that erased 64% of local instant-retail margin.", segs: ["Those slowest 10% of orders triggered automatic late-delivery", "vouchers that erased 64% of local instant-retail margin"], ends: [0.525, 1.0], audio: "assets/audio/en/fulfill-span-3.mp3", dur: 9.05, hold: 7000 },
     ],
     "channel-mix": [
-      makeCue("In-store POS and direct Mini-App orders contribute seventy-five point five percent of audited net revenue.", 7000),
-      makeCue("Customers linked to store CRM advisors achieve seventy-four percent ninety-day repeat rates and under two percent returns.", 8000),
-      makeCue("Influencer livestreams suffer a thirty-one point five percent return rate, destroying unit economics.", 7500)
+      { cue: "75.5% owned channel revenue share", text: "Across channels, owned stores and our direct Mini-App drive 75.5% of audited net revenue and over 90% of operating profit.", segs: ["Across channels", "owned stores and our direct Mini-App drive 75.5% of audited net", "revenue and over 90% of operating profit"], ends: [0.091, 0.633, 1.0], audio: "assets/audio/en/channel-mix-1.mp3", dur: 10.94, hold: 7000 },
+      { cue: "90-day repeat and return stack", text: "The stacked outcome bars show why: members paired with private CRM advisors hit 74.2% 90-day repeat with just a 1.9% return rate.", segs: ["The stacked outcome bars show why, members paired", "with private CRM advisors hit 74.2% 90-day repeat", "with just a 1.9% return rate"], ends: [0.231, 0.738, 1.0], audio: "assets/audio/en/channel-mix-2.mp3", dur: 11.76, hold: 8000 },
+      { cue: "31.5% livestream return drag", text: "Public influencer livestreams suffer a 31.5% return rate—nearly one in three orders comes back, turning unit margin negative.", segs: ["Public influencer livestreams suffer a 31.5% return rate—nearly one", "in three orders comes back", "turning unit margin negative"], ends: [0.623, 0.788, 1.0], audio: "assets/audio/en/channel-mix-3.mp3", dur: 10.1, hold: 7500 },
     ],
-    "ch-org": [makeCue("Chapter Three: re-ranking twelve regional zones across four lenses and answering six board questions.", 5200)],
+    "ch-org": [
+      { cue: "Chapter 3 transition", text: "Chapter Three—re-ranking all 12 operating zones across four financial lenses and answering six direct board questions.", segs: ["Chapter Three—re-ranking all 12 operating zones", "across four financial lenses and answering six direct board", "questions"], ends: [0.478, 0.942, 1.0], audio: "assets/audio/en/ch-org-1.mp3", dur: 8.74, hold: 5200 },
+    ],
     "region-shuffle": [
-      makeCue("Lens One ranks raw GMV growth: Southwest Core leads at two point one eight times via heavy subsidies.", 7500),
-      makeCue("Switching to Net Margin flips the leaderboard: East Metro leads at twenty point four percent while Southwest sinks to last.", 7500),
-      makeCue("Adding white median ticks exposes dispersion: North Capital averages four point seven k, but its median is just three point one k.", 7500),
-      makeCue("Sorting ascending by payback months confirms East and South recover capex in one year, versus thirty-two months in Southwest.", 8000)
+      { cue: "Lens 1 GMV growth multiple", text: "Under Lens One's legacy GMV growth ranking, subsidy-heavy Southwest Core sits #1 at 2.18×, while East Metro ranks fourth.", segs: ["Under Lens One's legacy GMV growth ranking", "subsidy-heavy Southwest Core sits #1 at 2.18×", "while East Metro ranks fourth"], ends: [0.4, 0.815, 1.0], audio: "assets/audio/en/region-shuffle-1.mp3", dur: 9.58, hold: 7500 },
+      { cue: "Lens 2 subsidy-deducted net margin", text: "Switch to Lens Two—subsidy-deducted net margin—and the board flips: East Metro leads at 20.4%, while Southwest drops to dead last at 3.8%.", segs: ["Switch to Lens Two—subsidy-deducted net margin—and the board flips", "East Metro leads at 20.4%", "while Southwest drops to dead last at 3.8%"], ends: [0.401, 0.667, 1.0], audio: "assets/audio/en/region-shuffle-2.mp3", dur: 11.35, hold: 7500 },
+      { cue: "Lens 3 store mean vs median tick", text: "Lens Three overlays white median ticks on store yield: North Capital's $4.7k/sqm average masks a weak $3.1k/sqm median.", segs: ["Lens Three overlays white median ticks on store yield", "North Capital's $4.7k/sqm average masks a weak $3.1k/sqm median"], ends: [0.329, 1.0], audio: "assets/audio/en/region-shuffle-3.mp3", dur: 12.98, hold: 7500 },
+      { cue: "Lens 4 capex payback months", text: "Lens Four sorts by capex payback: East and Bay Area pay back in roughly 12 months, whereas Southwest and Northeast exceed 32 months.", segs: ["Lens Four sorts by capex payback", "East and Bay Area pay back in roughly 12 months", "whereas Southwest and Northeast exceed 32 months"], ends: [0.235, 0.647, 1.0], audio: "assets/audio/en/region-shuffle-4.mp3", dur: 9.96, hold: 8000 },
     ],
     "board-faq": [
-      makeCue("Addressing top board questions: cap FY27 store openings at fifty prime sites and cut negative-ROI livestream slots.", 8500),
-      makeCue("Scale proven AI replenishment to four hundred stores and tie regional bonuses directly to net margin and P90 SLA.", 8500)
+      { cue: "Board FAQ 1 to 3", text: "On our six board decisions: cap FY27 openings at 50 prime Tier-1 sites, exit negative-margin livestream slots, and double down on Black-Card perks.", segs: ["On our six board decisions", "cap FY27 openings at 50 prime Tier-1 sites", "exit negative-margin livestream slots", "and double down on Black-Card perks"], ends: [0.162, 0.559, 0.814, 1.0], audio: "assets/audio/en/board-faq-1.mp3", dur: 11.57, hold: 8500 },
+      { cue: "Board FAQ 4 to 6", text: "Consolidate cold-chain picking in North and Southwest before scaling volume, expand AI fresh replenishment to 400 stores, and tie regional bonuses strictly to net margin.", segs: ["Consolidate cold-chain picking in North and Southwest", "before scaling volume, expand AI fresh replenishment to 400 stores", "and tie regional bonuses strictly to net margin"], ends: [0.273, 0.706, 1.0], audio: "assets/audio/en/board-faq-2.mp3", dur: 13.01, hold: 8500 },
     ],
     "nine-facts": [
-      makeCue("Summarizing nine counter-intuitive facts: thirty percent GMV wash, legacy store dip, and subsidy margin bleed.", 7500),
-      makeCue("Under four percent VIPs drive half of profit, while one hundred forty-two minute P90 tails trigger refund bleed.", 7500),
-      makeCue("AI replenishment proved deterministic waste cuts, and exiting forty-two tail stores unlocks immediate cash flow.", 8000)
+      { cue: "Nine audit truths row 1", text: "Distilling nine audit truths: nearly 30% of headline GMV was wash, mature stores dipped to 0.94×, and traffic subsidies ate most new gross profit.", segs: ["Distilling nine audit truths, nearly 30% of headline GMV was wash", "mature stores dipped to 0.94×", "and traffic subsidies ate most new gross profit"], ends: [0.479, 0.715, 1.0], audio: "assets/audio/en/nine-facts-1.mp3", dur: 13.22, hold: 7500 },
+      { cue: "Nine audit truths row 2", text: "Just 3.8% of Black-Card households drive half our profit, 142-minute P90 tails bleed margin, and livestream returns hit 31.5%.", segs: ["Just 3.8% of Black-Card households drive half our profit", "142-minute P90 tails bleed margin, and livestream returns hit 31.5%"], ends: [0.378, 1.0], audio: "assets/audio/en/nine-facts-2.mp3", dur: 11.28, hold: 7500 },
+      { cue: "Nine audit truths row 3", text: "Meanwhile, AI replenishment cut spoilage by 1.8pp across twin-store controls, and exiting 42 tail stores unlocks immediate cash flow.", segs: ["Meanwhile", "AI replenishment cut spoilage by 1.8pp across twin-store controls", "and exiting 42 tail stores unlocks immediate cash flow"], ends: [0.073, 0.584, 1.0], audio: "assets/audio/en/nine-facts-3.mp3", dur: 11.47, hold: 8000 },
     ],
     "action-plan": [
-      makeCue("By March twenty-seven, restructure forty-two tail stores and redirect livestream spend into Black-Card onboarding.", 7000),
-      makeCue("By June, cap peak P90 delivery below sixty-five minutes and scale AI replenishment to four hundred stores.", 7500),
-      makeCue("By September, restore legacy same-store growth to one point zero five times, audited strictly via GL ledgers.", 7000)
+      { cue: "Q1 March 2027 gate", text: "Our FY27 turnaround sets three hard quarterly gates: by March, close or convert 42 cash-bleeding stores and shift promo budget to Black-Card onboarding.", segs: ["Our FY27 turnaround sets three hard quarterly gates, by March", "close or convert 42 cash-bleeding stores and shift promo budget to", "Black-Card onboarding"], ends: [0.45, 0.885, 1.0], audio: "assets/audio/en/action-plan-1.mp3", dur: 11.9, hold: 7000 },
+      { cue: "Q2 June 2027 gate", text: "By June, bring North and Southwest rush-hour P90 delivery under 65 minutes and roll out AI replenishment across 400 core locations.", segs: ["By June", "bring North and Southwest rush-hour P90 delivery under 65 minutes", "and roll out AI replenishment", "across 400 core locations"], ends: [0.049, 0.584, 0.806, 1.0], audio: "assets/audio/en/action-plan-2.mp3", dur: 10.22, hold: 7500 },
+      { cue: "Q3 September 2027 gate", text: "By September, restore legacy same-store sales above 1.05×—verified strictly through audited GL ledgers and raw WMS timestamps.", segs: ["By September", "restore legacy same-store sales above 1.05×—verified strictly", "through audited GL ledgers and raw WMS timestamps"], ends: [0.095, 0.577, 1.0], audio: "assets/audio/en/action-plan-3.mp3", dur: 11.69, hold: 7000 },
     ],
-    "finale": [makeCue("New stores and subsidies only rent noise; same-store repeat rates and net margin build enduring retail value. Thank you.", 7500)]
+    "finale": [
+      { cue: "Closing retail verdict", text: "Store openings and subsidies only rent temporary noise—same-store repeat and real net margin are what build enduring retail value. Thank you.", segs: ["Store openings and subsidies only rent temporary noise—same-store", "repeat and real net margin are what build enduring retail value", "Thank you"], ends: [0.493, 0.947, 1.0], audio: "assets/audio/en/finale-1.mp3", dur: 9.67, hold: 7500 },
+    ],
   };
 
   function setupEnglishDom() {

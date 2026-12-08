@@ -1,0 +1,263 @@
+{
+  "cover": [
+    {
+      "cue": "Orbital stage overview",
+      "text": "Welcome to the Kintavrel AI FY26 production audit. Our live orbital map tracks 12,400 production agents running across six enterprise clouds.",
+      "hold": 7600
+    }
+  ],
+  "ledger-scope": [
+    {
+      "cue": "42.8B monthly gateway throughput",
+      "text": "On paper, Q4 gateway volume surged 6.4× to 42.8B tokens a month, pushing quarterly compute spend past $6.4M.",
+      "hold": 5800
+    },
+    {
+      "cue": "Four-ledger reconciliation gap",
+      "text": "Yet once we reconcile all four operational ledgers, 24h human re-contact tracking covers just 79.2%—hiding a huge layer of false closures.",
+      "hold": 6200
+    }
+  ],
+  "token-waterfall": [
+    {
+      "cue": "Raw 42.8B token baseline",
+      "text": "Let's strip the bloat out of those 42.8B monthly tokens to see where our GPU budget actually goes.",
+      "hold": 5200
+    },
+    {
+      "cue": "Three waste cuts",
+      "text": "We lose 28% to schema retry loops, 31% to uncached 10k-token system prompts, and another 17% to mid-session drop-offs.",
+      "hold": 6200
+    },
+    {
+      "cue": "10.1B net useful output",
+      "text": "Net useful tokens that actually resolve a customer ticket come down to 10.1B—an effective yield of just 23.5%.",
+      "hold": 5800
+    }
+  ],
+  "audit-redlines": [
+    {
+      "cue": "Offline evals vs production gap",
+      "text": "Before reviewing cluster numbers, we lock three red-lines: 94% offline benchmark scores drop by half on messy live docs, and a 2.4-second mean hides 20-second tail stalls.",
+      "hold": 5800
+    },
+    {
+      "cue": "Anti-vanity token rule",
+      "text": "Most importantly, never confuse raw token burn with customer value—runaway retry bills are actively eroding enterprise renewals.",
+      "hold": 5800
+    }
+  ],
+  "ch-01": [
+    {
+      "cue": "Chapter 1 transition",
+      "text": "Chapter One—stripping Q3 free compute vouchers to measure organic ticket closures across our core paying cohort.",
+      "hold": 5400
+    }
+  ],
+  "cohort-divergence": [
+    {
+      "cue": "Raw gateway surge line",
+      "text": "The dashed curve tracks total gateway tokens, which jumped 540% by year-end after Q3's $1.7M free voucher campaign.",
+      "hold": 5400
+    },
+    {
+      "cue": "Q1 fixed cohort solid line",
+      "text": "Now look at the solid curve locking our Q1 cohort of 420 paying tenants: verified closed tickets grew a steady 38%.",
+      "hold": 5600
+    },
+    {
+      "cue": "5x divergence takeaway",
+      "text": "That five-fold gap proves raw compute inflation never translated into deeper workflow adoption inside existing accounts.",
+      "hold": 5600
+    }
+  ],
+  "latency-trap": [
+    {
+      "cue": "Reported arithmetic mean latency",
+      "text": "Next, response speed: in standard weekly reports, average latency sits under 4 seconds across every workflow, looking completely healthy.",
+      "hold": 5400
+    },
+    {
+      "cue": "Split P50 median vs P99 tail",
+      "text": "Splitting P50 median from P99 tail exposes the real pain—supply-chain orchestration P99 spikes to 26.4 seconds, blowing past our 8-second patience cliff.",
+      "hold": 6200
+    },
+    {
+      "cue": "64% abandonment above 8s",
+      "text": "Live session telemetry is unforgiving: once end-to-end wait crosses 8 seconds, user abandonment jumps to 64%.",
+      "hold": 5600
+    }
+  ],
+  "suite-span": [
+    {
+      "cue": "Intra-cloud resolution span",
+      "text": "Why do workflows running on the exact same frontier model perform wildly differently? Look at this intra-cloud resolution span.",
+      "hold": 5800
+    },
+    {
+      "cue": "Strict tool schema contracts",
+      "text": "Inside Supply Chain Cloud alone, suites span 53pp—proving production reliability comes from strict JSON tool contracts, not model size.",
+      "hold": 5800
+    }
+  ],
+  "ch-02": [
+    {
+      "cue": "Chapter 2 transition",
+      "text": "Chapter Two—tracing five-stage session attrition and pinpointing who is burning 63% of our GPU budget.",
+      "hold": 5400
+    }
+  ],
+  "agent-funnel": [
+    {
+      "cue": "184M sessions particle cloud",
+      "text": "We map 184M monthly production sessions onto 3,600 live particles to trace drop-off layer by layer.",
+      "hold": 5000
+    },
+    {
+      "cue": "Guardrail filtering",
+      "text": "First, policy and intent guardrails block 15.2% of off-topic or unauthorized requests right at the gate.",
+      "hold": 4800
+    },
+    {
+      "cue": "RAG retrieval drop",
+      "text": "At hybrid RAG retrieval, another 15.2% miss authoritative knowledge chunks, dropping survival to 69.6%.",
+      "hold": 4800
+    },
+    {
+      "cue": "Surface resolution rate",
+      "text": "61.8% complete tool execution without an immediate human handoff—the surface metric dashboards used to celebrate.",
+      "hold": 5000
+    },
+    {
+      "cue": "24h zero-recontact gold closure",
+      "text": "Once we audit 24h human re-contacts and silent hallucinations, verified gold closures settle at 41.2%.",
+      "hold": 5800
+    }
+  ],
+  "failure-ring": [
+    {
+      "cue": "70.29M failure attribution ring",
+      "text": "Blind trace audits across 70.3M failed sessions completely overturn what engineering teams assumed.",
+      "hold": 5400
+    },
+    {
+      "cue": "Subjective blame vs blind trace",
+      "text": "Internal surveys blamed weak model reasoning for 65% of failures, yet pure model reasoning errors account for just 10.4%.",
+      "hold": 5600
+    },
+    {
+      "cue": "Stale RAG and schema errors",
+      "text": "The real culprits are stale RAG chunks at 46.8% and tool schema mismatches at 28.6%—over three-quarters of bugs are pure data and engineering hygiene.",
+      "hold": 5800
+    }
+  ],
+  "pareto-burn": [
+    {
+      "cue": "GPU Lorenz concentration curve",
+      "text": "Compute spend is just as skewed: the top 8% of runaway agent instances burn 63% of total GPU budget.",
+      "hold": 5400
+    },
+    {
+      "cue": "Model tier overkill",
+      "text": "The tier breakdown shows why—those runaway agents send 78% of simple parcel and address lookups straight to frontier models.",
+      "hold": 5600
+    },
+    {
+      "cue": "4-tier router target state",
+      "text": "Under our four-tier router, semantic cache and 8B specialist models absorb 77% of traffic, reserving frontier models for the hardest 8%.",
+      "hold": 5600
+    }
+  ],
+  "ch-03": [
+    {
+      "cue": "Chapter 3 transition",
+      "text": "Chapter Three—reversing negative unit margins through four-tier semantic routing and re-ranking all 12 delivery clusters.",
+      "hold": 5400
+    }
+  ],
+  "routing-margin": [
+    {
+      "cue": "Legacy negative gross margins",
+      "text": "Sending every turn to frontier models pushed four of six clouds underwater, with Retail Concierge losing 24% gross margin.",
+      "hold": 5600
+    },
+    {
+      "cue": "4-tier cascade margin flip",
+      "text": "Switching on four-tier cascade routing flips every single cloud positive, lifting Support and Tax above 74% gross margin.",
+      "hold": 6000
+    },
+    {
+      "cue": "83.2% unit cost drop",
+      "text": "Compute cost per verified closed ticket drops 83.2%—falling from 53 cents down to just 9 cents.",
+      "hold": 5800
+    }
+  ],
+  "cluster-rank": [
+    {
+      "cue": "Lens 1 raw token volume",
+      "text": "Now let's rank all 12 delivery clusters across four lenses: by raw token volume, US East Banking and Federal Legal top the chart.",
+      "hold": 5200
+    },
+    {
+      "cue": "Lens 2 gold true closure",
+      "text": "Switch to verified Gold Closure and APAC E-Commerce jumps to #1 at 58.6%, while US East Banking slides to #8.",
+      "hold": 5200
+    },
+    {
+      "cue": "Lens 3 P99 latency ascending",
+      "text": "Sort by P99 tail latency and Smart Factory Edge leads at 3.2 seconds, while token-heavy clusters lag at the bottom.",
+      "hold": 5200
+    },
+    {
+      "cue": "Lens 4 unit gross margin",
+      "text": "Finally, rank by unit gross margin: Global SaaS Tax takes #1 at 74.5%, with six clusters clearing our 60% SaaS benchmark.",
+      "hold": 5200
+    },
+    {
+      "cue": "Leaderboard verdict",
+      "text": "All four lenses tell the same story—disciplined model routing compounds margin, while brute-force token burn destroys it.",
+      "hold": 5800
+    }
+  ],
+  "board-faq": [
+    {
+      "cue": "IC Q1 and Q2",
+      "text": "Addressing four key Investment Committee questions: first, API price cuts won't fix 19-second tail latency; second, high PoC scores came from hand-cleaned PDFs.",
+      "hold": 5800
+    },
+    {
+      "cue": "IC Q3 and Q4",
+      "text": "Third, we shift contracts from raw token packs to verified-closure pricing; fourth, we halt bespoke 70B full-parameter fine-tuning immediately.",
+      "hold": 5800
+    },
+    {
+      "cue": "Software margin moat",
+      "text": "Pairing outcome pricing externally with semantic routing internally turns every engineering efficiency straight into gross margin.",
+      "hold": 5400
+    }
+  ],
+  "action-roadmap": [
+    {
+      "cue": "Three iron laws",
+      "text": "Three iron laws govern execution: retire gross token KPIs, fix RAG data hygiene first, and cap frontier escalation at 8%.",
+      "hold": 5600
+    },
+    {
+      "cue": "Days 1 to 45 gates",
+      "text": "In the first 45 days, we enforce loop circuit-breakers, global prefix caching, and automated quarantine of expired RAG docs.",
+      "hold": 5600
+    },
+    {
+      "cue": "Days 46 to 90 gates",
+      "text": "By Day 70 all clusters run four-tier routing at or below 9 cents a ticket, locking blended gross margin above 68% by Day 90.",
+      "hold": 5800
+    }
+  ],
+  "finale": [
+    {
+      "cue": "Closing verdict",
+      "text": "The next era of enterprise AI won't reward burning the most tokens—it rewards delivering deterministic closures in the fewest steps. Thank you.",
+      "hold": 7600
+    }
+  ]
+}

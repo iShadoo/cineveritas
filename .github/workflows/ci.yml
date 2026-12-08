@@ -77,7 +77,7 @@ jobs:
             if [ -f "${deck}index.html" ]; then
               found=$((found + 1))
               echo ">>> Auditing ${deck}"
-              python3 scripts/audit_deck.py --root "${deck}" --require-license
+              python3 scripts/audit_deck.py --root "${deck}" --require-license --require-mp3
             fi
           done
           if [ "$found" -eq 0 ]; then

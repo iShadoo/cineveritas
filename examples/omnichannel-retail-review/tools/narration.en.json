@@ -1,0 +1,263 @@
+{
+  "home": [
+    {
+      "cue": "Omnichannel constellation overview",
+      "text": "Welcome to the Arelquay Retail FY26 margin audit. Today we look inside 680 stores and 12.4M member records to separate headline GMV noise from real net profit.",
+      "hold": 9500
+    },
+    {
+      "cue": "Spotlight East Flagship Zone",
+      "text": "Let's zoom into East Flagship Zone first—210 direct stores generating $1.64B in audited net revenue at a 19.6% net margin.",
+      "hold": 8000
+    },
+    {
+      "cue": "Spotlight Direct Digital Mall",
+      "text": "Over in Direct Digital Mall, 860,000 Black-Card households renew at 76%, helping offset heavy return drag from external livestreams.",
+      "hold": 8000
+    },
+    {
+      "cue": "Return to global orbit",
+      "text": "Pulling back to the full constellation shows wide margin dispersion across our six units. Let's start by locking our accounting baseline.",
+      "hold": 6500
+    }
+  ],
+  "scope": [
+    {
+      "cue": "42.8M reconciled order lines",
+      "text": "Every number in this review rests on 42.8M raw order lines captured across all 365 days of fiscal 2026.",
+      "hold": 7000
+    },
+    {
+      "cue": "Four-ledger cross-check",
+      "text": "We cross-reconciled store POS receipts, Mini-App checkouts, WMS courier timestamps, and 186,000 batch COGS and rebate contracts.",
+      "hold": 8000
+    }
+  ],
+  "waterfall": [
+    {
+      "cue": "$6.84B war-room GMV",
+      "text": "War-room dashboards celebrated $6.84B in raw GMV—yet nearly 30% of that volume never became banked revenue.",
+      "hold": 6500
+    },
+    {
+      "cue": "Four non-revenue deductions",
+      "text": "Once we strip $0.42B in bot wash, $0.79B in unpaid cart holds, $0.46B in 24h promo returns, and $0.35B in internal stock transfers...",
+      "hold": 8000
+    },
+    {
+      "cue": "$4.82B audited net revenue",
+      "text": "Audited net revenue lands at $4.82B—our single clean denominator for every margin benchmark ahead.",
+      "hold": 7500
+    }
+  ],
+  "blindspots": [
+    {
+      "cue": "Three timing cutoffs",
+      "text": "Before reading growth trends, note three timing cutoffs: $115M in unsigned Q4 vendor rebates, deferred VIP fees, and 14% unattributed cash walk-ins.",
+      "hold": 7500
+    },
+    {
+      "cue": "Three statistical red-lines",
+      "text": "We also enforce three hard rules: strict same-store cohorts, P90 tail reporting on delivery, and full deduction of traffic subsidies from zone margin.",
+      "hold": 7500
+    }
+  ],
+  "ch-growth": [
+    {
+      "cue": "Chapter 1 transition",
+      "text": "Chapter One—separating aggressive new-store openings from the true health of our 490 legacy locations.",
+      "hold": 5200
+    }
+  ],
+  "trend-gmv": [
+    {
+      "cue": "Headline 12-month revenue curve",
+      "text": "At the top line, net revenue climbed 34.6% year over year, lifted by strong June and November promotional peaks.",
+      "hold": 6500
+    },
+    {
+      "cue": "Split 490 legacy vs 190 new stores",
+      "text": "Splitting the cohorts tells a different story: 490 mature stores contracted to 0.94× same-store sales, slipping 6.2% in December.",
+      "hold": 8000
+    },
+    {
+      "cue": "23-month new store payback",
+      "text": "More than 100% of net growth came from opening 190 new stores—whose average capex payback has stretched to 23 months.",
+      "hold": 7500
+    }
+  ],
+  "cohort-bars": [
+    {
+      "cue": "Store productivity vs breakeven",
+      "text": "Looking at unit yield, new Tier-2 and Tier-3 stores average $2.4k/sqm a month—below our $3.0k/sqm breakeven floor.",
+      "hold": 7000
+    },
+    {
+      "cue": "Morph to 60-day unsubsidized retention",
+      "text": "Morphing the chart to Day-60 post-promo retention: direct App buyers hold at 44%, while influencer livestream buyers collapse to 9.4%.",
+      "hold": 8000
+    },
+    {
+      "cue": "Subsidy reallocation takeaway",
+      "text": "Subsidized flash-sale traffic evaporates the moment coupons stop; acquisition spend has to shift back to Black-Card cohorts.",
+      "hold": 7000
+    }
+  ],
+  "profit-diverge": [
+    {
+      "cue": "+$79M operational margin gains",
+      "text": "On our margin bridge, private-label expansion, new stores, and AI fresh replenishment worked hard to add $79M in gross profit.",
+      "hold": 7000
+    },
+    {
+      "cue": "-$69.7M front-end margin bleed",
+      "text": "Yet $39M in paid traffic subsidies and $14.2M lost across 42 bleeding tail stores wiped out 88% of those operational gains.",
+      "hold": 7500
+    }
+  ],
+  "ch-funnel": [
+    {
+      "cue": "Chapter 2 transition",
+      "text": "Chapter Two—drilling through 12.4M member accounts and exposing dinner-rush P90 delivery meltdowns.",
+      "hold": 5200
+    }
+  ],
+  "member-cloud": [
+    {
+      "cue": "3,600 member particles",
+      "text": "These 3,600 particles map all 12.4M deduplicated registered members to scale.",
+      "hold": 6500
+    },
+    {
+      "cue": "5.24M active paying members",
+      "text": "Filter to customers who actually paid for an order this year and only 42.3% remain—over 7M sign-ups went dormant after claiming welcome freebies.",
+      "hold": 7500
+    },
+    {
+      "cue": "2.10M cross-category repeaters",
+      "text": "Filter again for quarterly cross-category repeaters across produce and private label, and we narrow to 2.1M members, or 16.9%.",
+      "hold": 7500
+    },
+    {
+      "cue": "470k Black-Card core",
+      "text": "At the center sit 470,000 Black-Card households—just 3.8% of accounts, yet they generate 49.2% of company-wide net margin.",
+      "hold": 8000
+    }
+  ],
+  "fulfill-span": [
+    {
+      "cue": "Mean vs P50-to-P90 delivery span",
+      "text": "Turning to instant-retail fulfillment: a blended 38-minute national average makes every hub look comfortably inside our 60-minute promise.",
+      "hold": 7000
+    },
+    {
+      "cue": "3.4x regional P90 gap",
+      "text": "Plotting P50 to P90 exposes the bottleneck—East Kunshan holds P90 at 42 minutes, while Southwest dinner-rush tails spike to 142 minutes.",
+      "hold": 8000
+    },
+    {
+      "cue": "Late-delivery voucher bleed",
+      "text": "Those slowest 10% of orders triggered automatic late-delivery vouchers that erased 64% of local instant-retail margin.",
+      "hold": 7000
+    }
+  ],
+  "channel-mix": [
+    {
+      "cue": "75.5% owned channel revenue share",
+      "text": "Across channels, owned stores and our direct Mini-App drive 75.5% of audited net revenue and over 90% of operating profit.",
+      "hold": 7000
+    },
+    {
+      "cue": "90-day repeat and return stack",
+      "text": "The stacked outcome bars show why: members paired with private CRM advisors hit 74.2% 90-day repeat with just a 1.9% return rate.",
+      "hold": 8000
+    },
+    {
+      "cue": "31.5% livestream return drag",
+      "text": "Public influencer livestreams suffer a 31.5% return rate—nearly one in three orders comes back, turning unit margin negative.",
+      "hold": 7500
+    }
+  ],
+  "ch-org": [
+    {
+      "cue": "Chapter 3 transition",
+      "text": "Chapter Three—re-ranking all 12 operating zones across four financial lenses and answering six direct board questions.",
+      "hold": 5200
+    }
+  ],
+  "region-shuffle": [
+    {
+      "cue": "Lens 1 GMV growth multiple",
+      "text": "Under Lens One's legacy GMV growth ranking, subsidy-heavy Southwest Core sits #1 at 2.18×, while East Metro ranks fourth.",
+      "hold": 7500
+    },
+    {
+      "cue": "Lens 2 subsidy-deducted net margin",
+      "text": "Switch to Lens Two—subsidy-deducted net margin—and the board flips: East Metro leads at 20.4%, while Southwest drops to dead last at 3.8%.",
+      "hold": 7500
+    },
+    {
+      "cue": "Lens 3 store mean vs median tick",
+      "text": "Lens Three overlays white median ticks on store yield: North Capital's $4.7k/sqm average masks a weak $3.1k/sqm median.",
+      "hold": 7500
+    },
+    {
+      "cue": "Lens 4 capex payback months",
+      "text": "Lens Four sorts by capex payback: East and Bay Area pay back in roughly 12 months, whereas Southwest and Northeast exceed 32 months.",
+      "hold": 8000
+    }
+  ],
+  "board-faq": [
+    {
+      "cue": "Board FAQ 1 to 3",
+      "text": "On our six board decisions: cap FY27 openings at 50 prime Tier-1 sites, exit negative-margin livestream slots, and double down on Black-Card perks.",
+      "hold": 8500
+    },
+    {
+      "cue": "Board FAQ 4 to 6",
+      "text": "Consolidate cold-chain picking in North and Southwest before scaling volume, expand AI fresh replenishment to 400 stores, and tie regional bonuses strictly to net margin.",
+      "hold": 8500
+    }
+  ],
+  "nine-facts": [
+    {
+      "cue": "Nine audit truths row 1",
+      "text": "Distilling nine audit truths: nearly 30% of headline GMV was wash, mature stores dipped to 0.94×, and traffic subsidies ate most new gross profit.",
+      "hold": 7500
+    },
+    {
+      "cue": "Nine audit truths row 2",
+      "text": "Just 3.8% of Black-Card households drive half our profit, 142-minute P90 tails bleed margin, and livestream returns hit 31.5%.",
+      "hold": 7500
+    },
+    {
+      "cue": "Nine audit truths row 3",
+      "text": "Meanwhile, AI replenishment cut spoilage by 1.8pp across twin-store controls, and exiting 42 tail stores unlocks immediate cash flow.",
+      "hold": 8000
+    }
+  ],
+  "action-plan": [
+    {
+      "cue": "Q1 March 2027 gate",
+      "text": "Our FY27 turnaround sets three hard quarterly gates: by March, close or convert 42 cash-bleeding stores and shift promo budget to Black-Card onboarding.",
+      "hold": 7000
+    },
+    {
+      "cue": "Q2 June 2027 gate",
+      "text": "By June, bring North and Southwest rush-hour P90 delivery under 65 minutes and roll out AI replenishment across 400 core locations.",
+      "hold": 7500
+    },
+    {
+      "cue": "Q3 September 2027 gate",
+      "text": "By September, restore legacy same-store sales above 1.05×—verified strictly through audited GL ledgers and raw WMS timestamps.",
+      "hold": 7000
+    }
+  ],
+  "finale": [
+    {
+      "cue": "Closing retail verdict",
+      "text": "Store openings and subsidies only rent temporary noise—same-store repeat and real net margin are what build enduring retail value. Thank you.",
+      "hold": 7500
+    }
+  ]
+}

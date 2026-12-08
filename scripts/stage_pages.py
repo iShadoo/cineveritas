@@ -94,6 +94,19 @@ def build_compiled_demo(root, demo, sources, brand, output):
 
 
 
+def _approved_narration_audio(base_dir, narration_path, audio_subdir="assets/audio"):
+    narration = json.loads(narration_path.read_text(encoding="utf-8"))
+    rels = []
+    for slide_id, steps in narration.items():
+        for step_no in range(1, len(steps) + 1):
+            rel = f"{audio_subdir}/{slide_id}-{step_no}.mp3"
+            candidate = base_dir / rel
+            if candidate.exists() or candidate.is_symlink():
+                approved_file(base_dir, rel)
+                rels.append(rel)
+    return rels
+
+
 def stage_pages(root, output):
     if output.is_symlink() or (output.exists() and (not output.is_dir() or any(output.iterdir()))):
         raise ValueError("Pages output must be a new or empty real directory")
@@ -103,6 +116,13 @@ def stage_pages(root, output):
         for name in DECK_FILES + extra_files:
             path = f"{demo}/{name}"
             manifest[path] = approved_file(root, path)
+        nar_file = approved_file(root, f"{demo}/tools/narration.json")
+        for rel_audio in _approved_narration_audio(root / demo, nar_file, "assets/audio"):
+            manifest[f"{demo}/{rel_audio}"] = approved_file(root, f"{demo}/{rel_audio}")
+        if "assets/js/en-pack.js" in extra_files and (root / demo / "tools/narration.en.json").exists():
+            en_nar_file = approved_file(root, f"{demo}/tools/narration.en.json")
+            for rel_audio in _approved_narration_audio(root / demo, en_nar_file, "assets/audio/en"):
+                manifest[f"{demo}/{rel_audio}"] = approved_file(root, f"{demo}/{rel_audio}")
         name = f"{demo}/LICENSE"
         manifest[name] = approved_file(root, name)
         if manifest[name].read_bytes() != manifest["LICENSE"].read_bytes():
@@ -116,6 +136,9 @@ def stage_pages(root, output):
             build_compiled_demo(root, demo, sources, brand, generated)
             for name in files:
                 manifest[f"{demo}/{name}"] = approved_file(generated, name)
+            gen_nar = approved_file(generated, "tools/narration.json")
+            for rel_audio in _approved_narration_audio(generated, gen_nar, "assets/audio"):
+                manifest[f"{demo}/{rel_audio}"] = approved_file(generated, rel_audio)
             if manifest[f"{demo}/LICENSE"].read_bytes() != manifest["LICENSE"].read_bytes():
                 raise ValueError(f"The generated {demo} LICENSE must match the repository LICENSE")
 

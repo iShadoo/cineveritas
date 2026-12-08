@@ -78,7 +78,7 @@ window.PlayerEngine = (function () {
     const cue = frame.cues[stepIdx] || {};
     const specified = cue.hold ?? (frame.spec.holds || [])[stepIdx] ?? defaultHold;
     const hold = Number.isFinite(specified) && specified >= 0 ? specified : defaultHold;
-    const dur = Number.isFinite(cue.dur) && cue.dur > 0 ? cue.dur * 1000 + 260 : 0;
+    const dur = Number.isFinite(cue.dur) && cue.dur > 0 ? cue.dur * 1000 + 340 : 0;
     return Math.max(hold, dur);
   }
 
@@ -246,7 +246,9 @@ window.PlayerEngine = (function () {
 
   function captionTime(context) {
     const channel = context.channel;
-    if (channel && channel.audio) return channel.playing ? channel.audio.currentTime * 1000 : context.elapsed;
+    if (channel && channel.audio) {
+      return channel.playing && channel.audio.currentTime > 0 ? channel.audio.currentTime * 1000 : elapsedTime(context);
+    }
     return elapsedTime(context);
   }
 
@@ -267,7 +269,7 @@ window.PlayerEngine = (function () {
 
   function cueEnd(context) {
     const last = context.visuals[context.visuals.length - 1];
-    const voicePad = context.voiceDone ? 260 : 0;
+    const voicePad = context.voiceDone ? 340 : 0;
     return Math.max(context.hold, context.duration + voicePad, last ? last.at : 0);
   }
 
@@ -304,7 +306,7 @@ window.PlayerEngine = (function () {
     if (!href || preloaded.href === href) return;
     try {
       const buf = new window.Audio();
-      buf.preload = "metadata";
+      buf.preload = "auto";
       buf.src = href;
       preloaded = { href, audio: buf };
     } catch (_) {
@@ -338,28 +340,102 @@ window.PlayerEngine = (function () {
     releaseChannel(context);
   }
 
+  const NOVELTY_VOICE_RE = /\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Fred|Good News|Hysterical|Jester|Junior|Organ|Pipe Organ|Princess|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|espeak)\b/i;
+
+  function pickSpeechVoice(synthesis, speechLang) {
+    const voices = synthesis.getVoices();
+    if (!voices || !voices.length) return null;
+    const target = String(speechLang || "zh-CN").toLowerCase().replace("_", "-");
+    const base = target.split("-")[0];
+    let best = null;
+    let bestScore = -1;
+    for (const voice of voices) {
+      const vLang = String(voice.lang || "").toLowerCase().replace("_", "-");
+      const vBase = vLang.split("-")[0];
+      if (vBase !== base) continue;
+      const name = String(voice.name || "");
+      if (NOVELTY_VOICE_RE.test(name)) continue;
+      let score = vLang === target ? 35 : (base === "en" && (vLang === "en-us" || vLang === "en-gb") ? 28 : (base === "zh" && vLang.startsWith("zh-cn") ? 32 : 15));
+      if (/\b(Natural|Neural|Multilingual)\b/i.test(name) || /Online.*Natural/i.test(name)) score += 130;
+      else if (/\b(Premium|Enhanced|Siri)\b/i.test(name)) score += 95;
+      else if (/\bGoogle\b/i.test(name)) score += 75;
+      if (/\b(Yunyang|Yunxi|Xiaoxiao|Andrew|Ava|Brian|Aria|Emma|Christopher|Ryan|Sonia)\b/i.test(name)) score += 45;
+      else if (/\b(Samantha|Daniel|Alex|Karen|Moira|Tessa|Tingting|Ting-Ting|Meijia|Sin-ji)\b/i.test(name)) score += 38;
+      if (voice.default) score += 8;
+      if (score > bestScore) {
+        bestScore = score;
+        best = voice;
+      }
+    }
+    return best;
+  }
+
+  function normalizeSpeechText(text, isEn) {
+    let s = String(text || "").replace(/<[^>]+>/g, "").trim();
+    if (!s) return "";
+    if (!isEn) {
+      return s
+        .replace(/(?<![A-Za-z])MR\s*[×xX+]\s*Tokens?(?![A-Za-z])/g, "M R 与 Token")
+        .replace(/(?<![A-Za-z])MR(?![A-Za-z])/g, " M R ")
+        .replace(/(?<![A-Za-z])AB\s*角/g, " A B 角")
+        .replace(/(?<![A-Za-z])SLA(?![A-Za-z])/g, " S L A ")
+        .replace(/([\u4e00-\u9fff])\s*×\s*([\u4e00-\u9fff])/g, "$1与$2")
+        .replace(/(\d+(?:\.\d+)?)\s*[×xX](?![A-Za-z])/g, "$1 倍")
+        .replace(/(?<![A-Za-z])RAG(?![A-Za-z])/g, " R A G ")
+        .replace(/(?<![A-Za-z])PoC(?![A-Za-z])/g, " P O C ")
+        .replace(/办结工单/g, "闭环工单")
+        .replace(/[「」]/g, "");
+    }
+    return s
+      .replace(/\bFY\s*20(\d{2})\b/g, "fiscal 20$1")
+      .replace(/\bFY\s*'?(\d{2})\b/g, "fiscal 20$1")
+      .replace(/\$\s*(\d+(?:\.\d+)?)\s*B\b/g, "$$$1 billion")
+      .replace(/\$\s*(\d+(?:\.\d+)?)\s*M\b/g, "$$$1 million")
+      .replace(/(\d+(?:\.\d+)?)\s*[×x](?=\s|[.,;!?)]|$)/g, "$1 times")
+      .replace(/(\d+(?:\.\d+)?)\s*pp\b/gi, "$1 percentage points");
+  }
+
   function speak(context) {
     const synthesis = window.speechSynthesis;
     const { source } = context;
-    if (muted || query.get("speech") === "0" || source.speech === false || !source.text || !synthesis ||
+    if (muted || query.get("speech") === "0" || source.speech === false || !(source.spoken || source.text) || !synthesis ||
         !window.SpeechSynthesisUtterance || typeof synthesis.getVoices !== "function") return;
-    const voices = synthesis.getVoices().filter((voice) => voice.localService !== false);
     const speechLang = source.lang || language;
-    const match = voices.find((voice) => voice.lang.toLowerCase() === speechLang.toLowerCase()) ||
-      voices.find((voice) => voice.lang.split("-")[0].toLowerCase() === speechLang.split("-")[0].toLowerCase());
+    const isEn = /^en(?:-|$)/i.test(speechLang);
+    const available = synthesis.getVoices();
+    if (!available || !available.length) {
+      if (!context.waitingVoices && typeof synthesis.addEventListener === "function") {
+        context.waitingVoices = true;
+        const onVoices = () => {
+          synthesis.removeEventListener("voiceschanged", onVoices);
+          context.waitingVoices = false;
+          if (cueRun === context && context.running && !context.channel && !context.voiceDone && !muted) speak(context);
+        };
+        synthesis.addEventListener("voiceschanged", onVoices);
+        window.setTimeout(() => synthesis.removeEventListener("voiceschanged", onVoices), 800);
+      }
+      return;
+    }
+    const match = pickSpeechVoice(synthesis, speechLang);
     if (!match) return;
     const current = captionIndex(context, context.elapsed);
     if (!context.starts && current < 0 && context.elapsed > 0) return;
-    const utterance = new window.SpeechSynthesisUtterance(current > 0 ? context.segments.slice(current).join(english ? " " : "，") : source.text);
+    const rawSpoken = current > 0 ? context.segments.slice(current).join(isEn ? " " : "，") : (source.spoken || source.text);
+    const spokenText = normalizeSpeechText(rawSpoken, isEn);
+    if (!spokenText) return;
+    const utterance = new window.SpeechSynthesisUtterance(spokenText);
     utterance.lang = speechLang;
     utterance.voice = match;
+    utterance.rate = 1.0;
+    utterance.pitch = 1.0;
     const channel = { utterance };
     context.channel = channel;
     const finish = () => finishVoice(context, channel);
     utterance.onend = finish;
     utterance.onerror = finish;
-    channel.timeout = window.setTimeout(finish, Math.max(5500, (context.duration - context.elapsed) * 2 + 2000));
+    channel.timeout = window.setTimeout(finish, Math.max(5500, (context.duration - context.elapsed) * 2 + 2500));
     try {
+      if (synthesis.speaking || synthesis.pending) synthesis.cancel();
       synthesis.speak(utterance);
     } catch (_) {
       finish();
@@ -374,7 +450,12 @@ window.PlayerEngine = (function () {
     }
     let audio;
     try {
-      audio = new window.Audio(href);
+      if (preloaded.href === href && preloaded.audio) {
+        audio = preloaded.audio;
+        preloaded = { href: "", audio: null };
+      } else {
+        audio = new window.Audio(href);
+      }
     } catch (_) {
       speak(context);
       return;
@@ -396,6 +477,10 @@ window.PlayerEngine = (function () {
         context.duration = audio.duration * 1000;
       }
     }
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      setDuration();
+      if (context.elapsed) audio.currentTime = Math.min(audio.duration, context.elapsed / 1000);
+    }
     audio.addEventListener("loadedmetadata", () => {
       if (!sameChannel(context, channel)) return;
       setDuration();
@@ -411,7 +496,7 @@ window.PlayerEngine = (function () {
     audio.addEventListener("ended", () => finishVoice(context, channel, context.duration));
     audio.addEventListener("error", fallback);
     channel.fallback = fallback;
-    channel.timeout = window.setTimeout(fallback, 2000);
+    channel.timeout = window.setTimeout(fallback, 1200);
     try {
       const play = audio.play();
       if (play && typeof play.catch === "function") play.catch(fallback);
@@ -455,7 +540,7 @@ window.PlayerEngine = (function () {
         if (channel.position !== channel.audio.currentTime) {
           channel.position = channel.audio.currentTime;
           channel.updated = clock();
-        } else if (clock() - channel.updated > 5000) {
+        } else if (clock() - channel.updated > (channel.position > 0 ? 2500 : 650)) {
           channel.fallback();
         }
       }
@@ -696,8 +781,14 @@ window.PlayerEngine = (function () {
   function toggleMute() {
     muted = !muted;
     const channel = cueRun && cueRun.channel;
-    if (channel && channel.audio) channel.audio.muted = muted;
-    else if (channel && channel.utterance && muted) releaseChannel(cueRun);
+    if (channel && channel.audio) {
+      channel.audio.muted = muted;
+    } else if (channel && channel.utterance && muted) {
+      releaseChannel(cueRun);
+    } else if (!muted && cueRun && cueRun.running && cueRun.narrating && !cueRun.voiceDone && !cueRun.channel) {
+      if (cueRun.source.audio && typeof window.Audio === "function") openAudio(cueRun);
+      else speak(cueRun);
+    }
     updateHud();
   }
 

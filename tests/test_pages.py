@@ -33,6 +33,7 @@ class StagePagesTest(unittest.TestCase):
         canaries = (
             "assets/previews/private.jpg",
             "examples/ai-agent-audit/assets/js/private.js",
+            "examples/ai-agent-audit/assets/audio/private.mp3",
             "examples/unapproved/index.html",
             "examples/galaxy-logistics/private.csv",
         )
@@ -44,7 +45,7 @@ class StagePagesTest(unittest.TestCase):
         self.site.mkdir()
         staged = self.run_stage()
         self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
-        self.assertEqual(len([path for path in self.site.rglob("*") if path.is_file()]), 74)
+        self.assertEqual(len([path for path in self.site.rglob("*") if path.is_file()]), 310)
         self.assertEqual({p.name for p in (self.site / "examples").iterdir()}, set(DEMOS))
         for name in canaries:
             self.assertFalse((self.site / name).exists(), name)
@@ -52,6 +53,7 @@ class StagePagesTest(unittest.TestCase):
         for demo in DEMOS:
             deck = self.site / "examples" / demo
             self.assertTrue((deck / "index.html").is_file())
+            self.assertTrue(any((deck / "assets/audio").glob("*.mp3")), demo)
             self.assertEqual((deck / "LICENSE").read_bytes(), (self.site / "LICENSE").read_bytes())
             self.assertFalse((deck / "tools").exists())
             self.assertFalse((deck / "deck-plan.json").exists())

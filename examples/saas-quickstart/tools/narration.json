@@ -2,79 +2,79 @@
   "home": [
     {
       "cue": "Global SaaS constellation overview",
-      "text": "Welcome to the Sevrinoxel Cloud fiscal twenty-six audit. Our orbital map tracks twenty-four hundred enterprise accounts, spanning five global business units."
+      "text": "Welcome to the Sevrinoxel Cloud FY26 board audit. Our live constellation maps 2,400 enterprise accounts across five global clouds."
     },
     {
       "cue": "Zoom into US East Enterprise",
-      "text": "Zooming into US East Enterprise: six hundred eighty accounts deliver twenty-four million in ARR, with one hundred eighteen percent net retention."
+      "text": "Let's zoom into US East Enterprise first—680 accounts delivering $24M in ARR, anchored by 118% net dollar retention."
     },
     {
       "cue": "Return to global view",
-      "text": "Zooming back out reveals a stark divergence, separating headline velocity from underlying cohort health."
+      "text": "Pulling back to the global view reveals a sharp split between headline top-line speed and underlying cohort health."
     }
   ],
   "ch-revenue": [
     {
       "cue": "Chapter 1 transition",
-      "text": "Chapter One: separating paid acquisition, from our opening legacy customer cohort."
+      "text": "Chapter One—separating paid logo acquisition from our core legacy customer base."
     }
   ],
   "rev-cohort": [
     {
       "cue": "Trace total ARR curve",
-      "text": "On the surface, ending ARR surged eighty-eight percent this year, climbing to seventy-nine point two million dollars."
+      "text": "At first glance, ending ARR jumped 88% this year, climbing to $79.2M."
     },
     {
       "cue": "Split new logos vs legacy pool",
-      "text": "Splitting out new logos exposes the risk: ninety-two percent of net growth came from new deals, while legacy cohorts dipped in Q4."
+      "text": "Once we isolate new logos, the risk stands out: 92% of net growth came from new deals, while legacy cohorts dipped in Q4."
     },
     {
       "cue": "Highlight onboarding warning",
-      "text": "Unless we fix first-quarter activation, top-line momentum will stall, the moment paid acquisition moderates."
+      "text": "If we don't fix first-quarter onboarding now, top-line momentum will stall the moment acquisition spend cools off."
     }
   ],
   "funnel-cloud": [
     {
       "cue": "Seed 2400 account particles",
-      "text": "Each particle here represents one paying contract, across our twenty-four hundred customer base."
+      "text": "Here, every particle represents one active contract across all 2,400 paying customers."
     },
     {
       "cue": "Filter to 90-day activated accounts",
-      "text": "Only forty point eight percent activate core workflows, within their first ninety days; over fourteen hundred accounts stall at basic logins."
+      "text": "Only 40.8% activate core workflows in their first 90 days—leaving over 1,400 accounts stuck at basic logins."
     },
     {
       "cue": "Isolate 268 expansion champions",
-      "text": "Just two hundred sixty-eight accounts reach multi-team adoption, yet they drive seventy-four percent of expansion ARR."
+      "text": "Just 268 accounts reach multi-team adoption, yet that small core drives 74% of our entire expansion ARR."
     }
   ],
   "region-rank": [
     {
       "cue": "Rank by YoY ARR multiple",
-      "text": "Ranking eight regions by ARR velocity, APAC leads at two point four times, with US East sitting third."
+      "text": "Rank our eight regions by ARR growth and APAC tops the board at 2.4×, with US East sitting third."
     },
     {
       "cue": "Re-rank by Net Dollar Retention",
-      "text": "Switching to Net Dollar Retention flips the board: US East leads at one hundred eighteen percent, while APAC sinks to eighty-nine percent."
+      "text": "Flip the lens to Net Dollar Retention and the board reverses: US East leads at 118%, while APAC drops to 89%."
     },
     {
       "cue": "Re-rank by CAC payback months",
-      "text": "Sorting by CAC payback confirms why: US East recovers CAC in eleven months, whereas APAC takes twenty-six months."
+      "text": "CAC payback explains why—US East recovers acquisition cost in 11 months, whereas APAC stretches to 26 months."
     }
   ],
   "roadmap": [
     {
       "cue": "Light M1 and M2 milestones",
-      "text": "Our ninety-day plan locks recurring ledgers in Month One, and launches ninety-day activation playbooks in Month Two."
+      "text": "Our 90-day plan locks clean recurring ledgers in Month One and rolls out guided activation playbooks in Month Two."
     },
     {
       "cue": "Light M3 CAC reallocation",
-      "text": "By Month Three, we cap steep channel discounts, shifting thirty percent of CAC into high-retention regions."
+      "text": "By Month Three, we cap deep channel discounts and shift 30% of acquisition budget into high-retention regions."
     }
   ],
   "finale": [
     {
       "cue": "Closing takeaway",
-      "text": "Paid acquisition only rents scale; workflow activation earns enterprise compounding. Thank you."
+      "text": "Paid acquisition only rents scale—true workflow adoption is what earns compounding enterprise value. Thank you."
     }
   ]
 }

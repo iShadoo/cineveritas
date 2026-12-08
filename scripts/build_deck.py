@@ -517,6 +517,8 @@ def compile_slide(slide, plan, metrics, directory=None, slide_ids=None):
     require(isinstance(steps, list) and steps, "Each slide needs at least one step")
     for step in steps:
         require(isinstance(step, dict) and nonempty_text(step.get("text")), "Each step needs spoken or caption text")
+        if "spoken" in step:
+            require(nonempty_text(step["spoken"]), "step.spoken must be nonempty text")
         if "hold" in step:
             require(type(step["hold"]) is int and step["hold"] > 0, "hold must be positive milliseconds")
     blocks = slide.get("blocks", [])
@@ -667,8 +669,8 @@ def dump(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2)
 
 
-def prepare_narration(step, speech=False):
-    cue = {**step, "audio": None, "speech": bool(speech)}
+def prepare_narration(step, speech=False, audio_rel=None):
+    cue = {**step, "audio": audio_rel, "speech": bool(speech)}
     if "actions" in step or "captions" in step:
         cue["dur"] = step["hold"] / 1000
     if "captions" in step:
@@ -677,7 +679,32 @@ def prepare_narration(step, speech=False):
     return cue
 
 
-def write_deck(root, compiled, proof, resources):
+def _copy_prebaked_audio(plan_dir, root, slides):
+    audio_map = {}
+    if plan_dir is None:
+        return audio_map
+    src_audio_dir = plan_dir / "assets/audio"
+    if src_audio_dir.is_symlink() or not src_audio_dir.is_dir():
+        return audio_map
+    base_resolved = src_audio_dir.resolve()
+    dst_audio_dir = root / "assets/audio"
+    for slide in slides:
+        sid = slide["id"]
+        for step_no in range(1, len(slide["steps"]) + 1):
+            fname = f"{sid}-{step_no}.mp3"
+            candidate = src_audio_dir / fname
+            if candidate.is_symlink() or not candidate.is_file():
+                continue
+            resolved = candidate.resolve()
+            if not resolved.is_relative_to(base_resolved) or resolved.stat().st_size <= 512:
+                continue
+            dst_audio_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(resolved, dst_audio_dir / fname)
+            audio_map[(sid, step_no)] = f"assets/audio/{fname}"
+    return audio_map
+
+
+def write_deck(root, compiled, proof, resources, plan_dir=None):
     js, css, tools = root / "assets/js", root / "assets/css", root / "tools"
     for directory in (js, css, tools):
         directory.mkdir(parents=True)
@@ -729,8 +756,14 @@ def write_deck(root, compiled, proof, resources):
     hierarchy = galaxy["tree"] if galaxy else []
     (js / "data-extra.js").write_text("window.DECK_EXTRA = " + dump({"hierarchy": hierarchy}) + ";\n", encoding="utf-8")
     speech_enabled = bool(meta.get("speech", False))
-    narration = {slide["id"]: [prepare_narration(step, speech=speech_enabled) for step in slide["steps"]]
-                 for slide in compiled["slides"]}
+    audio_map = _copy_prebaked_audio(plan_dir, root, compiled["slides"])
+    narration = {
+        slide["id"]: [
+            prepare_narration(step, speech=speech_enabled, audio_rel=audio_map.get((slide["id"], idx)))
+            for idx, step in enumerate(slide["steps"], start=1)
+        ]
+        for slide in compiled["slides"]
+    }
     (tools / "narration.json").write_text(dump(narration) + "\n", encoding="utf-8")
     (tools / "evidence.json").write_text(dump(proof) + "\n", encoding="utf-8")
     (js / "timeline.js").write_text(compile_js(narration, root / "assets/audio", "assets/audio", 4.2), encoding="utf-8")
@@ -756,7 +789,7 @@ def main():
         output.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".cineveritas-", dir=output.parent) as scratch:
             deliverable = Path(scratch) / "deck"
-            write_deck(deliverable, compiled, proof, Path(__file__).resolve().parents[1] / "resources")
+            write_deck(deliverable, compiled, proof, Path(__file__).resolve().parents[1] / "resources", plan_dir=plan_path.parent)
             if args.overwrite and output.exists():
                 shutil.rmtree(output)
             deliverable.rename(output)

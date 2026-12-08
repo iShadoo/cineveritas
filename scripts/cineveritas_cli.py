@@ -142,7 +142,7 @@ def _cmd_build(args: argparse.Namespace) -> int:
     resources = SCRIPT_DIR.parent / "resources"
     with tempfile.TemporaryDirectory(prefix=".cineveritas-", dir=output.parent) as scratch:
         deliverable = Path(scratch) / "deck"
-        write_deck(deliverable, compiled, proof, resources)
+        write_deck(deliverable, compiled, proof, resources, plan_dir=plan_path.parent)
         if args.overwrite and output.exists():
             shutil.rmtree(output)
         deliverable.rename(output)
@@ -169,6 +169,7 @@ def _cmd_voice(args: argparse.Namespace) -> int:
         backend=args.backend,
         voice=args.voice,
         rate=args.rate,
+        edge_rate=args.edge_rate,
         overwrite=args.overwrite,
         inline=args.inline,
     )
@@ -217,9 +218,10 @@ def main(argv: list[str] | None = None) -> int:
     p_voice = sub.add_parser("voice", help="Synthesize offline MP3 or inline voice-pack narration for a compiled deck")
     p_voice.add_argument("--root", required=True, type=Path, help="Compiled deck root directory")
     p_voice.add_argument("--backend", choices=["auto", "macos", "edge", "openai"], default="auto",
-                         help="auto = macOS say+ffmpeg if present, else edge-tts if installed (openai is never auto-selected)")
-    p_voice.add_argument("--voice", default="", help="Optional voice ID (auto-selects CJK/EN voice if omitted)")
-    p_voice.add_argument("--rate", type=int, default=205, help="Speech rate WPM for macOS say")
+                         help="auto = edge-tts neural if installed, else macOS say+ffmpeg (openai is never auto-selected)")
+    p_voice.add_argument("--voice", default="", help="Optional voice ID (auto-selects CJK/EN executive voice if omitted)")
+    p_voice.add_argument("--rate", type=int, default=185, help="Speech rate WPM for macOS say (default: 185)")
+    p_voice.add_argument("--edge-rate", default="+0%", help="Prosody rate offset for edge-tts (default: +0%%)")
     p_voice.add_argument("--inline", action="store_true", help="Embed audio into assets/js/voice-pack.js as offline data URIs")
     p_voice.add_argument("--overwrite", action="store_true", help="Re-synthesize existing audio files")
     p_voice.set_defaults(func=_cmd_voice)

@@ -149,7 +149,7 @@ class V3PlaybooksAndGovernanceTest(unittest.TestCase):
             out = Path(tmp) / "governance-deck"
             built = run_cli("build", "--plan", fixture / "deck-plan.json", "--out", out)
             self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
-            audited = run_cli("audit", "--root", out, "--require-license")
+            audited = run_cli("audit", "--root", out, "--require-license", "--require-mp3")
             self.assertEqual(audited.returncode, 0, audited.stdout + audited.stderr)
 
             data_js = (out / "assets/js/data.js").read_text(encoding="utf-8")
@@ -192,6 +192,31 @@ class V3PlaybooksAndGovernanceTest(unittest.TestCase):
             self.assertIn("voice-pack.js", (out / "index.html").read_text(encoding="utf-8"))
             audit2 = run_cli("audit", "--root", out, "--require-mp3")
             self.assertEqual(audit2.returncode, 0, audit2.stdout + audit2.stderr)
+
+    def test_spoken_text_normalization_and_syllable_estimation(self):
+        from build_timeline import clause_weight, estimate_word_syllables
+        from render_voice import normalize_spoken_text
+
+        zh = normalize_spoken_text("【看人】把「MR × Tokens」拉通，是备注的 1.9x；11/27 RAG知识库独立办结工单 >= 80%。")
+        self.assertIn("M R 与 Token", zh)
+        self.assertIn("1.9 倍", zh)
+        self.assertIn("11 月 27 日", zh)
+        self.assertIn("R A G", zh)
+        self.assertIn("闭环工单", zh)
+        self.assertNotIn("「", zh)
+
+        en = normalize_spoken_text("FY26 net revenue hit $4.82B at 1.04× same-store growth (+53pp on 8B routers).")
+        self.assertIn("fiscal 2026", en)
+        self.assertIn("$4.82 billion", en)
+        self.assertIn("1.04 times", en)
+        self.assertIn("53 percentage points", en)
+        self.assertIn("8-billion", en)
+
+        self.assertEqual(estimate_word_syllables("growth"), 1.0)
+        self.assertGreaterEqual(estimate_word_syllables("ARR"), 3.0)
+        en_seconds = clause_weight("At first glance, ending ARR jumped 88% this year, climbing to $79.2M.") / 4.2
+        self.assertGreater(en_seconds, 4.0)
+        self.assertLess(en_seconds, 9.5)
 
     def test_cli_readme_commands_and_overwrite_idempotency(self):
         fixture = ROOT / "examples/quadrant-governance"

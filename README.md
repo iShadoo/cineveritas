@@ -168,7 +168,7 @@ Every deck ships with clickable HUD pills (**`▶ Auto-play / ⏸ Pause`, `🔊 
 - **Mode C (Inline Voice Pack `--inline`)**: Embed all audio as offline Base64 Data URIs inside `assets/js/voice-pack.js` so zero loose `.mp3` files can get lost in transit:
 
 ```bash
-# Backends: `auto` (default) picks macOS `say` + `ffmpeg` if present, else an installed `edge-tts`;
+# Backends: `auto` (default) prefers installed `edge-tts` for natural neural prosody, else macOS `say` + `ffmpeg`;
 # `edge` (online, Microsoft) requires `pip install edge-tts`; `openai` (online) requires `OPENAI_API_KEY`
 # One-step offline MP3 synthesis + automatic timeline duration sync (auto-selects CJK / English voice)
 cineveritas voice --root ./preview/quadrant-governance
@@ -322,7 +322,7 @@ CineVeritas runs locally and never uploads your tables. The compiled deck, howev
 
 - **Ledger rows ship inside the deck.** Every `ledger` block embeds its rows in `assets/js/data.js`, and `exportCsv` lets any viewer download them. Only fields referenced by the block (`columns`, `toneField`, `filters`, `searchFields`, `drillDown`) are kept; everything else is stripped at compile time. Review `assets/js/data.js` and `tools/evidence.json` before sharing a deck outside its intended audience.
 - **People-level analytics.** The `quadrant-governance` playbook can classify individuals. Before using real employee data, confirm you have a lawful basis and internal approval (e.g. GDPR / PIPL / works-council rules), prefer team- or repo-level granularity, and never use token or commit counts as a sole performance signal.
-- **Voiceover backends.** `--backend auto` only selects local macOS `say` or an installed `edge-tts`. The `edge` backend sends narration text to Microsoft's online TTS service and `openai` sends it to your configured endpoint—do not use them for confidential narration.
+- **Voiceover backends.** `--backend auto` prefers an installed `edge-tts` for natural neural prosody and falls back to local macOS `say` + `ffmpeg` (never auto-selecting `openai`). Because `edge` sends narration text to Microsoft's online TTS service and `openai` sends it to your configured endpoint, pass `--backend macos` (or `--speech` browser fallback) for strictly offline confidential narration.
 - **`customScript` hooks** in `deck-plan.json` embed arbitrary JavaScript into the deck. Only build plans you trust.
 - **"Recomputed" ≠ "correct".** The compiler guarantees that displayed numbers match the source tables and declared formulas; it cannot detect wrong source data, wrong denominators, or misleading narrative. Keep a human reviewer in the loop.
 

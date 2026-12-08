@@ -168,7 +168,7 @@ cineveritas audit --root ./preview/quadrant-governance --require-license
 - **模式 C（合一内嵌配音包 `--inline`）**：将全部配音编码进离线 `assets/js/voice-pack.js`，无散落音频文件、外发绝不丢音：
 
 ```bash
-# 后端说明：默认 auto 优先使用 macOS say + ffmpeg，否则使用已安装的 edge-tts；
+# 后端说明：默认 auto 优先使用已安装的 edge-tts 高自然度神经语音，否则降级至本机 macOS say + ffmpeg；
 # edge（在线，微软）需 pip install edge-tts；openai（在线）需配置 OPENAI_API_KEY
 # 一键合成离线 MP3 配音并自动刷新 timeline.js（自动识别中英文步进讲稿匹配默认音色）
 cineveritas voice --root ./preview/quadrant-governance
@@ -312,7 +312,7 @@ CineVeritas 全程本地运行，不会上传你的数据表。但请注意：**
 
 - **查账台明细会随包分发**：每个 `ledger` 区块的行数据会写入 `assets/js/data.js`，开启 `exportCsv` 后任何打开者都能导出。编译期只保留该区块引用到的字段（`columns`、`toneField`、`filters`、`searchFields`、`drillDown`），其余列会被剥离。对外分享前请检查 `assets/js/data.js` 与 `tools/evidence.json`。
 - **个人粒度分析**：`quadrant-governance` 母版支持对个人分象限。使用真实员工数据前，请确认具备合法依据与内部审批（如 GDPR / 《个人信息保护法》/ 内部合规要求），优先采用团队或仓库粒度，且不要把 Token 用量或提交数作为唯一绩效依据。
-- **配音后端**：`--backend auto` 只会选择本机 macOS `say` 或已安装的 `edge-tts`。`edge` 会把旁白文本发送至微软在线 TTS 服务，`openai` 会发送至你配置的接口，涉密旁白请勿使用。
+- **配音后端**：`--backend auto` 优先选用已安装的 `edge-tts` 高自然度神经语音，未安装时降级至本机 macOS `say` + `ffmpeg`（绝不会自动选择付费 `openai`）。由于 `edge` 会将旁白文本发送至微软在线 TTS 服务、`openai` 会发送至你配置的接口，涉密离线场景请显式指定 `--backend macos` 或使用 `--speech` 本地降级。
 - **`customScript` 钩子**会把任意 JavaScript 打包进汇报，只编译你信任的 `deck-plan.json`。
 - **“可重算”不等于“结论正确”**：编译器保证展示数字与源表及声明公式一致，但无法发现源数据错误、分母口径错误或误导性叙事，请保留人工复核。
 
