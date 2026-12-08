@@ -87,7 +87,7 @@ window.DECK_EXTRA = {
           name: "供应商交期催办助手",
           weight: 450,
           children: [
-            { name: "排产里程碑企微巡检", weight: 260 },
+            { name: "排产里程碑消息巡检", weight: 260 },
             { name: "延期替代源寻源流", weight: 190 }
           ]
         },
@@ -111,7 +111,7 @@ window.DECK_EXTRA = {
           name: "专票三流合一审验器",
           weight: 590,
           children: [
-            { name: "金税底账秒级验真", weight: 330 },
+            { name: "税务底账秒级验真", weight: 330 },
             { name: "合同收款流水勾稽", weight: 260 }
           ]
         },
@@ -184,7 +184,7 @@ window.DECK_EXTRA = {
           weight: 260,
           children: [
             { name: "竞品参数秒查卡", weight: 150 },
-            { name: "离店企微跟进摘要", weight: 110 }
+            { name: "离店客户跟进摘要", weight: 110 }
           ]
         },
         {
@@ -255,7 +255,7 @@ window.DECK_EXTRA = {
           name: "PLC故障码秒级查手册",
           weight: 340,
           children: [
-            { name: "西门子发那科报警库", weight: 195 },
+            { name: "多品牌数控报警码库", weight: 195 },
             { name: "历史维修工单相似检索", weight: 145 }
           ]
         },
