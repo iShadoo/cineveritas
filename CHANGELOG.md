@@ -12,8 +12,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - Six Playbook Packs (`panoramic-searchlight`, `quadrant-governance`, `fpa-variance-bridge`, `cohort-growth-loop`, `incident-risk-postmortem`, `strategy-option-memo`) and domain adapters.
 - Interactive `ledger` blocks with drill-down, filters and offline CSV export; non-referenced columns are stripped at compile time.
 - 3D data galaxy (bundled Three.js r147), six report styles, dark/paper surfaces.
-- Voiceover pipeline with `auto` / `macos` / `edge` / `openai` backends and inline voice packs.
-- Unit tests, headless Chrome playback test, GitHub Pages staging.
+- Zero-dependency Python stdlib `stdio` MCP server (`scripts/cineveritas_mcp.py` / `cineveritas-mcp`) with workspace `--root` confinement and `--offline-only` lock.
+- Studio-grade neural voiceover pipeline (`auto` / `edge` / `macos` / `openai`), executive terminology normalization, `-18 LUFS` loudness leveling, inline `voice-pack.js` bundler, and packaged bilingual neural audio across all 5 live showcases.
+- Unit tests (37 tests), headless Chrome zero-network playback gate, and allowlisted GitHub Pages staging.
 - `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates, `.gitattributes`.
 
 ### Changed
