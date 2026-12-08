@@ -142,32 +142,74 @@
         name: "East Flagship Zone",
         weight: 210,
         headline: "210 Stores · $1.64B Net Revenue",
-        detail: "3 Regions · 9 Metro Clusters · 19.6% Net Margin",
+        detail: "8 Metro Divisions · 20 District Grids · 19.6% Net Margin",
         children: [
           {
-            name: "East Metro Core",
-            weight: 95,
+            name: "Shanghai Metro Core",
+            weight: 38,
             children: [
-              { name: "Lujiazui Flagships", weight: 38 },
-              { name: "Suzhou-Wuxi Plazas", weight: 32 },
-              { name: "Nanjing Central Mall", weight: 25 }
+              { name: "Lujiazui Flagships", weight: 14 },
+              { name: "Xuhui Riverfront", weight: 13 },
+              { name: "Hongqiao Hub Stores", weight: 11 }
             ]
           },
           {
-            name: "Zhejiang Lifestyle",
-            weight: 72,
+            name: "South Jiangsu Plazas",
+            weight: 32,
             children: [
-              { name: "Hangzhou Bay Pods", weight: 31 },
-              { name: "Ningbo Harbor Stores", weight: 23 },
-              { name: "Coastal Boutiques", weight: 18 }
+              { name: "Suzhou Industrial Park", weight: 12 },
+              { name: "Wuxi Taihu Plazas", weight: 11 },
+              { name: "Changzhou Metro Stores", weight: 9 }
             ]
           },
           {
-            name: "Anhui Growth Zone",
-            weight: 43,
+            name: "Hangzhou Bay Lifestyle",
+            weight: 29,
             children: [
-              { name: "Hefei Civic Hubs", weight: 24 },
-              { name: "Nanchang Riverfront", weight: 19 }
+              { name: "Qianjiang CBD Stores", weight: 11 },
+              { name: "Future Tech Cloud Pods", weight: 10 },
+              { name: "West Lake Boutiques", weight: 8 }
+            ]
+          },
+          {
+            name: "Nanjing Central District",
+            weight: 25,
+            children: [
+              { name: "Xinjiekou Core Mall", weight: 14 },
+              { name: "Hexi New Town Plazas", weight: 11 }
+            ]
+          },
+          {
+            name: "Ningbo Harbor Cluster",
+            weight: 24,
+            children: [
+              { name: "Yinzhou Flagship Grid", weight: 13 },
+              { name: "Beilun Port Fresh Hub", weight: 11 }
+            ]
+          },
+          {
+            name: "Anhui Hefei Growth",
+            weight: 23,
+            children: [
+              { name: "Civic Center Flagships", weight: 13 },
+              { name: "Binhu Lakefront Stores", weight: 10 }
+            ]
+          },
+          {
+            name: "South Zhejiang Coast",
+            weight: 20,
+            children: [
+              { name: "Wenzhou Marina Stores", weight: 11 },
+              { name: "Taizhou Bay Direct", weight: 9 }
+            ]
+          },
+          {
+            name: "Jiangxi Riverfront",
+            weight: 19,
+            children: [
+              { name: "Honggutan Central", weight: 7 },
+              { name: "Ganjiang Fresh Pods", weight: 6 },
+              { name: "Jiujiang Port Stores", weight: 6 }
             ]
           }
         ]
@@ -176,23 +218,64 @@
         name: "South Instant Retail",
         weight: 155,
         headline: "155 Stores/Pods · $1.12B Net Revenue",
-        detail: "2 Regions · 5 Dark-Store Grids · 17.4% Net Margin",
+        detail: "7 Metro Divisions · 16 Dark-Store Grids · 17.4% Net Margin",
         children: [
           {
-            name: "Bay Area Cluster",
-            weight: 108,
+            name: "Shenzhen Tech Cluster",
+            weight: 32,
             children: [
-              { name: "Shenzhen Tech Pods", weight: 44 },
-              { name: "Guangzhou CBD Stores", weight: 38 },
-              { name: "Foshan-Dongguan Hubs", weight: 26 }
+              { name: "Nanshan Hi-Tech Pods", weight: 12 },
+              { name: "Futian CBD Express", weight: 11 },
+              { name: "Qianhai Cloud Marts", weight: 9 }
             ]
           },
           {
-            name: "Coastal South Zone",
-            weight: 47,
+            name: "Guangzhou Metro Core",
+            weight: 28,
             children: [
-              { name: "Xiamen Harbor Grid", weight: 28 },
-              { name: "Hainan Duty-Free Pods", weight: 19 }
+              { name: "Tianhe CBD Flagships", weight: 11 },
+              { name: "Panyu Lifestyle Plazas", weight: 9 },
+              { name: "Yuexiu Heritage Pods", weight: 8 }
+            ]
+          },
+          {
+            name: "West Pearl River Hubs",
+            weight: 24,
+            children: [
+              { name: "Foshan Lakefront Grid", weight: 13 },
+              { name: "Zhuhai Marina Stores", weight: 11 }
+            ]
+          },
+          {
+            name: "Dongguan-Huizhou Grid",
+            weight: 24,
+            children: [
+              { name: "Songshan Lake Pods", weight: 13 },
+              { name: "Central Bay Direct", weight: 11 }
+            ]
+          },
+          {
+            name: "Xiamen Coastal Grid",
+            weight: 20,
+            children: [
+              { name: "Island Express Pods", weight: 11 },
+              { name: "Quanzhou Bay Stores", weight: 9 }
+            ]
+          },
+          {
+            name: "Fuzhou Strait Metro",
+            weight: 14,
+            children: [
+              { name: "Gulou Central Plazas", weight: 8 },
+              { name: "Minjiang North Pods", weight: 6 }
+            ]
+          },
+          {
+            name: "Hainan Island Select",
+            weight: 13,
+            children: [
+              { name: "Haikou Harbor Direct", weight: 7 },
+              { name: "Sanya Resort Pods", weight: 6 }
             ]
           }
         ]
@@ -201,31 +284,56 @@
         name: "Direct Digital Mall",
         weight: 95,
         headline: "App + Mini-App · $0.86B Net Revenue",
-        detail: "3 Digital Pods · 7 Cloud Hubs · 76% VIP Renewal",
+        detail: "6 Digital Divisions · 14 Cloud Hubs · 76% VIP Renewal",
         children: [
           {
             name: "Black-Card VIP Hub",
-            weight: 42,
+            weight: 22,
             children: [
-              { name: "Auto-Refill Concierge", weight: 18 },
-              { name: "Premier Family Desk", weight: 14 },
-              { name: "Rewards & Perks Pool", weight: 10 }
+              { name: "Auto-Refill Concierge", weight: 8 },
+              { name: "Premier Family Desk", weight: 8 },
+              { name: "Rewards & Perks Pool", weight: 6 }
             ]
           },
           {
             name: "Next-Day Cloud Mart",
-            weight: 33,
+            weight: 18,
             children: [
-              { name: "East Fulfillment Depot", weight: 19 },
-              { name: "South Cold-Chain Depot", weight: 14 }
+              { name: "East Automated Depot", weight: 10 },
+              { name: "South Cold-Chain Hub", weight: 8 }
+            ]
+          },
+          {
+            name: "Farm-to-Door Cold Grid",
+            weight: 16,
+            children: [
+              { name: "Orchard Direct Line", weight: 9 },
+              { name: "Overnight Air-Fresh", weight: 7 }
             ]
           },
           {
             name: "Private CRM Advisors",
-            weight: 20,
+            weight: 15,
             children: [
-              { name: "Neighborhood Group-Buy", weight: 12 },
-              { name: "Evening Fresh Flash", weight: 8 }
+              { name: "Neighborhood Group-Buy", weight: 8 },
+              { name: "Evening Fresh Flash", weight: 7 }
+            ]
+          },
+          {
+            name: "Weekly Pantry Box",
+            weight: 13,
+            children: [
+              { name: "Morning Dairy & Bakery", weight: 7 },
+              { name: "Organic Baby Selection", weight: 6 }
+            ]
+          },
+          {
+            name: "Corporate Pantry Desk",
+            weight: 11,
+            children: [
+              { name: "Campus Breakroom Line", weight: 4 },
+              { name: "Seasonal Gift Vouchers", weight: 4 },
+              { name: "Digital Card Clearing", weight: 3 }
             ]
           }
         ]
@@ -234,23 +342,56 @@
         name: "North Warehouse Club",
         weight: 98,
         headline: "98 Stores · $0.58B Net Revenue",
-        detail: "2 Regions · 5 Club Grids · Slow P90 SLA",
+        detail: "6 Metro Divisions · 14 Club Grids · Slow P90 SLA",
         children: [
           {
-            name: "North Capital Metro",
-            weight: 62,
+            name: "Beijing East Clubs",
+            weight: 22,
             children: [
-              { name: "Chaoyang Club Stores", weight: 26 },
-              { name: "Haidian Campus Pods", weight: 20 },
-              { name: "Tianjin Port Clubs", weight: 16 }
+              { name: "Chaoyang Club Stores", weight: 8 },
+              { name: "Yizhuang Tech Depot", weight: 7 },
+              { name: "Tongzhou Canal Hub", weight: 7 }
             ]
           },
           {
-            name: "Peninsula Club Zone",
-            weight: 36,
+            name: "Beijing Northwest Tech",
+            weight: 20,
             children: [
-              { name: "Qingdao Bay Flagships", weight: 20 },
-              { name: "Jinan Central Stores", weight: 16 }
+              { name: "Haidian Campus Pods", weight: 11 },
+              { name: "Science Park Clubs", weight: 9 }
+            ]
+          },
+          {
+            name: "Tianjin Harbor Clubs",
+            weight: 16,
+            children: [
+              { name: "Downtown Club Plaza", weight: 9 },
+              { name: "Binhai Port Cold-Hub", weight: 7 }
+            ]
+          },
+          {
+            name: "Qingdao Bay Clubs",
+            weight: 15,
+            children: [
+              { name: "Laoshan Marina Club", weight: 8 },
+              { name: "West Coast Bonded", weight: 7 }
+            ]
+          },
+          {
+            name: "Jinan Central Metro",
+            weight: 13,
+            children: [
+              { name: "Olympic Center Club", weight: 7 },
+              { name: "Hi-Tech Park Stores", weight: 6 }
+            ]
+          },
+          {
+            name: "Hebei Metro Corridor",
+            weight: 12,
+            children: [
+              { name: "Yuhua Central Club", weight: 4 },
+              { name: "Airport Cold Depot", weight: 4 },
+              { name: "New Area Direct Pod", weight: 4 }
             ]
           }
         ]
@@ -259,22 +400,47 @@
         name: "Southwest Lifestyle",
         weight: 82,
         headline: "82 Stores · $0.41B Net Revenue",
-        detail: "2 Regions · 4 Metro Hubs · Heavy Promo Burn",
+        detail: "5 Metro Divisions · 11 District Hubs · Heavy Promo Burn",
         children: [
           {
-            name: "Southwest Core",
-            weight: 58,
+            name: "Chengdu Hi-Tech Core",
+            weight: 22,
             children: [
-              { name: "Chengdu Hi-Tech Plazas", weight: 32 },
-              { name: "Chongqing Riverside", weight: 26 }
+              { name: "Financial City Plazas", weight: 8 },
+              { name: "Tianfu New District", weight: 7 },
+              { name: "Central Taikoo Boutique", weight: 7 }
             ]
           },
           {
-            name: "Highland Expansion",
-            weight: 24,
+            name: "Chengdu West Living",
+            weight: 16,
             children: [
-              { name: "Kunming Lake Stores", weight: 14 },
-              { name: "Guiyang Metro Pods", weight: 10 }
+              { name: "Jinsha Heritage Plazas", weight: 9 },
+              { name: "West Park Dark-Pods", weight: 7 }
+            ]
+          },
+          {
+            name: "Chongqing Riverside",
+            weight: 20,
+            children: [
+              { name: "Jiangbei CBD Flagships", weight: 11 },
+              { name: "Yuzhong Peninsula Pods", weight: 9 }
+            ]
+          },
+          {
+            name: "Kunming Lake Metro",
+            weight: 14,
+            children: [
+              { name: "Dianchi Lakefront", weight: 8 },
+              { name: "Highland Flora Depot", weight: 6 }
+            ]
+          },
+          {
+            name: "Guiyang Metro Hub",
+            weight: 10,
+            children: [
+              { name: "Guanshanhu Central", weight: 6 },
+              { name: "Riverbank Community", weight: 4 }
             ]
           }
         ]
@@ -283,22 +449,39 @@
         name: "Private Label & Global",
         weight: 40,
         headline: "40 Boutiques · $0.21B Net Revenue",
-        detail: "2 Divisions · 4 Craft Lines · 34.2% Gross Margin",
+        detail: "4 Craft Divisions · 9 Studio Lines · 34.2% Gross Margin",
         children: [
           {
             name: "Stellar Fresh Kitchen",
-            weight: 26,
+            weight: 13,
             children: [
-              { name: "Artisan Bakery Kitchen", weight: 15 },
-              { name: "Organic Ready-to-Eat", weight: 11 }
+              { name: "Artisan Sourdough Line", weight: 5 },
+              { name: "Sous-Vide Deli Kitchen", weight: 4 },
+              { name: "Seasonal Salad Studio", weight: 4 }
             ]
           },
           {
-            name: "Cross-Border Select",
-            weight: 14,
+            name: "Organic Dairy & Pastry",
+            weight: 13,
             children: [
-              { name: "Bonded Direct-Mail Hub", weight: 8 },
-              { name: "Port Tasting Counters", weight: 6 }
+              { name: "Pasture Fresh Dairy", weight: 7 },
+              { name: "Patisserie R&D Bar", weight: 6 }
+            ]
+          },
+          {
+            name: "Bonded Direct-Mail Hub",
+            weight: 8,
+            children: [
+              { name: "European Cellar Vault", weight: 4 },
+              { name: "Oceania Wellness Pavilion", weight: 4 }
+            ]
+          },
+          {
+            name: "Port Tasting Counters",
+            weight: 6,
+            children: [
+              { name: "Beauty & Aroma Counter", weight: 3 },
+              { name: "Single-Origin Roastery", weight: 3 }
             ]
           }
         ]

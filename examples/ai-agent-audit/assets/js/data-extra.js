@@ -8,47 +8,74 @@ window.DECK_EXTRA = {
       name: "全渠道客服云",
       weight: 3420,
       headline: "3,420 个活跃 Agent · 黄金闭环率 54.2%",
-      detail: "5 个场景套件 · 11 个工作流簇 · 四级路由毛利 74%",
+      detail: "8 个场景套件 · 20 个工作流簇 · 四级路由毛利 74%",
       children: [
         {
           name: "物流催单与改址套件",
-          weight: 820,
+          weight: 560,
           children: [
-            { name: "异常件拦截改址流", weight: 460 },
-            { name: "末端驿站签收核验", weight: 360 }
+            { name: "异常件拦截改址流", weight: 210 },
+            { name: "末端驿站签收核验", weight: 190 },
+            { name: "冷链派送超时安抚", weight: 160 }
           ]
         },
         {
           name: "退换货逆向协商套件",
-          weight: 760,
+          weight: 520,
           children: [
-            { name: "运费险秒批赔付流", weight: 420 },
-            { name: "破损举证视觉核验", weight: 340 }
+            { name: "运费险秒批赔付流", weight: 200 },
+            { name: "破损举证视觉核验", weight: 170 },
+            { name: "上门取件时段改约", weight: 150 }
           ]
         },
         {
           name: "会员权益与账单答疑",
-          weight: 680,
+          weight: 480,
           children: [
-            { name: "积分与黑卡续费池", weight: 380 },
-            { name: "满减凑单价保计算", weight: 300 }
+            { name: "积分与黑卡续费池", weight: 180 },
+            { name: "满减凑单价保计算", weight: 160 },
+            { name: "分期账单免息核对", weight: 140 }
           ]
         },
         {
           name: "多语种跨境售后工单",
-          weight: 610,
+          weight: 440,
           children: [
-            { name: "欧美清关延迟安抚", weight: 340 },
-            { name: "东南亚本地退仓流", weight: 270 }
+            { name: "欧美清关延迟安抚", weight: 240 },
+            { name: "东南亚本地退仓流", weight: 200 }
           ]
         },
         {
           name: "高危舆情升级拦截器",
-          weight: 550,
+          weight: 410,
           children: [
-            { name: "情绪识别秒转专席", weight: 220 },
-            { name: "合规承诺词护栏流", weight: 190 },
-            { name: "24h 复联回访核销", weight: 140 }
+            { name: "情绪识别秒转专席", weight: 150 },
+            { name: "合规承诺词护栏流", weight: 140 },
+            { name: "24h 复联回访核销", weight: 120 }
+          ]
+        },
+        {
+          name: "电子保修与延保核验",
+          weight: 370,
+          children: [
+            { name: "序列号在保秒查流", weight: 200 },
+            { name: "寄修备机派发调度", weight: 170 }
+          ]
+        },
+        {
+          name: "大促排队智能分流台",
+          weight: 340,
+          children: [
+            { name: "预售定金尾款改单", weight: 185 },
+            { name: "秒杀限购异常释疑", weight: 155 }
+          ]
+        },
+        {
+          name: "语音坐席实时摘要流",
+          weight: 300,
+          children: [
+            { name: "通话工单结构化归档", weight: 165 },
+            { name: "服务承诺自动派办", weight: 135 }
           ]
         }
       ]
@@ -57,46 +84,64 @@ window.DECK_EXTRA = {
       name: "供应链协同云",
       weight: 2480,
       headline: "2,480 个活跃 Agent · 极差高达 53pp",
-      detail: "5 个场景套件 · 10 个工作流簇 · 接口契约决定成败",
+      detail: "7 个场景套件 · 16 个工作流簇 · 接口契约决定成败",
       children: [
         {
           name: "采购PO自动核验套件",
-          weight: 620,
+          weight: 460,
           children: [
-            { name: "BOM阶梯价三单比对", weight: 350 },
-            { name: "交期变更自动签章", weight: 270 }
+            { name: "BOM阶梯价三单比对", weight: 170 },
+            { name: "交期变更自动签章", weight: 155 },
+            { name: "框架合同额度扣减", weight: 135 }
           ]
         },
         {
           name: "安全库存动态补货",
-          weight: 540,
+          weight: 410,
           children: [
-            { name: "门店生鲜日配预测", weight: 310 },
-            { name: "大促前置仓水位线", weight: 230 }
+            { name: "门店生鲜日配预测", weight: 155 },
+            { name: "大促前置仓水位线", weight: 135 },
+            { name: "季节性安全垫调优", weight: 120 }
           ]
         },
         {
           name: "跨仓调拨异常仲裁器",
-          weight: 490,
+          weight: 380,
           children: [
-            { name: "缺货拆单路径重算", weight: 280 },
-            { name: "滞销品跨区平调流", weight: 210 }
+            { name: "缺货拆单路径重算", weight: 210 },
+            { name: "滞销品跨区平调流", weight: 170 }
           ]
         },
         {
           name: "供应商交期催办助手",
-          weight: 450,
+          weight: 350,
           children: [
-            { name: "排产里程碑消息巡检", weight: 260 },
-            { name: "延期替代源寻源流", weight: 190 }
+            { name: "排产里程碑消息巡检", weight: 195 },
+            { name: "延期替代源寻源流", weight: 155 }
           ]
         },
         {
           name: "冷链温控预警联动器",
-          weight: 380,
+          weight: 310,
           children: [
-            { name: "车载IoT断链秒报损", weight: 210 },
-            { name: "口岸冷库抽检派单", weight: 170 }
+            { name: "车载IoT断链秒报损", weight: 170 },
+            { name: "口岸冷库抽检派单", weight: 140 }
+          ]
+        },
+        {
+          name: "干线运力竞价调度台",
+          weight: 295,
+          children: [
+            { name: "回程空载拼车撮合", weight: 160 },
+            { name: "高速异常改道重排", weight: 135 }
+          ]
+        },
+        {
+          name: "港口订舱单证核对器",
+          weight: 275,
+          children: [
+            { name: "提单箱封号交叉审验", weight: 150 },
+            { name: "滞港免箱期预警流", weight: 125 }
           ]
         }
       ]
@@ -105,38 +150,39 @@ window.DECK_EXTRA = {
       name: "财税合规云",
       weight: 2160,
       headline: "2,160 个活跃 Agent · 单单毛利 74.5%",
-      detail: "5 个场景套件 · 10 个工作流簇 · 结构化 Schema 标杆",
+      detail: "6 个场景套件 · 13 个工作流簇 · 结构化 Schema 标杆",
       children: [
         {
           name: "专票三流合一审验器",
-          weight: 590,
+          weight: 500,
           children: [
-            { name: "税务底账秒级验真", weight: 330 },
-            { name: "合同收款流水勾稽", weight: 260 }
+            { name: "税务底账秒级验真", weight: 190 },
+            { name: "合同收款流水勾稽", weight: 165 },
+            { name: "红字冲销联查台账", weight: 145 }
           ]
         },
         {
           name: "差旅报销反舞弊稽核",
-          weight: 510,
+          weight: 430,
           children: [
-            { name: "连号票与行程冲突", weight: 290 },
-            { name: "职级标准超标拦截", weight: 220 }
+            { name: "连号票与行程冲突", weight: 240 },
+            { name: "职级标准超标拦截", weight: 190 }
           ]
         },
         {
           name: "跨境关税HS编码归类",
-          weight: 420,
+          weight: 380,
           children: [
-            { name: "商品成分税则映射", weight: 240 },
-            { name: "原产地协定税率池", weight: 180 }
+            { name: "商品成分税则映射", weight: 210 },
+            { name: "原产地协定税率池", weight: 170 }
           ]
         },
         {
           name: "月度银企对账调节",
-          weight: 360,
+          weight: 320,
           children: [
-            { name: "未达账项自动勾对", weight: 210 },
-            { name: "多币种汇兑损益表", weight: 150 }
+            { name: "未达账项自动勾对", weight: 180 },
+            { name: "多币种汇兑损益表", weight: 140 }
           ]
         },
         {
@@ -146,6 +192,14 @@ window.DECK_EXTRA = {
             { name: "工时与立项归集流", weight: 160 },
             { name: "留存备查证据链包", weight: 120 }
           ]
+        },
+        {
+          name: "关联交易转移定价审阅",
+          weight: 250,
+          children: [
+            { name: "跨境服务分摊底稿", weight: 140 },
+            { name: "同期资料披露核验", weight: 110 }
+          ]
         }
       ]
     },
@@ -153,30 +207,31 @@ window.DECK_EXTRA = {
       name: "零售导购云",
       weight: 1840,
       headline: "1,840 个活跃 Agent · 多轮会话待收敛",
-      detail: "5 个场景套件 · 10 个工作流簇 · 缓存命中空间大",
+      detail: "6 个场景套件 · 13 个工作流簇 · 缓存命中空间大",
       children: [
         {
-          name: "私域企微复购唤醒师",
-          weight: 520,
+          name: "私域客户复购唤醒师",
+          weight: 440,
           children: [
-            { name: "耗材周期复购提醒", weight: 300 },
-            { name: "会员日专属券触达", weight: 220 }
+            { name: "耗材周期复购提醒", weight: 165 },
+            { name: "会员日专属券触达", weight: 145 },
+            { name: "跨品类连带推荐流", weight: 130 }
           ]
         },
         {
           name: "尺码肤质精准搭配师",
-          weight: 460,
+          weight: 390,
           children: [
-            { name: "历史退货尺码纠偏", weight: 260 },
-            { name: "成分过敏原排雷流", weight: 200 }
+            { name: "历史退货尺码纠偏", weight: 215 },
+            { name: "成分过敏原排雷流", weight: 175 }
           ]
         },
         {
           name: "大促凑单满减计算器",
-          weight: 380,
+          weight: 330,
           children: [
-            { name: "跨店津贴最优拆单", weight: 220 },
-            { name: "赠品库存实时锁定", weight: 160 }
+            { name: "跨店津贴最优拆单", weight: 185 },
+            { name: "赠品库存实时锁定", weight: 145 }
           ]
         },
         {
@@ -193,6 +248,14 @@ window.DECK_EXTRA = {
           children: [
             { name: "高净值流失预警池", weight: 130 },
             { name: "到店体验邀约专席", weight: 90 }
+          ]
+        },
+        {
+          name: "直播弹幕秒回导购台",
+          weight: 200,
+          children: [
+            { name: "商品卖点实时弹窗", weight: 115 },
+            { name: "尺码库存口播核对", weight: 85 }
           ]
         }
       ]

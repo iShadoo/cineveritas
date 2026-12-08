@@ -86,97 +86,115 @@
     return 0.0046 + 0.0027 * Math.sqrt(Math.max(1, leafCount));
   }
 
-  // Clean-room iterative force-relaxation layout around an elliptical hub
-  function relaxSatellitesAroundHub(radii, hubRx, gap, hubRy) {
+  function estimatePillWidthPx(label) {
+    let width = 38;
+    const text = String(label ?? '');
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      if (code > 255) width += 15.4;
+      else if (code >= 65 && code <= 90) width += 9.4;
+      else if (code === 32) width += 4.5;
+      else width += 8.0;
+    }
+    return width;
+  }
+
+  // Clean-room screen-isotropic force-relaxation layout around an elliptical hub
+  function relaxSatellitesAroundHub(radii, hubRx, gap, hubRy, yAspect = 1) {
     const count = radii.length;
     const ry0 = hubRy == null ? hubRx : hubRy;
     if (!count) return { slots: [], outerSpan: Math.min(hubRx, ry0) };
 
     const sortedOrder = radii.map((_, idx) => idx).sort((a, b) => radii[b] - radii[a]);
     const nodes = new Array(count);
-    const baseRim = Math.max(hubRx, ry0);
+    const sHubRx = hubRx;
+    const sHubRy = ry0 * yAspect;
+    const diskToScreen = 0.5 * (1 + yAspect);
 
     sortedOrder.forEach((origIdx, rank) => {
       const r = radii[origIdx];
-      const angle = rank * PHYLLOTAXIS_ANGLE + 0.35;
-      const radial = baseRim + r + gap + 0.014 * Math.sqrt(rank);
+      const sr = r * diskToScreen;
+      const angle = rank * PHYLLOTAXIS_ANGLE + 0.52;
       nodes[origIdx] = {
-        x: Math.cos(angle) * (hubRx + r + gap + 0.016 * Math.sqrt(rank)),
-        y: Math.sin(angle) * (ry0 + r + gap + 0.016 * Math.sqrt(rank)),
+        sx: Math.cos(angle) * (sHubRx + sr + gap * diskToScreen + 0.011 * Math.sqrt(rank)),
+        sy: Math.sin(angle) * (sHubRy + sr + gap * diskToScreen + 0.011 * Math.sqrt(rank)),
         r,
-        weight: r * r + 1e-6,
-        rho: radial,
-        phi: angle
+        sr,
+        weight: r * r + 1e-6
       };
     });
 
-    for (let iter = 0; iter < 38; iter++) {
-      // 1. Pull gently toward hub & balance area-weighted centroid
+    for (let iter = 0; iter < 42; iter++) {
+      // 1. Pull gently toward hub & balance area-weighted centroid in screen-isotropic coordinates
       let sumWx = 0;
       let sumWy = 0;
       let sumW = 0;
       for (let i = 0; i < count; i++) {
         const ni = nodes[i];
-        ni.x *= 0.989;
-        ni.y *= 0.989;
-        sumWx += ni.x * ni.weight;
-        sumWy += ni.y * ni.weight;
+        ni.sx *= 0.987;
+        ni.sy *= 0.987;
+        sumWx += ni.sx * ni.weight;
+        sumWy += ni.sy * ni.weight;
         sumW += ni.weight;
       }
       if (sumW > 0 && count > 1) {
-        const cxShift = (sumWx / sumW) * 0.18;
-        const cyShift = (sumWy / sumW) * 0.18;
+        const cxShift = (sumWx / sumW) * 0.22;
+        const cyShift = (sumWy / sumW) * 0.22;
         for (let i = 0; i < count; i++) {
-          nodes[i].x -= cxShift;
-          nodes[i].y -= cyShift;
+          nodes[i].sx -= cxShift;
+          nodes[i].sy -= cyShift;
         }
       }
 
-      // 2. Pairwise non-overlap repulsion
+      // 2. Pairwise non-overlap repulsion checked in disk space, applied isotropically on screen
       for (let i = 0; i < count; i++) {
         const a = nodes[i];
         for (let j = i + 1; j < count; j++) {
           const b = nodes[j];
-          let dx = b.x - a.x;
-          let dy = b.y - a.y;
-          let dist = Math.hypot(dx, dy);
+          const dx = b.sx - a.sx;
+          const dy = b.sy - a.sy;
+          const diskDist = Math.hypot(dx, dy / yAspect);
           const minSep = a.r + b.r + gap;
-          if (dist < minSep) {
-            if (dist < 1e-6) {
+          if (diskDist < minSep) {
+            let sDist = Math.hypot(dx, dy);
+            let ux;
+            let uy;
+            if (sDist < 1e-6) {
               const fallbackAng = (i + j + 1) * PHYLLOTAXIS_ANGLE;
-              dx = Math.cos(fallbackAng);
-              dy = Math.sin(fallbackAng);
-              dist = 1;
+              ux = Math.cos(fallbackAng);
+              uy = Math.sin(fallbackAng);
+              sDist = 1;
+            } else {
+              ux = dx / sDist;
+              uy = dy / sDist;
             }
-            const overlap = minSep - dist;
+            const overlap = (minSep - diskDist) * diskToScreen;
             const totalW = a.weight + b.weight;
             const shareA = b.weight / totalW;
             const shareB = a.weight / totalW;
-            const ux = dx / dist;
-            const uy = dy / dist;
-            a.x -= ux * overlap * shareA;
-            a.y -= uy * overlap * shareA;
-            b.x += ux * overlap * shareB;
-            b.y += uy * overlap * shareB;
+            a.sx -= ux * overlap * shareA;
+            a.sy -= uy * overlap * shareA;
+            b.sx += ux * overlap * shareB;
+            b.sy += uy * overlap * shareB;
           }
         }
       }
 
-      // 3. Enforce central elliptical capsule clearance
+      // 3. Enforce central capsule clearance in screen coordinates
       for (let i = 0; i < count; i++) {
         const n = nodes[i];
-        const rx = hubRx + n.r + gap;
-        const ry = ry0 + n.r + gap;
-        const norm = Math.hypot(n.x / rx, n.y / ry);
+        const rx = sHubRx + n.sr + gap * diskToScreen;
+        const ry = sHubRy + n.sr + gap * diskToScreen;
+        const norm = Math.hypot(n.sx / rx, n.sy / ry);
         if (norm < 1) {
           if (norm < 1e-5) {
-            const ang = i * PHYLLOTAXIS_ANGLE;
-            n.x = Math.cos(ang) * rx;
-            n.y = Math.sin(ang) * ry;
+            const ang = i * PHYLLOTAXIS_ANGLE + 0.52;
+            n.sx = Math.cos(ang) * rx;
+            n.sy = Math.sin(ang) * ry;
           } else {
             const scaleOut = 1 / norm;
-            n.x *= scaleOut;
-            n.y *= scaleOut;
+            n.sx *= scaleOut;
+            n.sy *= scaleOut;
           }
         }
       }
@@ -184,10 +202,12 @@
 
     let outerSpan = Math.min(hubRx, ry0);
     const slots = nodes.map((n) => {
-      const rho = Math.hypot(n.x, n.y);
-      const phi = Math.atan2(n.y, n.x);
+      const diskX = n.sx;
+      const diskY = n.sy / yAspect;
+      const rho = Math.hypot(diskX, diskY);
+      const phi = Math.atan2(diskY, diskX);
       outerSpan = Math.max(outerSpan, rho + n.r);
-      return { x: n.x, y: n.y, r: n.r, rho, phi };
+      return { x: diskX, y: diskY, r: n.r, rho, phi };
     });
     return { slots, outerSpan };
   }
@@ -416,9 +436,16 @@
     counts.l1 = counts.l2 = counts.l3 = counts.leaf = counts.leafTotal = 0;
     counts.unassigned = unassignedTotal;
 
+    const isTrueOneToOne = Boolean(window.DECK_DATA?.galaxy);
     const rawLeafSum = rootRecords.reduce((acc, r) => acc + Math.max(1, positiveInt(r.count)), 0);
-    const visualScale = rawLeafSum > 3000 ? 2800 / rawLeafSum : 1;
-    const visualLeaves = (n) => (n <= 0 ? 0 : visualScale < 1 ? Math.max(6, Math.round(n * visualScale)) : n);
+    const visualScale = !isTrueOneToOne && rawLeafSum > 3000 ? 2800 / rawLeafSum : 1;
+    const visualLeaves = (n) => {
+      if (n <= 0) return 0;
+      if (isTrueOneToOne) return n;
+      const scaled = visualScale < 1 ? Math.max(6, Math.round(n * visualScale)) : n;
+      // Softly compress ultra-dense legacy pods (>28 entities) into crisp 16-30 speck dendrite rosettes
+      return scaled <= 28 ? scaled : Math.min(34, Math.round(22 + 2.1 * Math.sqrt(scaled - 22)));
+    };
 
     const anchors = computeOrbitalAnchors(rootRecords.length);
     const leafBuilder = { parentIdx: [], parentKind: [], clusterIdx: [], normR: [], angle: [], span: [], lum: [], radius: [] };
@@ -455,7 +482,7 @@
         const visResidual = visualLeaves(midResidual);
         const innerClearance = visResidual > 0 ? estimateCloudSpan(visResidual) + 0.012 : 0.023;
         const packedSubs = subChildren.length
-          ? relaxSatellitesAroundHub(subChildren.map((s) => estimateCloudSpan(visualLeaves(positiveInt(s.count)))), innerClearance, 0.009)
+          ? relaxSatellitesAroundHub(subChildren.map((s) => estimateCloudSpan(visualLeaves(positiveInt(s.count)))), innerClearance, 0.009, innerClearance, Math.cos(OVERVIEW_PITCH))
           : { slots: [], outerSpan: innerClearance };
         return {
           source: midSrc,
@@ -468,12 +495,13 @@
       });
 
       const theta0 = (anchor.angleDeg * Math.PI) / 180;
+      const cosOverview = Math.cos(OVERVIEW_PITCH);
       const perspSample = FOCAL_DEPTH / (FOCAL_DEPTH + Math.sin(theta0) * anchor.trackRadius * Math.sin(OVERVIEW_PITCH));
       const pixelUnit = DISK_RADIUS_PX * OVERVIEW_SCALE * perspSample;
-      const pillPixelW = String(record.name ?? '').length * 16 + 46;
-      const hubRx = (pillPixelW * 0.5 + 14) / pixelUnit;
-      const hubRy = 26 / (pixelUnit * Math.cos(OVERVIEW_PITCH));
-      const packedMids = relaxSatellitesAroundHub(midLayouts.map((m) => m.totalSpan), hubRx * 1.12, 0.030, hubRy * 1.28);
+      const pillPixelW = estimatePillWidthPx(record.name);
+      const hubRx = (pillPixelW * 0.5 + 10) / pixelUnit;
+      const hubRy = 22 / (pixelUnit * cosOverview);
+      const packedMids = relaxSatellitesAroundHub(midLayouts.map((m) => m.totalSpan), hubRx * 1.04, 0.022, hubRy * 1.12, cosOverview);
 
       const cluster = {
         name: String(record.name ?? ''),
