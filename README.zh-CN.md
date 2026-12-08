@@ -4,8 +4,8 @@
   <a href="./README.md">English</a> &nbsp;|&nbsp; <b>简体中文</b>
 </p>
 
-> **AI Agent 时代的零幻觉声明式汇报编译器（Skill + CLI 双栖引擎）。**  
-> 把杂乱的 CSV / TSV / JSON / Markdown 业务底表，一键编译为 **双击 `index.html` 即可离线全屏演播（`file://` 零跨域）、每个数字均由源表确定性重算、内置真人感高管神经配音、支持现场跨表下钻查账与导出核对 CSV** 的高管级交互简报。兼容 **Claude Code、Google Antigravity、Cursor 与 Codex**。
+> **AI Agent 时代的零幻觉声明式汇报编译器（Skill + CLI + MCP 三栖引擎）。**  
+> 把杂乱的 CSV / TSV / JSON / Markdown 业务底表，一键编译为 **双击 `index.html` 即可离线全屏演播（`file://` 零跨域）、每个数字均由源表确定性重算、内置真人感高管神经配音、支持现场跨表下钻查账与导出核对 CSV** 的高管级交互简报。兼容 **Claude Code、Claude Desktop、Cherry Studio、Google Antigravity、Cursor、Codex 与全部 MCP 客户端**。
 
 [![CI Quality Gate](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml/badge.svg)](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a794ff.svg)](./LICENSE)
@@ -13,7 +13,8 @@
 [![Local Runtime](https://img.shields.io/badge/运行时-零第三方依赖-2dd48f.svg)](#核心技术架构)
 [![Offline Ready](https://img.shields.io/badge/离线协议-file%3A%2F%2F_双击直开-f7b249.svg)](#3-分钟极速上手)
 [![Neural Voiceover](https://img.shields.io/badge/语音引擎-真人感高管神经配音-f472b6.svg)](#路径三两步进阶定制可选离线配音--自定义团队母版)
-[![Agent Skill](https://img.shields.io/badge/SKILL.md-Skill_%2B_CLI_双栖-4ba3ff.svg)](#四大典型使用场景一眼对号入座)
+[![MCP Server](https://img.shields.io/badge/MCP_Server-零依赖_stdio-38bdf8.svg)](#备选姿势作为本地-mcp-server-接入claude-desktop--cherry-studio--cline--windsurf)
+[![Agent Skill](https://img.shields.io/badge/SKILL.md-Skill_%2B_CLI_%2B_MCP-4ba3ff.svg)](#四大典型使用场景一眼对号入座)
 
 <p align="center">
   <a href="https://ishadoo.github.io/cineveritas/?lang=zh">
@@ -95,6 +96,26 @@ git clone https://github.com/iShadoo/cineveritas.git ~/.gemini/antigravity/skill
 git clone https://github.com/iShadoo/cineveritas.git ~/.codex/skills/cineveritas               # OpenAI Codex
 git clone https://github.com/iShadoo/cineveritas.git .agents/skills/cineveritas                # 仅当前项目生效
 ```
+
+#### 备选姿势：作为本地 MCP Server 接入（Claude Desktop / Cherry Studio / Cline / Windsurf）
+
+如果您习惯使用桌面聊天客户端（无需打开终端），项目内置了 **纯 Python 标准库零依赖的 `stdio` MCP 服务端**（`scripts/cineveritas_mcp.py`），直接暴露探表、校验、编译、质检与配音 6 个原子工具及 Schema 文档资源：
+
+```json
+{
+  "mcpServers": {
+    "cineveritas": {
+      "command": "python3",
+      "args": [
+        "/仓库绝对路径/cineveritas/scripts/cineveritas_mcp.py",
+        "--root",
+        "/您的业务数据工作目录绝对路径"
+      ]
+    }
+  }
+}
+```
+> *安全提示*：`--root` 会把所有数据读取与汇报写出严格限制在指定工作目录内；内网涉密环境可追加 `"--offline-only"` 参数禁用所有在线 TTS 后端。
 
 #### 第 2 步：放入业务数据表，复制任一提示词发给 AI
 
@@ -282,6 +303,7 @@ cineveritas/
 │   └── DOMAIN_ADAPTERS.md           #   纵向行业口径适配器词典（研发/零售/SaaS/金融/供应链）
 ├── scripts/                         # 纯 Python 标准库编译器与质检工具链
 │   ├── cineveritas_cli.py           #   统一 CLI 入口（playbooks/inspect/lint/build/voice/audit/create-playbook）
+│   ├── cineveritas_mcp.py           #   零依赖标准库 stdio JSON-RPC 2.0 MCP 服务端
 │   ├── build_deck.py                #   声明式 deck-plan.json 编译器与跨页引用校验器
 │   ├── deck_evidence.py             #   确定性表格统计与二阶派生算子引擎
 │   ├── deck_governance.py           #   2×2 四象限散点、架构桥、阶梯选项与白名单查账台编译器

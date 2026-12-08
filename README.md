@@ -4,8 +4,8 @@
   <b>English</b> &nbsp;|&nbsp; <a href="./README.zh-CN.md">简体中文</a>
 </p>
 
-> **Agent-First Declarative Briefing Compiler (Skill + CLI Dual-Mode Engine).**  
-> Turn messy CSV / TSV / JSON / Markdown business tables into **offline-playable (`file://` double-click) executive briefings whose every number is deterministically recomputed from source**—complete with 3D hierarchy galaxies, 2×2 quadrant governance prescriptions, studio-grade neural voiceover, and embedded drill-down CSV verification consoles. Built for **Claude Code, Google Antigravity, Cursor & Codex**.
+> **Agent-First Declarative Briefing Compiler (Skill + CLI + MCP Triple-Mode Engine).**  
+> Turn messy CSV / TSV / JSON / Markdown business tables into **offline-playable (`file://` double-click) executive briefings whose every number is deterministically recomputed from source**—complete with 3D hierarchy galaxies, 2×2 quadrant governance prescriptions, studio-grade neural voiceover, and embedded drill-down CSV verification consoles. Built for **Claude Code, Claude Desktop, Google Antigravity, Cursor, Codex & MCP Clients**.
 
 [![CI Quality Gate](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml/badge.svg)](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a794ff.svg)](./LICENSE)
@@ -13,7 +13,8 @@
 [![Local Runtime](https://img.shields.io/badge/Runtime-Zero_Dependencies-2dd48f.svg)](#core-architecture)
 [![Offline Ready](https://img.shields.io/badge/Protocol-file%3A%2F%2F_Offline_Ready-f7b249.svg)](#3-minute-quickstart)
 [![Neural Voiceover](https://img.shields.io/badge/Voiceover-Studio_Neural_Audio-f472b6.svg)](#path-3-optional-offline-mp3-voiceover--custom-team-playbooks)
-[![Agent Skill](https://img.shields.io/badge/SKILL.md-Skill_%2B_CLI_Engine-4ba3ff.svg)](#4-core-user-scenarios-find-your-workflow)
+[![MCP Server](https://img.shields.io/badge/MCP_Server-Zero_Dep_stdio-38bdf8.svg)](#alternative-connect-as-a-local-mcp-server-claude-desktop--cherry-studio--cline--windsurf)
+[![Agent Skill](https://img.shields.io/badge/SKILL.md-Skill_%2B_CLI_%2B_MCP-4ba3ff.svg)](#4-core-user-scenarios-find-your-workflow)
 
 <p align="center">
   <a href="https://ishadoo.github.io/cineveritas/?lang=en">
@@ -95,6 +96,26 @@ git clone https://github.com/iShadoo/cineveritas.git ~/.gemini/antigravity/skill
 git clone https://github.com/iShadoo/cineveritas.git ~/.codex/skills/cineveritas               # OpenAI Codex
 git clone https://github.com/iShadoo/cineveritas.git .agents/skills/cineveritas                # Workspace-local only
 ```
+
+#### Alternative: Connect as a Local MCP Server (Claude Desktop / Cherry Studio / Cline / Windsurf)
+
+Using a desktop chat client instead of a terminal agent? CineVeritas ships a **zero-dependency Python stdlib `stdio` MCP server** (`scripts/cineveritas_mcp.py`) exposing 6 tools (`list_playbooks`, `inspect_source`, `lint_plan`, `build_deck`, `audit_deck`, `render_voice`) plus schema resources:
+
+```json
+{
+  "mcpServers": {
+    "cineveritas": {
+      "command": "python3",
+      "args": [
+        "/ABSOLUTE/PATH/TO/cineveritas/scripts/cineveritas_mcp.py",
+        "--root",
+        "/ABSOLUTE/PATH/TO/YOUR_DATA_WORKSPACE"
+      ]
+    }
+  }
+}
+```
+> *Security tip*: `--root` confines all table reads and deck writes strictly inside your data workspace; add `"--offline-only"` to disable online TTS backends in air-gapped environments.
 
 #### Step 2: Drop Your Data Tables & Send One Prompt
 
@@ -287,6 +308,7 @@ cineveritas/
 │   └── DOMAIN_ADAPTERS.md                  #   Vertical industry metric dictionaries & axis pairings
 ├── scripts/
 │   ├── cineveritas_cli.py                  # Unified CLI (playbooks / inspect / lint / build / voice / audit / create-playbook)
+│   ├── cineveritas_mcp.py                  # Zero-dependency stdio JSON-RPC 2.0 MCP server
 │   ├── build_deck.py                       # Declarative deck-plan.json compiler & cross-slide link verifier
 │   ├── deck_evidence.py                    # Pure-stdlib tabular profiler & second-order metric engine
 │   ├── deck_governance.py                  # 2×2 quadrant, bridge, options & whitelisted ledger compiler

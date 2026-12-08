@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "iShadoo & CineVeritas Contributors" }]
-keywords = ["executive-briefing", "data-storytelling", "ai-skill", "declarative-compiler", "governance"]
+keywords = ["executive-briefing", "data-storytelling", "ai-skill", "mcp", "mcp-server", "declarative-compiler", "governance"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -36,11 +36,13 @@ Showcase = "https://ishadoo.github.io/cineveritas/"
 
 [project.scripts]
 cineveritas = "cineveritas_cli:main"
+cineveritas-mcp = "cineveritas_mcp:main"
 
 [tool.setuptools]
 package-dir = { "" = "scripts" }
 py-modules = [
   "cineveritas_cli",
+  "cineveritas_mcp",
   "build_deck",
   "audit_deck",
   "init_deck",
