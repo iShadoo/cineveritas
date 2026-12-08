@@ -20,6 +20,7 @@ PUBLIC_FILES = (
     "assets/previews/saas-showcase.jpg",
     "assets/previews/quadrant-showcase.jpg",
     "assets/previews/logistics-galaxy.jpg",
+    "assets/previews/social-preview.png",
 )
 DECK_FILES = (
     "index.html",

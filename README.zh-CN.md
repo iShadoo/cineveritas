@@ -5,13 +5,14 @@
 </p>
 
 > **AI Agent 时代的零幻觉声明式汇报编译器（Skill + CLI 双栖引擎）。**  
-> 把杂乱的 CSV / TSV / JSON / Markdown 业务底表，一键编译为 **双击 `index.html` 即可离线全屏演播（`file://` 零跨域）、每个数字均由源表确定性重算、支持现场跨表下钻查账与导出核对 CSV** 的高管级交互简报。兼容 **Claude Code、Google Antigravity、Cursor 与 Codex**。
+> 把杂乱的 CSV / TSV / JSON / Markdown 业务底表，一键编译为 **双击 `index.html` 即可离线全屏演播（`file://` 零跨域）、每个数字均由源表确定性重算、内置真人感高管神经配音、支持现场跨表下钻查账与导出核对 CSV** 的高管级交互简报。兼容 **Claude Code、Google Antigravity、Cursor 与 Codex**。
 
 [![CI Quality Gate](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml/badge.svg)](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a794ff.svg)](./LICENSE)
 [![Live Showcase](https://img.shields.io/badge/在线交互展厅-GitHub_Pages-e879f9.svg)](https://ishadoo.github.io/cineveritas/?lang=zh)
 [![Local Runtime](https://img.shields.io/badge/运行时-零第三方依赖-2dd48f.svg)](#核心技术架构)
 [![Offline Ready](https://img.shields.io/badge/离线协议-file%3A%2F%2F_双击直开-f7b249.svg)](#3-分钟极速上手)
+[![Neural Voiceover](https://img.shields.io/badge/语音引擎-真人感高管神经配音-f472b6.svg)](#路径三两步进阶定制可选离线配音--自定义团队母版)
 [![Agent Skill](https://img.shields.io/badge/SKILL.md-Skill_%2B_CLI_双栖-4ba3ff.svg)](#四大典型使用场景一眼对号入座)
 
 <p align="center">
@@ -20,10 +21,11 @@
   </a>
 </p>
 <p align="center">
-  <b>👉 <a href="https://ishadoo.github.io/cineveritas/?lang=zh">进入中文在线展厅</a></b> &nbsp;·&nbsp;
-  <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/">▶ AI 推理审计旗舰案例</a> &nbsp;·&nbsp;
-  <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/">▶ 全渠道零售旗舰案例</a> &nbsp;·&nbsp;
-  <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/">▶ 纯英文 SaaS 入门样板</a>
+  <b>👉 <a href="https://ishadoo.github.io/cineveritas/?lang=zh">进入中文在线展厅（含真人感高管配音）</a></b> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/">▶ AI 推理审计案例</a> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/">▶ 全渠道零售案例</a> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/quadrant-governance/">▶ 四象限治理查账案例</a> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/galaxy-logistics/">▶ 3D 物流星系案例</a>
 </p>
 
 ---

@@ -5,13 +5,14 @@
 </p>
 
 > **Agent-First Declarative Briefing Compiler (Skill + CLI Dual-Mode Engine).**  
-> Turn messy CSV / TSV / JSON / Markdown business tables into **offline-playable (`file://` double-click) executive briefings whose every number is deterministically recomputed from source**—complete with 3D hierarchy galaxies, 2×2 quadrant governance prescriptions, and embedded drill-down CSV verification consoles. Built for **Claude Code, Google Antigravity, Cursor & Codex**.
+> Turn messy CSV / TSV / JSON / Markdown business tables into **offline-playable (`file://` double-click) executive briefings whose every number is deterministically recomputed from source**—complete with 3D hierarchy galaxies, 2×2 quadrant governance prescriptions, studio-grade neural voiceover, and embedded drill-down CSV verification consoles. Built for **Claude Code, Google Antigravity, Cursor & Codex**.
 
 [![CI Quality Gate](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml/badge.svg)](https://github.com/iShadoo/cineveritas/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-a794ff.svg)](./LICENSE)
 [![Live Showcase](https://img.shields.io/badge/Live_Showcase-GitHub_Pages-e879f9.svg)](https://ishadoo.github.io/cineveritas/?lang=en)
 [![Local Runtime](https://img.shields.io/badge/Runtime-Zero_Dependencies-2dd48f.svg)](#core-architecture)
 [![Offline Ready](https://img.shields.io/badge/Protocol-file%3A%2F%2F_Offline_Ready-f7b249.svg)](#3-minute-quickstart)
+[![Neural Voiceover](https://img.shields.io/badge/Voiceover-Studio_Neural_Audio-f472b6.svg)](#path-3-optional-offline-mp3-voiceover--custom-team-playbooks)
 [![Agent Skill](https://img.shields.io/badge/SKILL.md-Skill_%2B_CLI_Engine-4ba3ff.svg)](#4-core-user-scenarios-find-your-workflow)
 
 <p align="center">
@@ -20,10 +21,11 @@
   </a>
 </p>
 <p align="center">
-  <b>👉 <a href="https://ishadoo.github.io/cineveritas/?lang=en">Open Live Showcase Gallery</a></b> &nbsp;·&nbsp;
-  <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/?lang=en">▶ AI Token Audit Flagship (EN)</a> &nbsp;·&nbsp;
-  <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/?lang=en">▶ Omnichannel Retail Flagship (EN)</a> &nbsp;·&nbsp;
-  <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/">▶ SaaS Quickstart Starter (EN)</a>
+  <b>👉 <a href="https://ishadoo.github.io/cineveritas/?lang=en">Open Live Showcase Gallery (with Neural Voiceover)</a></b> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/ai-agent-audit/?lang=en">▶ AI Token Audit (EN)</a> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/omnichannel-retail-review/?lang=en">▶ Omnichannel Retail (EN)</a> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/saas-quickstart/">▶ SaaS Quickstart (EN)</a> &nbsp;·&nbsp;
+  <a href="https://ishadoo.github.io/cineveritas/examples/quadrant-governance/">▶ 2×2 Quadrant Ledger</a>
 </p>
 
 ---

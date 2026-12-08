@@ -45,7 +45,8 @@ class StagePagesTest(unittest.TestCase):
         self.site.mkdir()
         staged = self.run_stage()
         self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
-        self.assertEqual(len([path for path in self.site.rglob("*") if path.is_file()]), 310)
+        self.assertEqual(len([path for path in self.site.rglob("*") if path.is_file()]), 311)
+        self.assertTrue((self.site / "assets/previews/social-preview.png").is_file())
         self.assertEqual({p.name for p in (self.site / "examples").iterdir()}, set(DEMOS))
         for name in canaries:
             self.assertFalse((self.site / name).exists(), name)
