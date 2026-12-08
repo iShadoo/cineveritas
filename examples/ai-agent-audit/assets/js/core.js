@@ -241,5 +241,24 @@ window.SlideComposer = (function () {
     });
   }
 
-  return { register, scaffold, revealHeader, card, addChapter };
+  function measureTextRanges(rootEl, selector) {
+    const stageEl = document.getElementById("cd-stage");
+    if (!stageEl || !rootEl) return [];
+    const rect = stageEl.getBoundingClientRect();
+    if (!rect.width) return [];
+    const scale = 1920 / rect.width;
+    return Array.from(rootEl.querySelectorAll(selector)).map((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const box = range.getBoundingClientRect();
+      return {
+        l: (box.left - rect.left) * scale,
+        r: (box.right - rect.left) * scale,
+        t: (box.top - rect.top) * scale,
+        b: (box.bottom - rect.top) * scale,
+      };
+    }).filter((b) => b.r > b.l && b.b > b.t);
+  }
+
+  return { register, scaffold, revealHeader, card, addChapter, measureTextRanges };
 })();

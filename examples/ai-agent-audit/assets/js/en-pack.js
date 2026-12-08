@@ -218,68 +218,298 @@
       {
         name: "Omnichannel Support",
         weight: 3420,
+        headline: "3,420 Active Agents · 54.2% Gold Closure",
+        detail: "5 Domain Suites · 11 Workflow Pods · 74% Gross Margin",
         children: [
-          { name: "Parcel & Address Suite", weight: 820 },
-          { name: "Returns & Refund Pod", weight: 760 },
-          { name: "Billing & Loyalty Q&A", weight: 680 },
-          { name: "Cross-Border Multilingual", weight: 610 },
-          { name: "VIP Escalation Guard", weight: 550 }
+          {
+            name: "Parcel & Address Suite",
+            weight: 820,
+            children: [
+              { name: "In-Transit Reroute Flow", weight: 460 },
+              { name: "Locker POD Verifier", weight: 360 }
+            ]
+          },
+          {
+            name: "Returns & Refund Pod",
+            weight: 760,
+            children: [
+              { name: "Instant Label & Payout", weight: 420 },
+              { name: "Damage Vision Claim", weight: 340 }
+            ]
+          },
+          {
+            name: "Billing & Loyalty Q&A",
+            weight: 680,
+            children: [
+              { name: "VIP Tier & Renewal Desk", weight: 380 },
+              { name: "Price-Match Reconciler", weight: 300 }
+            ]
+          },
+          {
+            name: "Cross-Border Support",
+            weight: 610,
+            children: [
+              { name: "Customs Hold Advisory", weight: 340 },
+              { name: "Regional Return Depot", weight: 270 }
+            ]
+          },
+          {
+            name: "VIP Escalation Guard",
+            weight: 550,
+            children: [
+              { name: "Sentiment Handoff Router", weight: 220 },
+              { name: "Policy Promise Guardrail", weight: 190 },
+              { name: "24h Zero-Reopen Audit", weight: 140 }
+            ]
+          }
         ]
       },
       {
         name: "Supply Chain Cloud",
         weight: 2480,
+        headline: "2,480 Active Agents · 53pp Suite Spread",
+        detail: "5 Domain Suites · 10 Workflow Pods · Schema-Driven",
         children: [
-          { name: "Automated PO Matcher", weight: 620 },
-          { name: "Safety Stock Replenisher", weight: 540 },
-          { name: "Cross-Hub Arbitrator", weight: 490 },
-          { name: "Supplier Lead-Time Bot", weight: 450 },
-          { name: "Cold-Chain Telemetry Guard", weight: 380 }
+          {
+            name: "Automated PO Matcher",
+            weight: 620,
+            children: [
+              { name: "BOM Tiered Price Check", weight: 350 },
+              { name: "Lead-Time Change Signoff", weight: 270 }
+            ]
+          },
+          {
+            name: "Safety Stock Replenisher",
+            weight: 540,
+            children: [
+              { name: "Daily Fresh Forecast", weight: 310 },
+              { name: "Promo Dark-Store Buffer", weight: 230 }
+            ]
+          },
+          {
+            name: "Cross-Hub Arbitrator",
+            weight: 490,
+            children: [
+              { name: "Split-Order Rerouter", weight: 280 },
+              { name: "Slow-Mover Rebalancer", weight: 210 }
+            ]
+          },
+          {
+            name: "Supplier Lead-Time Bot",
+            weight: 450,
+            children: [
+              { name: "Milestone Pulse Chaser", weight: 260 },
+              { name: "Alternate Vendor Scout", weight: 190 }
+            ]
+          },
+          {
+            name: "Cold-Chain Telemetry",
+            weight: 380,
+            children: [
+              { name: "IoT Excursion Claim", weight: 210 },
+              { name: "Port Reefer Dispatch", weight: 170 }
+            ]
+          }
         ]
       },
       {
         name: "FinTech & Tax Cloud",
         weight: 2160,
+        headline: "2,160 Active Agents · 74.5% Unit Margin",
+        detail: "5 Domain Suites · 10 Workflow Pods · #1 ROI Benchmark",
         children: [
-          { name: "3-Way VAT Matcher", weight: 590 },
-          { name: "T&E Fraud Auditor", weight: 510 },
-          { name: "Customs HS Classifier", weight: 420 },
-          { name: "Bank Recon Agent", weight: 360 },
-          { name: "R&D Tax Credit Drafter", weight: 280 }
+          {
+            name: "3-Way VAT Matcher",
+            weight: 590,
+            children: [
+              { name: "Tax Registry Verifier", weight: 330 },
+              { name: "Contract-Payout Linker", weight: 260 }
+            ]
+          },
+          {
+            name: "T&E Fraud Auditor",
+            weight: 510,
+            children: [
+              { name: "Duplicate & Itinerary Scan", weight: 290 },
+              { name: "Policy Tier Gatekeeper", weight: 220 }
+            ]
+          },
+          {
+            name: "Customs HS Classifier",
+            weight: 420,
+            children: [
+              { name: "Spec-to-Tariff Mapper", weight: 240 },
+              { name: "FTA Origin Treaty Pool", weight: 180 }
+            ]
+          },
+          {
+            name: "Bank Recon Agent",
+            weight: 360,
+            children: [
+              { name: "In-Transit Item Matcher", weight: 210 },
+              { name: "Multi-FX Gain/Loss Schedule", weight: 150 }
+            ]
+          },
+          {
+            name: "R&D Tax Credit Drafter",
+            weight: 280,
+            children: [
+              { name: "Timesheet-Grant Rollup", weight: 160 },
+              { name: "Audit Evidence Binder", weight: 120 }
+            ]
+          }
         ]
       },
       {
         name: "Retail Concierge",
         weight: 1840,
+        headline: "1,840 Active Agents · Chat Turn Bloat",
+        detail: "5 Domain Suites · 10 Workflow Pods · High Cache Upside",
         children: [
-          { name: "CRM Win-Back Stylist", weight: 520 },
-          { name: "Size & Fit Advisor", weight: 460 },
-          { name: "Promo Bundle Optimizer", weight: 380 },
-          { name: "Store Associate Co-Pilot", weight: 260 },
-          { name: "VIP Tier Reactivator", weight: 220 }
+          {
+            name: "CRM Win-Back Stylist",
+            weight: 520,
+            children: [
+              { name: "Refill Cadence Trigger", weight: 300 },
+              { name: "VIP Drop Personalizer", weight: 220 }
+            ]
+          },
+          {
+            name: "Size & Fit Advisor",
+            weight: 460,
+            children: [
+              { name: "Return-History Fit Model", weight: 260 },
+              { name: "Ingredient Safety Filter", weight: 200 }
+            ]
+          },
+          {
+            name: "Promo Bundle Optimizer",
+            weight: 380,
+            children: [
+              { name: "Tiered Coupon Solver", weight: 220 },
+              { name: "Gift Inventory Locker", weight: 160 }
+            ]
+          },
+          {
+            name: "Store Associate Co-Pilot",
+            weight: 260,
+            children: [
+              { name: "Competitor Spec Battlecard", weight: 150 },
+              { name: "Clienteling Follow-Up Note", weight: 110 }
+            ]
+          },
+          {
+            name: "VIP Tier Reactivator",
+            weight: 220,
+            children: [
+              { name: "Churn Risk Early-Warning", weight: 130 },
+              { name: "In-Store Tasting Invite", weight: 90 }
+            ]
+          }
         ]
       },
       {
         name: "Legal & GovCloud",
         weight: 1320,
+        headline: "1,320 Active Agents · Long-Context Zone",
+        detail: "5 Domain Suites · 10 Workflow Pods · RAG Cleanup Target",
         children: [
-          { name: "Procurement Redline Bot", weight: 380 },
-          { name: "RFP Disqualifier Scanner", weight: 310 },
-          { name: "Labor Policy Advisor", weight: 240 },
-          { name: "IP Prior-Art Matcher", weight: 210 },
-          { name: "Instant NDA Approval", weight: 180 }
+          {
+            name: "Procurement Redline Bot",
+            weight: 380,
+            children: [
+              { name: "Liability Cap Scanner", weight: 220 },
+              { name: "Back-to-Back Term Check", weight: 160 }
+            ]
+          },
+          {
+            name: "RFP Disqualifier Scanner",
+            weight: 310,
+            children: [
+              { name: "Mandatory Credential Gate", weight: 180 },
+              { name: "Pricing Deviation Matrix", weight: 130 }
+            ]
+          },
+          {
+            name: "Labor Policy Advisor",
+            weight: 240,
+            children: [
+              { name: "Regional Statute Lookup", weight: 140 },
+              { name: "Non-Compete Validity Check", weight: 100 }
+            ]
+          },
+          {
+            name: "IP Prior-Art Matcher",
+            weight: 210,
+            children: [
+              { name: "Claim Chart Decomposer", weight: 120 },
+              { name: "OSS License Copyleft Scan", weight: 90 }
+            ]
+          },
+          {
+            name: "Instant NDA Approval",
+            weight: 180,
+            children: [
+              { name: "Standard Clause Diff", weight: 105 },
+              { name: "Venue Allowlist Gate", weight: 75 }
+            ]
+          }
         ]
       },
       {
         name: "Industrial Ops Cloud",
         weight: 1180,
+        headline: "1,180 Active Agents · 3.2s Edge 8B Leader",
+        detail: "6 Domain Suites · 12 Workflow Pods · Lowest P99 Latency",
         children: [
-          { name: "PLC Fault Code Finder", weight: 340 },
-          { name: "Voice Work-Order Parser", weight: 260 },
-          { name: "Spare-Parts Life Predictor", weight: 210 },
-          { name: "Peak-Load Scheduler", weight: 160 },
-          { name: "EHS Safety Sentinel", weight: 110 },
-          { name: "Line Changeover Guide", weight: 100 }
+          {
+            name: "PLC Fault Code Finder",
+            weight: 340,
+            children: [
+              { name: "CNC & PLC Alarm Manual", weight: 195 },
+              { name: "Similar Work-Order Recall", weight: 145 }
+            ]
+          },
+          {
+            name: "Voice Work-Order Parser",
+            weight: 260,
+            children: [
+              { name: "Shop-Floor Noise ASR Form", weight: 150 },
+              { name: "Severity Auto-Dispatch", weight: 110 }
+            ]
+          },
+          {
+            name: "Spare-Parts Predictor",
+            weight: 210,
+            children: [
+              { name: "Spindle Vibration Alert", weight: 120 },
+              { name: "Critical Spares Min-Max", weight: 90 }
+            ]
+          },
+          {
+            name: "Peak-Load Scheduler",
+            weight: 160,
+            children: [
+              { name: "Compressor Off-Peak Shift", weight: 95 },
+              { name: "TOU Tariff Arbitrage", weight: 65 }
+            ]
+          },
+          {
+            name: "EHS Safety Sentinel",
+            weight: 110,
+            children: [
+              { name: "Hot-Work Permit Verifier", weight: 65 },
+              { name: "Hazmat MSDS Quick-Card", weight: 45 }
+            ]
+          },
+          {
+            name: "Line Changeover Guide",
+            weight: 100,
+            children: [
+              { name: "Fixture Torque Checklist", weight: 58 },
+              { name: "First-Article QC Signoff", weight: 42 }
+            ]
+          }
         ]
       }
     ],
@@ -464,7 +694,7 @@
         "</div>";
       return [function () {
         OrbitalStage.playBoot();
-        OrbitalStage.setProtectedZones([{ l: 96, t: 150, r: 920, b: 920 }]);
+        OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, ".cd-hero-block .cd-kicker, .cd-hero-title, .cd-hero-sub, .cd-hero-kpis b, .cd-hero-kpis span, .cd-hero-key span"));
         reveal(el.querySelectorAll(".cd-enter"), { delay: 380, stagger: 140 });
       }];
     }

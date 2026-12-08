@@ -64,6 +64,8 @@ if (!window.__CD_LANG_EN) {
 
       const hero = el.querySelector(".cd-hero-block");
       const spot = el.querySelector(".cd-hero-spot");
+      const heroSelector = ".cd-hero-block .cd-kicker, .cd-hero-title, .cd-hero-sub, .cd-hero-kpis b, .cd-hero-kpis span, .cd-hero-key span";
+      const spotSelector = ".cd-hero-spot .cd-kicker, .cd-hero-spot h3, .cd-hero-spot p, .cd-hero-key span";
       function zoomCluster(name, desc) {
         OrbitalStage.focusNode(name);
         hero.classList.add("is-pushed");
@@ -72,12 +74,14 @@ if (!window.__CD_LANG_EN) {
           spot.querySelector("h3").textContent = name;
           spot.querySelector("p").textContent = desc;
           reveal(spot);
+          OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, spotSelector));
         });
       }
 
       return [
         function () {
           OrbitalStage.playBoot();
+          OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, heroSelector));
           reveal(el.querySelectorAll(".cd-hero-block > .cd-enter, .cd-hero-kpis > .cd-enter"), { delay: 650, stagger: 150 });
           el.querySelectorAll("[data-v]").forEach(function (n, idx) {
             rollNumber(n, Number(n.getAttribute("data-v")), {
@@ -98,6 +102,7 @@ if (!window.__CD_LANG_EN) {
           OrbitalStage.focusNode(-1);
           conceal(spot);
           hero.classList.remove("is-pushed");
+          OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, heroSelector));
         },
       ];
     },

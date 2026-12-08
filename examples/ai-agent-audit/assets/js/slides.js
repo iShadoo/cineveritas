@@ -74,7 +74,7 @@ if (!window.__CD_LANG_EN) {
       return [
         function () {
           OrbitalStage.playBoot();
-          OrbitalStage.setProtectedZones([{ l: 96, t: 150, r: 920, b: 920 }]);
+          OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, ".cd-hero-block .cd-kicker, .cd-hero-title, .cd-hero-sub, .cd-hero-kpis b, .cd-hero-kpis span, .cd-hero-key span"));
           reveal(el.querySelectorAll(".cd-enter"), { delay: 380, stagger: 140 });
         }
       ];

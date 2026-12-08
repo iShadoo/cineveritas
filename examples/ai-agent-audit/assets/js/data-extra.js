@@ -7,68 +7,298 @@ window.DECK_EXTRA = {
     {
       name: "全渠道客服云",
       weight: 3420,
+      headline: "3,420 个活跃 Agent · 黄金闭环率 54.2%",
+      detail: "5 个场景套件 · 11 个工作流簇 · 四级路由毛利 74%",
       children: [
-        { name: "物流催单与改址套件", weight: 820 },
-        { name: "退换货逆向协商套件", weight: 760 },
-        { name: "会员权益与账单答疑", weight: 680 },
-        { name: "多语种跨境售后工单", weight: 610 },
-        { name: "高危舆情升级拦截器", weight: 550 }
+        {
+          name: "物流催单与改址套件",
+          weight: 820,
+          children: [
+            { name: "异常件拦截改址流", weight: 460 },
+            { name: "末端驿站签收核验", weight: 360 }
+          ]
+        },
+        {
+          name: "退换货逆向协商套件",
+          weight: 760,
+          children: [
+            { name: "运费险秒批赔付流", weight: 420 },
+            { name: "破损举证视觉核验", weight: 340 }
+          ]
+        },
+        {
+          name: "会员权益与账单答疑",
+          weight: 680,
+          children: [
+            { name: "积分与黑卡续费池", weight: 380 },
+            { name: "满减凑单价保计算", weight: 300 }
+          ]
+        },
+        {
+          name: "多语种跨境售后工单",
+          weight: 610,
+          children: [
+            { name: "欧美清关延迟安抚", weight: 340 },
+            { name: "东南亚本地退仓流", weight: 270 }
+          ]
+        },
+        {
+          name: "高危舆情升级拦截器",
+          weight: 550,
+          children: [
+            { name: "情绪识别秒转专席", weight: 220 },
+            { name: "合规承诺词护栏流", weight: 190 },
+            { name: "24h 复联回访核销", weight: 140 }
+          ]
+        }
       ]
     },
     {
       name: "供应链协同云",
       weight: 2480,
+      headline: "2,480 个活跃 Agent · 极差高达 53pp",
+      detail: "5 个场景套件 · 10 个工作流簇 · 接口契约决定成败",
       children: [
-        { name: "采购PO自动核验套件", weight: 620 },
-        { name: "安全库存动态补货Agent", weight: 540 },
-        { name: "跨仓调拨异常仲裁器", weight: 490 },
-        { name: "供应商交期催办助手", weight: 450 },
-        { name: "冷链温控预警联动器", weight: 380 }
+        {
+          name: "采购PO自动核验套件",
+          weight: 620,
+          children: [
+            { name: "BOM阶梯价三单比对", weight: 350 },
+            { name: "交期变更自动签章", weight: 270 }
+          ]
+        },
+        {
+          name: "安全库存动态补货",
+          weight: 540,
+          children: [
+            { name: "门店生鲜日配预测", weight: 310 },
+            { name: "大促前置仓水位线", weight: 230 }
+          ]
+        },
+        {
+          name: "跨仓调拨异常仲裁器",
+          weight: 490,
+          children: [
+            { name: "缺货拆单路径重算", weight: 280 },
+            { name: "滞销品跨区平调流", weight: 210 }
+          ]
+        },
+        {
+          name: "供应商交期催办助手",
+          weight: 450,
+          children: [
+            { name: "排产里程碑企微巡检", weight: 260 },
+            { name: "延期替代源寻源流", weight: 190 }
+          ]
+        },
+        {
+          name: "冷链温控预警联动器",
+          weight: 380,
+          children: [
+            { name: "车载IoT断链秒报损", weight: 210 },
+            { name: "口岸冷库抽检派单", weight: 170 }
+          ]
+        }
       ]
     },
     {
       name: "财税合规云",
       weight: 2160,
+      headline: "2,160 个活跃 Agent · 单单毛利 74.5%",
+      detail: "5 个场景套件 · 10 个工作流簇 · 结构化 Schema 标杆",
       children: [
-        { name: "专票三流合一审验器", weight: 590 },
-        { name: "差旅报销反舞弊稽核", weight: 510 },
-        { name: "跨境关税HS编码归类", weight: 420 },
-        { name: "月度银企对账调节Agent", weight: 360 },
-        { name: "研发加计扣除底稿生成", weight: 280 }
+        {
+          name: "专票三流合一审验器",
+          weight: 590,
+          children: [
+            { name: "金税底账秒级验真", weight: 330 },
+            { name: "合同收款流水勾稽", weight: 260 }
+          ]
+        },
+        {
+          name: "差旅报销反舞弊稽核",
+          weight: 510,
+          children: [
+            { name: "连号票与行程冲突", weight: 290 },
+            { name: "职级标准超标拦截", weight: 220 }
+          ]
+        },
+        {
+          name: "跨境关税HS编码归类",
+          weight: 420,
+          children: [
+            { name: "商品成分税则映射", weight: 240 },
+            { name: "原产地协定税率池", weight: 180 }
+          ]
+        },
+        {
+          name: "月度银企对账调节",
+          weight: 360,
+          children: [
+            { name: "未达账项自动勾对", weight: 210 },
+            { name: "多币种汇兑损益表", weight: 150 }
+          ]
+        },
+        {
+          name: "研发加计扣除底稿",
+          weight: 280,
+          children: [
+            { name: "工时与立项归集流", weight: 160 },
+            { name: "留存备查证据链包", weight: 120 }
+          ]
+        }
       ]
     },
     {
       name: "零售导购云",
       weight: 1840,
+      headline: "1,840 个活跃 Agent · 多轮会话待收敛",
+      detail: "5 个场景套件 · 10 个工作流簇 · 缓存命中空间大",
       children: [
-        { name: "私域企微复购唤醒师", weight: 520 },
-        { name: "尺码肤质精准搭配师", weight: 460 },
-        { name: "大促凑单满减计算器", weight: 380 },
-        { name: "门店导购实时话术伴侣", weight: 260 },
-        { name: "沉睡黑卡定向召回器", weight: 220 }
+        {
+          name: "私域企微复购唤醒师",
+          weight: 520,
+          children: [
+            { name: "耗材周期复购提醒", weight: 300 },
+            { name: "会员日专属券触达", weight: 220 }
+          ]
+        },
+        {
+          name: "尺码肤质精准搭配师",
+          weight: 460,
+          children: [
+            { name: "历史退货尺码纠偏", weight: 260 },
+            { name: "成分过敏原排雷流", weight: 200 }
+          ]
+        },
+        {
+          name: "大促凑单满减计算器",
+          weight: 380,
+          children: [
+            { name: "跨店津贴最优拆单", weight: 220 },
+            { name: "赠品库存实时锁定", weight: 160 }
+          ]
+        },
+        {
+          name: "门店导购实时话术伴侣",
+          weight: 260,
+          children: [
+            { name: "竞品参数秒查卡", weight: 150 },
+            { name: "离店企微跟进摘要", weight: 110 }
+          ]
+        },
+        {
+          name: "沉睡黑卡定向召回器",
+          weight: 220,
+          children: [
+            { name: "高净值流失预警池", weight: 130 },
+            { name: "到店体验邀约专席", weight: 90 }
+          ]
+        }
       ]
     },
     {
       name: "政企法务云",
       weight: 1320,
+      headline: "1,320 个活跃 Agent · 长文档高耗区",
+      detail: "5 个场景套件 · 10 个工作流簇 · 需清淤过期切片",
       children: [
-        { name: "标准采购合同红线审查", weight: 380 },
-        { name: "招投标废标条款扫描器", weight: 310 },
-        { name: "劳动用工制度合规问答", weight: 240 },
-        { name: "知识产权侵权比对助手", weight: 210 },
-        { name: "保密协议NDA秒批流", weight: 180 }
+        {
+          name: "采购合同红线审查",
+          weight: 380,
+          children: [
+            { name: "违约责任对等扫描", weight: 220 },
+            { name: "付款账期背靠背核验", weight: 160 }
+          ]
+        },
+        {
+          name: "招投标废标条款扫描",
+          weight: 310,
+          children: [
+            { name: "资质业绩硬门槛核查", weight: 180 },
+            { name: "报价偏离表交叉校验", weight: 130 }
+          ]
+        },
+        {
+          name: "劳动用工合规问答",
+          weight: 240,
+          children: [
+            { name: "属地社保裁审口径", weight: 140 },
+            { name: "竞业协议有效性库", weight: 100 }
+          ]
+        },
+        {
+          name: "知识产权侵权比对",
+          weight: 210,
+          children: [
+            { name: "权利要求书特征拆解", weight: 120 },
+            { name: "开源许可证传染扫描", weight: 90 }
+          ]
+        },
+        {
+          name: "保密协议NDA秒批流",
+          weight: 180,
+          children: [
+            { name: "标准模板差异高亮", weight: 105 },
+            { name: "管辖法院白名单流", weight: 75 }
+          ]
+        }
       ]
     },
     {
       name: "工业运维云",
       weight: 1180,
+      headline: "1,180 个活跃 Agent · 边缘 8B 低延迟标杆",
+      detail: "6 个场景套件 · 12 个工作流簇 · P99 仅 3.2 秒",
       children: [
-        { name: "PLC故障码秒级查手册", weight: 340 },
-        { name: "巡检工单语音结构化", weight: 260 },
-        { name: "备品备件寿命预测器", weight: 210 },
-        { name: "能耗峰谷调度建议Agent", weight: 160 },
-        { name: "EHS安全规程问答哨兵", weight: 110 },
-        { name: "产线换型SOP引导助手", weight: 100 }
+        {
+          name: "PLC故障码秒级查手册",
+          weight: 340,
+          children: [
+            { name: "西门子发那科报警库", weight: 195 },
+            { name: "历史维修工单相似检索", weight: 145 }
+          ]
+        },
+        {
+          name: "巡检工单语音结构化",
+          weight: 260,
+          children: [
+            { name: "车间降噪语音转表单", weight: 150 },
+            { name: "缺陷等级自动派修流", weight: 110 }
+          ]
+        },
+        {
+          name: "备品备件寿命预测器",
+          weight: 210,
+          children: [
+            { name: "主轴振动频谱预警", weight: 120 },
+            { name: "安全备件最小库存池", weight: 90 }
+          ]
+        },
+        {
+          name: "能耗峰谷调度建议",
+          weight: 160,
+          children: [
+            { name: "空压站错峰启停排程", weight: 95 },
+            { name: "分时电价套利测算", weight: 65 }
+          ]
+        },
+        {
+          name: "EHS安全规程哨兵",
+          weight: 110,
+          children: [
+            { name: "动火登高作业票核验", weight: 65 },
+            { name: "危化品MSDS秒查卡", weight: 45 }
+          ]
+        },
+        {
+          name: "产线换型SOP引导助手",
+          weight: 100,
+          children: [
+            { name: "夹具扭矩参数核对流", weight: 58 },
+            { name: "首件质检放行核销", weight: 42 }
+          ]
+        }
       ]
     }
   ],

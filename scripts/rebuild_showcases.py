@@ -21,7 +21,7 @@ def showcase_files(root, names=SHOWCASES):
         "assets/js/core.js": (core + "\n" + composer).encode("utf-8"),
         "assets/js/player.js": player.encode("utf-8"),
         "assets/js/plots.js": (resources / "plot-kit.js").read_bytes(),
-        "assets/js/cosmos.js": (resources / "orbital-stage.js").read_bytes(),
+        "assets/js/cosmos.js": (resources / "data-galaxy.js").read_bytes(),
     }
     files = {}
     for name in names:

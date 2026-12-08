@@ -28,7 +28,7 @@
     off: { anchorX: 0.50, anchorY: 0.50, scale: 1.48, pitch: 1.09, leftVeil: 0, emblem: 0, pills: 0, rate: 0.0, alpha: 0.0 }
   };
 
-  const counts = { l1: 0, l2: 0, l3: 0, leafTotal: 0, unassigned: 0 };
+  const counts = { l1: 0, l2: 0, l3: 0, leaf: 0, leafTotal: 0, unassigned: 0 };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const clampVal = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
@@ -208,12 +208,12 @@
     const upperTotal = Math.floor((groupCount + 1) / 3);
     const innerTotal = groupCount - lowerTotal - upperTotal;
 
-    const lowerArc = spanArc(lowerTotal, 0.88, lowerTotal > 2 ? 48 : 54, lowerTotal > 2 ? 148 : 142, 112);
-    const upperArc = spanArc(upperTotal, 0.86, upperTotal > 2 ? 278 : 280, 316, 304);
+    const lowerArc = spanArc(lowerTotal, 0.88, lowerTotal > 2 ? 48 : 50, lowerTotal > 2 ? 148 : 118, 108);
+    const upperArc = spanArc(upperTotal, 0.86, upperTotal > 2 ? 278 : 274, 316, 304);
     const innerArc = innerTotal === 1
       ? [{ trackRadius: 0.54, angleDeg: groupCount <= 4 ? 198 : 352 }]
       : innerTotal === 2
-        ? [{ trackRadius: 0.54, angleDeg: 352 }, { trackRadius: 0.54, angleDeg: 196 }]
+        ? [{ trackRadius: 0.54, angleDeg: 352 }, { trackRadius: 0.56, angleDeg: 244 }]
         : spanArc(innerTotal, 0.54, 186, 354, 352);
 
     const merged = [];
@@ -292,6 +292,9 @@
     backCanvas: null,
     frontCanvas: null,
     emblemCanvas: null,
+    emblemCtx: null,
+    emblemText: '',
+    emblemColor: '#16c47f',
     backCtx: null,
     frontCtx: null,
     emblemController: null,
@@ -368,15 +371,54 @@
     return clampVal(nearest / featherPx, minFloor, 1);
   }
 
-  function assembleHierarchy(rootRecords, unassignedTotal) {
+  function normalizeLegacyTree(rawNodes) {
+    return (Array.isArray(rawNodes) ? rawNodes : []).map((node) => {
+      const children = normalizeLegacyTree(node?.children);
+      const childSum = children.reduce((acc, c) => acc + c.count, 0);
+      const explicit = positiveInt(node?.count ?? node?.weight ?? node?.p);
+      const count = Math.max(1, explicit || childSum || 1);
+      const own = node?.own != null ? positiveInt(node.own) : Math.max(0, count - childSum);
+      return {
+        name: String(node?.name ?? ''),
+        count,
+        own,
+        headline: node?.headline ? String(node.headline) : '',
+        detail: node?.detail ? String(node.detail) : '',
+        children
+      };
+    });
+  }
+
+  function defaultStarterTree() {
+    const rng = createMulberryRng(0x20260901);
+    return ['North America', 'EMEA', 'APAC', 'Enterprise Cloud', 'Digital Direct', 'Partner Ecosystem'].map((title, idx) => {
+      const mids = Array.from({ length: 3 }, (_, mIdx) => {
+        const subs = Array.from({ length: 3 }, (__, sIdx) => {
+          const c = Math.round(14 + rng() * 18);
+          return { name: `Pod ${mIdx + 1}.${sIdx + 1}`, count: c, own: c, children: [] };
+        });
+        const mSum = subs.reduce((a, s) => a + s.count, 0);
+        return { name: `Region ${mIdx + 1}`, count: mSum, own: 0, children: subs };
+      });
+      const total = mids.reduce((a, m) => a + m.count, 0) + (5 - Math.min(5, idx)) * 6;
+      return { name: title, count: total, own: Math.max(0, total - mids.reduce((a, m) => a + m.count, 0)), headline: '', detail: '', children: mids };
+    });
+  }
+
+  function assembleHierarchy(rawRecords, unassignedTotal) {
+    const rootRecords = normalizeLegacyTree(rawRecords);
     const rng = createMulberryRng(0x517cc1b7);
     runtime.clusters = [];
     runtime.midNodes = [];
     runtime.subNodes = [];
     runtime.outerDrifters = [];
     runtime.pulseRipples = [];
-    counts.l1 = counts.l2 = counts.l3 = counts.leafTotal = 0;
+    counts.l1 = counts.l2 = counts.l3 = counts.leaf = counts.leafTotal = 0;
     counts.unassigned = unassignedTotal;
+
+    const rawLeafSum = rootRecords.reduce((acc, r) => acc + Math.max(1, positiveInt(r.count)), 0);
+    const visualScale = rawLeafSum > 3000 ? 2800 / rawLeafSum : 1;
+    const visualLeaves = (n) => (n <= 0 ? 0 : visualScale < 1 ? Math.max(6, Math.round(n * visualScale)) : n);
 
     const anchors = computeOrbitalAnchors(rootRecords.length);
     const leafBuilder = { parentIdx: [], parentKind: [], clusterIdx: [], normR: [], angle: [], span: [], lum: [], radius: [] };
@@ -410,14 +452,16 @@
           .sort((a, b) => positiveInt(b.count) - positiveInt(a.count));
         const subSum = subChildren.reduce((acc, item) => acc + positiveInt(item.count), 0);
         const midResidual = Math.max(0, positiveInt(midSrc.count) - subSum);
-        const innerClearance = midResidual > 0 ? estimateCloudSpan(midResidual) + 0.012 : 0.023;
+        const visResidual = visualLeaves(midResidual);
+        const innerClearance = visResidual > 0 ? estimateCloudSpan(visResidual) + 0.012 : 0.023;
         const packedSubs = subChildren.length
-          ? relaxSatellitesAroundHub(subChildren.map((s) => estimateCloudSpan(positiveInt(s.count))), innerClearance, 0.009)
+          ? relaxSatellitesAroundHub(subChildren.map((s) => estimateCloudSpan(visualLeaves(positiveInt(s.count)))), innerClearance, 0.009)
           : { slots: [], outerSpan: innerClearance };
         return {
           source: midSrc,
           subs: subChildren,
           residual: midResidual,
+          visResidual,
           packedSubs,
           totalSpan: Math.max(innerClearance, packedSubs.outerSpan)
         };
@@ -433,6 +477,8 @@
 
       const cluster = {
         name: String(record.name ?? ''),
+        headline: String(record.headline ?? ''),
+        detail: String(record.detail ?? ''),
         color: swatch,
         count: groupCount,
         own: directOwn,
@@ -455,13 +501,14 @@
         const slot = packedMids.slots[midOrder];
         const midGlobalIdx = runtime.midNodes.length;
         const midCount = Math.max(1, positiveInt(planItem.source.count));
+        const visMid = Math.max(1, visualLeaves(midCount));
         const midNode = {
           clusterIdx,
           name: String(planItem.source.name ?? ''),
           count: midCount,
           rho: slot.rho,
           phi: slot.phi,
-          baseDotR: 2.6 + 0.29 * Math.sqrt(midCount),
+          baseDotR: 2.6 + 0.29 * Math.sqrt(visMid),
           spinSpeed: (midOrder % 2 ? 1 : -1) * (0.028 + 0.036 * rng()),
           spinAngle: 0,
           diskX: 0, diskY: 0, x: 0, y: 0, persp: 1, r: 3, alpha: 0, visible: false,
@@ -470,14 +517,15 @@
         runtime.midNodes.push(midNode);
         cluster.midList.push(midNode);
 
-        if (planItem.residual > 0) {
-          populateLeafRing(1, midGlobalIdx, clusterIdx, planItem.residual, 0.006, estimateCloudSpan(planItem.residual), midOrder * 0.9);
+        if (planItem.visResidual > 0) {
+          populateLeafRing(1, midGlobalIdx, clusterIdx, planItem.visResidual, 0.006, estimateCloudSpan(planItem.visResidual), midOrder * 0.9);
         }
 
         planItem.subs.forEach((subSrc, subOrder) => {
           const subSlot = planItem.packedSubs.slots[subOrder];
           const subGlobalIdx = runtime.subNodes.length;
           const subCount = Math.max(1, positiveInt(subSrc.count));
+          const visSub = Math.max(1, visualLeaves(subCount));
           runtime.subNodes.push({
             clusterIdx,
             parentMidIdx: midGlobalIdx,
@@ -485,11 +533,11 @@
             count: subCount,
             rho: subSlot.rho,
             phi: subSlot.phi,
-            baseDotR: 1.7 + 0.18 * Math.sqrt(subCount),
+            baseDotR: 1.7 + 0.18 * Math.sqrt(visSub),
             diskX: 0, diskY: 0, x: 0, y: 0, persp: 1, r: 2, alpha: 0, visible: false
           });
           midNode.subIndices.push(subGlobalIdx);
-          populateLeafRing(0, subGlobalIdx, clusterIdx, subCount, 0.0048, estimateCloudSpan(subCount), midOrder + subOrder * 0.7);
+          populateLeafRing(0, subGlobalIdx, clusterIdx, visSub, 0.0048, estimateCloudSpan(visSub), midOrder + subOrder * 0.7);
         });
 
         cluster.subTotal += planItem.subs.length;
@@ -498,6 +546,7 @@
       });
 
       counts.l1 += 1;
+      counts.leaf += groupCount;
       counts.leafTotal += groupCount;
       runtime.clusters.push(cluster);
     });
@@ -1197,11 +1246,11 @@
       cl.pill.classList.toggle('is-hot', cl.hoverGain > 0.5 || runtime.focusedIdx === i);
     }
 
-    // 9. Render extruded 3D SVG brand emblem between back and front canvases
+    // 9. Render extruded 3D SVG brand emblem (or 2.5D extruded text emblem) between back and front canvases
     if (runtime.emblemCanvas) {
-      const visibleBrand = Boolean(runtime.emblemController && emblemStrength > 0.01 && runtime.sceneMode !== 'dim' && runtime.sceneMode !== 'off');
-      runtime.emblemCanvas.style.visibility = visibleBrand ? 'visible' : 'hidden';
       if (runtime.emblemController) {
+        const visibleBrand = Boolean(emblemStrength > 0.01 && runtime.sceneMode !== 'dim' && runtime.sceneMode !== 'off');
+        runtime.emblemCanvas.style.visibility = visibleBrand ? 'visible' : 'hidden';
         runtime.emblemController.render({
           x: centerX + shiftX(1.4),
           y: centerY - 0.06 * diskScalePx + shiftY(1.4),
@@ -1212,6 +1261,55 @@
           pointerY: staticSnapshot ? 0 : normCursorY,
           still: staticSnapshot
         });
+      } else if (runtime.emblemText && runtime.emblemCtx) {
+        const visibleText = Boolean(emblemStrength > 0.01 && runtime.sceneMode !== 'dim' && runtime.sceneMode !== 'off');
+        runtime.emblemCanvas.style.visibility = visibleText ? 'visible' : 'hidden';
+        runtime.emblemCanvas.style.opacity = visibleText ? emblemStrength.toFixed(3) : '0';
+        if (visibleText) {
+          const cw = 640;
+          const ch = 320;
+          if (runtime.emblemCanvas.width !== cw) {
+            runtime.emblemCanvas.width = cw;
+            runtime.emblemCanvas.height = ch;
+          }
+          const boxW = Math.max(220, Math.min(540, 0.56 * diskScalePx));
+          const boxH = boxW * 0.5;
+          const ex = centerX + shiftX(1.4);
+          const ey = centerY - 0.04 * diskScalePx + shiftY(1.4);
+          runtime.emblemCanvas.style.width = boxW.toFixed(1) + 'px';
+          runtime.emblemCanvas.style.height = boxH.toFixed(1) + 'px';
+          runtime.emblemCanvas.style.transform = `translate(${(ex - boxW * 0.5).toFixed(1)}px,${(ey - boxH * 0.5).toFixed(1)}px)`;
+
+          const eCtx = runtime.emblemCtx;
+          eCtx.clearRect(0, 0, cw, ch);
+          const swayX = staticSnapshot ? 2 : Math.sin(nowSec * 0.42) * 5.5 + normCursorX * 7.5;
+          const swayY = staticSnapshot ? -1 : Math.cos(nowSec * 0.31) * 2.8 + normCursorY * 4.2;
+          const text = runtime.emblemText;
+          const fontSize = text.length <= 3 ? 168 : text.length <= 5 ? 124 : 92;
+          eCtx.font = `800 ${fontSize}px "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif`;
+          eCtx.textAlign = 'center';
+          eCtx.textBaseline = 'middle';
+
+          const [ar, ag, ab] = runtime.accentRgb;
+          for (let layer = 14; layer >= 1; layer--) {
+            const t = 1 - layer / 14;
+            const shade = 0.24 + 0.34 * t;
+            eCtx.fillStyle = `rgba(${Math.round(ar * shade)},${Math.round(ag * shade)},${Math.round(ab * shade)},${(0.36 + 0.32 * t).toFixed(3)})`;
+            eCtx.fillText(text, cw * 0.5 - (swayX * layer) / 14, ch * 0.5 + layer * 1.18 - (swayY * layer) / 14);
+          }
+
+          const faceGrad = eCtx.createLinearGradient(0, ch * 0.20, 0, ch * 0.80);
+          faceGrad.addColorStop(0, '#ffffff');
+          faceGrad.addColorStop(0.36, runtime.emblemColor || runtime.accentHex);
+          faceGrad.addColorStop(1, accentTintRgba(0.92));
+          eCtx.fillStyle = faceGrad;
+          eCtx.fillText(text, cw * 0.5, ch * 0.5);
+          eCtx.strokeStyle = 'rgba(255,255,255,0.42)';
+          eCtx.lineWidth = 1.1;
+          eCtx.strokeText(text, cw * 0.5, ch * 0.5);
+        }
+      } else {
+        runtime.emblemCanvas.style.visibility = 'hidden';
       }
     }
   }
@@ -1303,12 +1401,16 @@
       const pop = document.createElement('span');
       pop.className = 'cd-pill-pop';
       const popHead = document.createElement('strong');
-      popHead.textContent = `${fmt(cl.count, 0)} ${runtime.entityUnit}`.trim();
-      const tierSummary = [];
-      if (runtime.levelLabels[1]) tierSummary.push(`${fmt(cl.midList.length, 0)} ${runtime.levelLabels[1]}`);
-      if (runtime.levelLabels[2] && cl.subTotal) tierSummary.push(`${fmt(cl.subTotal, 0)} ${runtime.levelLabels[2]}`);
+      popHead.textContent = cl.headline || `${fmt(cl.count, 0)} ${runtime.entityUnit}`.trim();
       pop.appendChild(popHead);
-      if (tierSummary.length) pop.append(document.createElement('br'), document.createTextNode(tierSummary.join(' · ')));
+      if (cl.detail) {
+        pop.append(document.createElement('br'), document.createTextNode(cl.detail));
+      } else {
+        const tierSummary = [];
+        if (runtime.levelLabels[1]) tierSummary.push(`${fmt(cl.midList.length, 0)} ${runtime.levelLabels[1]}`);
+        if (runtime.levelLabels[2] && cl.subTotal) tierSummary.push(`${fmt(cl.subTotal, 0)} ${runtime.levelLabels[2]}`);
+        if (tierSummary.length) pop.append(document.createElement('br'), document.createTextNode(tierSummary.join(' · ')));
+      }
 
       btn.append(dot, title, pop);
       btn.addEventListener('pointerenter', () => { runtime.pillHoverIdx = idx; refreshImmediate(); });
@@ -1391,19 +1493,61 @@
 
   function syncThemeAccent() {
     const stageEl = document.getElementById('cd-stage');
-    const cssAccent = stageEl && window.getComputedStyle
-      ? window.getComputedStyle(stageEl).getPropertyValue('--cd-accent').trim()
-      : '';
+    const style = stageEl && window.getComputedStyle ? window.getComputedStyle(stageEl) : null;
+    const cssAccent = style ? style.getPropertyValue('--cd-accent').trim() : '';
+    const cssEmblem = style ? style.getPropertyValue('--cd-emblem').trim() : '';
     const paletteHex = cssAccent || window.Animator?.PALETTE?.accent || '#2dd48f';
     runtime.accentHex = /^#[\da-f]{6}$/i.test(paletteHex) ? paletteHex : '#2dd48f';
     runtime.accentRgb = hexToRgbTuple(runtime.accentHex);
+    runtime.emblemColor = /^#[\da-f]{6}$/i.test(cssEmblem) ? cssEmblem : runtime.accentHex;
+    const cosmosCfg = window.DECK_DATA?.cosmos;
+    if (cosmosCfg?.emblemColor && /^#[\da-f]{6}$/i.test(cosmosCfg.emblemColor)) {
+      runtime.emblemColor = cosmosCfg.emblemColor;
+    }
+    runtime.emblemText = cosmosCfg?.emblem != null ? String(cosmosCfg.emblem).trim() : '';
+    if (runtime.clusters.length) {
+      runtime.clusters[0].color = runtime.accentHex;
+      if (runtime.clusters[0].pill) {
+        runtime.clusters[0].pill.style.setProperty('--c', runtime.accentHex);
+        const dot = runtime.clusters[0].pill.querySelector('.cd-pill-dot');
+        if (dot) {
+          dot.style.background = runtime.accentHex;
+          dot.style.boxShadow = `0 0 8px ${runtime.accentHex}`;
+        }
+      }
+    }
   }
 
-  function mount() {
+  let mountedHierarchyRef = null;
+
+  function resolveStageConfig() {
     const galaxyMeta = window.DECK_DATA?.galaxy;
-    const hierarchyTree = window.DECK_EXTRA?.hierarchy;
-    const cosmosHost = document.getElementById('cd-cosmos');
-    if (!galaxyMeta || !Array.isArray(hierarchyTree) || !cosmosHost) return;
+    const cosmosMeta = window.DECK_DATA?.cosmos;
+    const rawHierarchy = window.DECK_EXTRA?.hierarchy;
+    const hasHierarchy = Array.isArray(rawHierarchy) && rawHierarchy.length > 0;
+    if (!galaxyMeta && !cosmosMeta && !hasHierarchy) return null;
+    const tree = hasHierarchy ? rawHierarchy : (galaxyMeta ? [] : defaultStarterTree());
+    const labels = galaxyMeta && Array.isArray(galaxyMeta.labels)
+      ? galaxyMeta.labels.map(String)
+      : [cosmosMeta?.l1Label || '', cosmosMeta?.l2Label || '', cosmosMeta?.l3Label || ''].map(String);
+    const entityUnit = galaxyMeta
+      ? String(galaxyMeta.entityLabel ?? '')
+      : String(cosmosMeta?.leafLabel ?? '');
+    return {
+      galaxyMeta,
+      tree,
+      rawRef: rawHierarchy,
+      labels,
+      entityUnit,
+      unassigned: galaxyMeta ? positiveInt(galaxyMeta.unassigned) : 0,
+      brand: galaxyMeta?.brand || null
+    };
+  }
+
+  function mount(stageHost, pillContainer) {
+    const cosmosHost = stageHost || document.getElementById('cd-cosmos');
+    const cfg = resolveStageConfig();
+    if (!cfg || !cosmosHost) return;
 
     stopLoop();
     runtime.emblemController?.dispose?.();
@@ -1416,7 +1560,7 @@
       return cv;
     };
     runtime.hostEl = cosmosHost;
-    runtime.pillHost = document.getElementById('cd-node-pills');
+    runtime.pillHost = pillContainer || document.getElementById('cd-node-pills');
     runtime.backCanvas = makeCanvas('cd-cosmos-bg');
     runtime.emblemCanvas = makeCanvas('cd-cosmos-emblem');
     runtime.frontCanvas = makeCanvas('cd-cosmos-fg');
@@ -1425,8 +1569,9 @@
     runtime.backCtx = runtime.backCanvas.getContext('2d');
     runtime.frontCtx = runtime.frontCanvas.getContext('2d');
     runtime.pixelRatio = 0;
-    runtime.levelLabels = Array.isArray(galaxyMeta.labels) ? galaxyMeta.labels.map(String) : [];
-    runtime.entityUnit = String(galaxyMeta.entityLabel ?? '');
+    runtime.levelLabels = cfg.labels;
+    runtime.entityUnit = cfg.entityUnit;
+    mountedHierarchyRef = cfg.rawRef;
     syncThemeAccent();
 
     if (!runtime.veilLayers) {
@@ -1435,15 +1580,20 @@
       runtime.veilCtx = runtime.veilBuffer.getContext('2d');
     }
 
-    const brandSpec = galaxyMeta.brand
-      ? { ...galaxyMeta.brand, color: galaxyMeta.brand.color || runtime.accentHex }
+    const brandSpec = cfg.brand
+      ? { ...cfg.brand, color: cfg.brand.color || runtime.accentHex }
       : null;
     runtime.emblemController = brandSpec && window.GalaxyBrand
       ? window.GalaxyBrand.mount(runtime.emblemCanvas, brandSpec)
       : null;
-    if (!runtime.emblemController) runtime.emblemCanvas.dataset.galaxyBrandMode = 'none';
+    if (!runtime.emblemController) {
+      runtime.emblemCanvas.dataset.galaxyBrandMode = 'none';
+      runtime.emblemCtx = runtime.emblemText ? runtime.emblemCanvas.getContext('2d') : null;
+    } else {
+      runtime.emblemCtx = null;
+    }
 
-    assembleHierarchy(hierarchyTree, positiveInt(galaxyMeta.unassigned));
+    assembleHierarchy(cfg.tree, cfg.unassigned);
     buildCapsuleButtons();
     syncCanvasResolution();
     attachStageEvents();
@@ -1457,11 +1607,21 @@
     refreshImmediate();
   }
 
-  function setMode(nextMode, seedIdx = 0) {
+  function setMode(nextMode, optionsOrSeed = 0) {
     if (!Object.hasOwn(CAMERA_PRESETS, nextMode)) return;
+    if (!runtime.hostEl || window.DECK_EXTRA?.hierarchy !== mountedHierarchyRef) {
+      mount(runtime.hostEl, runtime.pillHost);
+    } else {
+      syncThemeAccent();
+    }
     const prevMode = runtime.sceneMode;
     runtime.sceneMode = nextMode;
-    runtime.driftSeed = Number.isFinite(seedIdx) ? seedIdx : 0;
+    const seedVal = typeof optionsOrSeed === 'object' && optionsOrSeed !== null
+      ? optionsOrSeed.seedIdx
+      : optionsOrSeed;
+    const skipTransition = typeof optionsOrSeed === 'object' && optionsOrSeed !== null
+      && Boolean(optionsOrSeed.instant || optionsOrSeed.skip);
+    runtime.driftSeed = Number.isFinite(seedVal) ? seedVal : 0;
     const preset = CAMERA_PRESETS[nextMode];
     if (!preset.pills) {
       runtime.focusedIdx = -1;
@@ -1471,7 +1631,12 @@
     runtime.hostEl.dataset.cosmosMode = nextMode;
     syncCanvasResolution();
     syncPillAria();
-    startCameraTransition(prevMode === nextMode ? 0.9 : 1.32);
+    if (skipTransition) {
+      runtime.cameraTween = null;
+      Object.assign(runtime.camera, computeCameraTarget());
+    } else {
+      startCameraTransition(prevMode === nextMode ? 0.9 : 1.32);
+    }
     refreshImmediate();
   }
 

@@ -28,10 +28,13 @@
       const heroBlock = el.querySelector(".cd-hero-block");
       const spot = el.querySelector(".cd-hero-spot");
 
+      const heroSelector = ".cd-hero-block .cd-kicker, .cd-hero-title, .cd-hero-sub, .cd-hero-kpis b, .cd-hero-kpis span, .cd-hero-key span";
+      const spotSelector = ".cd-hero-spot .cd-kicker, .cd-hero-spot h3, .cd-hero-spot p, .cd-hero-key span";
+
       return [
         function () {
           OrbitalStage.playBoot();
-          OrbitalStage.setProtectedZones([{ l: 96, t: 150, r: 900, b: 920 }]);
+          OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, heroSelector));
           reveal(el.querySelectorAll(".cd-hero-block > .cd-enter, .cd-hero-kpis > .cd-enter"), { delay: 600, stagger: 150 });
           el.querySelectorAll("[data-roll]").forEach(function (node, i) {
             rollNumber(node, Number(node.getAttribute("data-roll")), {
@@ -50,12 +53,14 @@
             spot.querySelector("h3").textContent = "US East Enterprise";
             spot.querySelector("p").textContent = "Anchors 680 enterprise accounts and $24.6M in ending ARR with a 118% Net Dollar Retention rate and an 11-month CAC payback period.";
             reveal(spot);
+            OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, spotSelector));
           });
         },
         function () {
           OrbitalStage.focusNode(-1);
           conceal(spot);
           heroBlock.classList.remove("is-pushed");
+          OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, heroSelector));
         },
       ];
     },

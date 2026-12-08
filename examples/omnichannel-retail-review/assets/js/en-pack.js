@@ -142,62 +142,165 @@
         name: "East Flagship Zone",
         weight: 210,
         headline: "210 Stores · $1.64B Net Revenue",
-        detail: "3 Regions · 1.04× Same-Store · 19.6% Net Margin",
+        detail: "3 Regions · 9 Metro Clusters · 19.6% Net Margin",
         children: [
-          { name: "East Metro Core", weight: 95 },
-          { name: "Zhejiang Lifestyle", weight: 72 },
-          { name: "Anhui Growth Zone", weight: 43 }
+          {
+            name: "East Metro Core",
+            weight: 95,
+            children: [
+              { name: "Lujiazui Flagships", weight: 38 },
+              { name: "Suzhou-Wuxi Plazas", weight: 32 },
+              { name: "Nanjing Central Mall", weight: 25 }
+            ]
+          },
+          {
+            name: "Zhejiang Lifestyle",
+            weight: 72,
+            children: [
+              { name: "Hangzhou Bay Pods", weight: 31 },
+              { name: "Ningbo Harbor Stores", weight: 23 },
+              { name: "Coastal Boutiques", weight: 18 }
+            ]
+          },
+          {
+            name: "Anhui Growth Zone",
+            weight: 43,
+            children: [
+              { name: "Hefei Civic Hubs", weight: 24 },
+              { name: "Nanchang Riverfront", weight: 19 }
+            ]
+          }
         ]
       },
       {
         name: "South Instant Retail",
         weight: 155,
         headline: "155 Stores/Pods · $1.12B Net Revenue",
-        detail: "2 Regions · 1.01× Same-Store · 17.4% Net Margin",
+        detail: "2 Regions · 5 Dark-Store Grids · 17.4% Net Margin",
         children: [
-          { name: "Bay Area Cluster", weight: 108 },
-          { name: "Coastal South Zone", weight: 47 }
+          {
+            name: "Bay Area Cluster",
+            weight: 108,
+            children: [
+              { name: "Shenzhen Tech Pods", weight: 44 },
+              { name: "Guangzhou CBD Stores", weight: 38 },
+              { name: "Foshan-Dongguan Hubs", weight: 26 }
+            ]
+          },
+          {
+            name: "Coastal South Zone",
+            weight: 47,
+            children: [
+              { name: "Xiamen Harbor Grid", weight: 28 },
+              { name: "Hainan Duty-Free Pods", weight: 19 }
+            ]
+          }
         ]
       },
       {
         name: "Direct Digital Mall",
         weight: 95,
         headline: "App + Mini-App · $0.86B Net Revenue",
-        detail: "3 Digital Pods · 76% Black-Card Renewal",
+        detail: "3 Digital Pods · 7 Cloud Hubs · 76% VIP Renewal",
         children: [
-          { name: "Black-Card VIP Hub", weight: 42 },
-          { name: "Next-Day Cloud Mart", weight: 33 },
-          { name: "Private CRM Advisors", weight: 20 }
+          {
+            name: "Black-Card VIP Hub",
+            weight: 42,
+            children: [
+              { name: "Auto-Refill Concierge", weight: 18 },
+              { name: "Premier Family Desk", weight: 14 },
+              { name: "Rewards & Perks Pool", weight: 10 }
+            ]
+          },
+          {
+            name: "Next-Day Cloud Mart",
+            weight: 33,
+            children: [
+              { name: "East Fulfillment Depot", weight: 19 },
+              { name: "South Cold-Chain Depot", weight: 14 }
+            ]
+          },
+          {
+            name: "Private CRM Advisors",
+            weight: 20,
+            children: [
+              { name: "Neighborhood Group-Buy", weight: 12 },
+              { name: "Evening Fresh Flash", weight: 8 }
+            ]
+          }
         ]
       },
       {
         name: "North Warehouse Club",
         weight: 98,
         headline: "98 Stores · $0.58B Net Revenue",
-        detail: "2 Regions · 0.89× Same-Store · Slow P90 SLA",
+        detail: "2 Regions · 5 Club Grids · Slow P90 SLA",
         children: [
-          { name: "North Capital Metro", weight: 62 },
-          { name: "Peninsula Club Zone", weight: 36 }
+          {
+            name: "North Capital Metro",
+            weight: 62,
+            children: [
+              { name: "Chaoyang Club Stores", weight: 26 },
+              { name: "Haidian Campus Pods", weight: 20 },
+              { name: "Tianjin Port Clubs", weight: 16 }
+            ]
+          },
+          {
+            name: "Peninsula Club Zone",
+            weight: 36,
+            children: [
+              { name: "Qingdao Bay Flagships", weight: 20 },
+              { name: "Jinan Central Stores", weight: 16 }
+            ]
+          }
         ]
       },
       {
         name: "Southwest Lifestyle",
         weight: 82,
         headline: "82 Stores · $0.41B Net Revenue",
-        detail: "2 Regions · Fast Expansion, Heavy Subsidies",
+        detail: "2 Regions · 4 Metro Hubs · Heavy Promo Burn",
         children: [
-          { name: "Southwest Core", weight: 58 },
-          { name: "Highland Expansion", weight: 24 }
+          {
+            name: "Southwest Core",
+            weight: 58,
+            children: [
+              { name: "Chengdu Hi-Tech Plazas", weight: 32 },
+              { name: "Chongqing Riverside", weight: 26 }
+            ]
+          },
+          {
+            name: "Highland Expansion",
+            weight: 24,
+            children: [
+              { name: "Kunming Lake Stores", weight: 14 },
+              { name: "Guiyang Metro Pods", weight: 10 }
+            ]
+          }
         ]
       },
       {
         name: "Private Label & Global",
         weight: 40,
         headline: "40 Boutiques · $0.21B Net Revenue",
-        detail: "2 Divisions · 34.2% Private-Label Margin",
+        detail: "2 Divisions · 4 Craft Lines · 34.2% Gross Margin",
         children: [
-          { name: "Stellar Fresh Kitchen", weight: 26 },
-          { name: "Cross-Border Select", weight: 14 }
+          {
+            name: "Stellar Fresh Kitchen",
+            weight: 26,
+            children: [
+              { name: "Artisan Bakery Kitchen", weight: 15 },
+              { name: "Organic Ready-to-Eat", weight: 11 }
+            ]
+          },
+          {
+            name: "Cross-Border Select",
+            weight: 14,
+            children: [
+              { name: "Bonded Direct-Mail Hub", weight: 8 },
+              { name: "Port Tasting Counters", weight: 6 }
+            ]
+          }
         ]
       }
     ],
@@ -377,13 +480,21 @@
         '<div class="cd-hero-spot cd-enter cd-from-left"><div class="cd-kicker">UNIT SPOTLIGHT</div><h3></h3><p></p></div>' +
         '<div class="cd-hero-key cd-enter"><span>Clusters = Business Units <b class="cd-num">' + c.l1 + '</b></span><span>Nodes = Regional Zones <b class="cd-num">' + c.l2 + "</b></span><span>Click top-right dots to switch all 5 built-in dark themes · Click orbital clusters to zoom</span></div>";
       var hero = el.querySelector(".cd-hero-block"), spot = el.querySelector(".cd-hero-spot");
+      var heroSelector = ".cd-hero-block .cd-kicker, .cd-hero-title, .cd-hero-sub, .cd-hero-kpis b, .cd-hero-kpis span, .cd-hero-key span";
+      var spotSelector = ".cd-hero-spot .cd-kicker, .cd-hero-spot h3, .cd-hero-spot p, .cd-hero-key span";
       function zoomCluster(name, desc) {
         OrbitalStage.focusNode(name); hero.classList.add("is-pushed"); conceal(spot);
-        after(380, function () { spot.querySelector("h3").textContent = name; spot.querySelector("p").textContent = desc; reveal(spot); });
+        after(380, function () {
+          spot.querySelector("h3").textContent = name;
+          spot.querySelector("p").textContent = desc;
+          reveal(spot);
+          OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, spotSelector));
+        });
       }
       return [
         function () {
           OrbitalStage.playBoot();
+          OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, heroSelector));
           reveal(el.querySelectorAll(".cd-hero-block > .cd-enter, .cd-hero-kpis > .cd-enter"), { delay: 650, stagger: 150 });
           el.querySelectorAll("[data-v]").forEach(function (n, idx) {
             rollNumber(n, Number(n.getAttribute("data-v")), { decimals: Number(n.getAttribute("data-d")), prefix: n.getAttribute("data-p") || "", suffix: n.getAttribute("data-s") || "", delay: 850 + idx * 180 });
@@ -392,7 +503,12 @@
         },
         function () { zoomCluster("East Flagship Zone", "210 direct stores deliver $1.64B audited net revenue with 1.04× positive same-store growth and 19.6% net margin."); },
         function () { zoomCluster("Direct Digital Mall", "App & Mini-App generate $0.86B net revenue with 76% Black-Card VIP renewal, offsetting public livestream return drag."); },
-        function () { OrbitalStage.focusNode(-1); conceal(spot); hero.classList.remove("is-pushed"); }
+        function () {
+          OrbitalStage.focusNode(-1);
+          conceal(spot);
+          hero.classList.remove("is-pushed");
+          OrbitalStage.setProtectedZones(SlideComposer.measureTextRanges(el, heroSelector));
+        }
       ];
     }
   });

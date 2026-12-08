@@ -77,7 +77,7 @@ def main() -> int:
     shutil.copyfile(res_dir / "cinema-stage.css", out_dir / "assets/css/stage.css")
     (out_dir / "assets/css/custom.css").write_text("/* Project-specific layout overrides */\n", encoding="utf-8")
     shutil.copyfile(res_dir / "plot-kit.js", out_dir / "assets/js/plots.js")
-    shutil.copyfile(res_dir / "orbital-stage.js", out_dir / "assets/js/cosmos.js")
+    shutil.copyfile(res_dir / "data-galaxy.js", out_dir / "assets/js/cosmos.js")
 
     core_code, composer_code, player_code = split_runtime((res_dir / "runtime-engine.js").read_text(encoding="utf-8"))
     (out_dir / "assets/js/core.js").write_text(core_code, encoding="utf-8")

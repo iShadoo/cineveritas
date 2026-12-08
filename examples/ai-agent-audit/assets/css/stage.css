@@ -839,6 +839,34 @@ html[lang="en"] .cd-hero-title small { white-space: nowrap; }
   font-weight: 650;
 }
 
+#cd-node-pills .cd-pill.cd-galaxy-pill {
+  min-height: 30px;
+  max-height: 32px;
+  padding: 0 13px 0 10px;
+  border: 1px solid rgba(234, 240, 244, .18);
+  background: rgba(5, 7, 10, .84);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .34);
+  color: var(--cd-ink, #eef3fa);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  gap: 8px;
+}
+#cd-node-pills .cd-pill.cd-galaxy-pill:is(.is-hot, .is-selected, :hover, :focus-visible) {
+  border-color: rgba(var(--cd-accent-rgb, 45, 212, 143), .82);
+  background: rgba(5, 7, 10, .95);
+  box-shadow: 0 0 18px rgba(var(--cd-accent-rgb, 45, 212, 143), .20);
+}
+#cd-node-pills .cd-pill-pop > strong {
+  display: block;
+  color: var(--cd-ink, #eef3fa);
+  font-weight: 650;
+}
+#cd-cosmos:not([data-galaxy-focus=""]) ~ #cd-node-pills .cd-galaxy-pill .cd-pill-pop {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
 #cd-stage :is(.cd-pill, .cd-seg, .cd-tick, #cd-btn-prev, #cd-btn-next, #cd-gate-start, .cd-launch-manual):focus-visible {
   outline: max(2px, calc(1.5px / var(--cd-scale, 1))) solid var(--cd-accent, #2dd48f);
   outline-offset: 3px;
