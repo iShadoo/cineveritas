@@ -4,7 +4,7 @@
   "titleZh": "战略立项与技术/商业方案比选备忘录",
   "archetype": "decision-appraisal-memo",
   "summary": "Investment committee and architecture review board memo: empirical bottleneck diagnosis, status-quo cost of inaction, A/B/C option trade-off matrix (TCO, ROI, risk, timeline), and stage-gated execution plan.",
-  "recommendedStyle": "consulting",
+  "recommendedStyle": "cinematic",
   "surfaces": ["dark", "paper"],
   "slideRange": [6, 14],
   "requiredBlocks": ["options", ["bar", "dumbbell", "waterfall", "line", "quadrant"], "roadmap"],

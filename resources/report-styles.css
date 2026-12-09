@@ -57,10 +57,36 @@
 
 #cd-stage[data-style]:where(:not([data-style="cinematic"])) .cv-plan-slide .cd-footnote {
   inset-inline: var(--report-margin) 455px;
-  bottom: 24px;
+  bottom: 64px;
   max-width: none;
   color: var(--cd-muted);
   font-size: 16px;
+}
+
+/* Preserve readable contrast for spotlight badges and dimmed siblings in light report profiles. */
+#cd-stage[data-style]:is([data-style="board"], [data-style="consulting"], [data-style="benchmark"], [data-style="data-story"]) [data-spot-label]::after {
+  color: #ffffff !important;
+}
+#cd-stage[data-style]:is([data-style="board"], [data-style="consulting"], [data-style="benchmark"], [data-style="data-story"]) .has-sub-spotlight [data-spot-item] {
+  opacity: 0.52;
+}
+
+/* Respect explicit dark bookend covers/closings even when a light report profile is active. */
+#cd-stage[data-style]:where(:not([data-style="cinematic"])) .cv-plan-slide[data-surface="dark"] {
+  --cd-bg: #070d17;
+  --cd-ink: #edf2f7;
+  --cd-sub: #cbd5e1;
+  --cd-muted: #94a3b8;
+  --cd-accent: #2dd48f;
+  --report-panel: rgba(15, 23, 42, 0.78);
+  --report-inset: rgba(30, 41, 59, 0.84);
+  --report-rule: rgba(148, 163, 184, 0.28);
+  --cd-border: rgba(148, 163, 184, 0.28);
+  background: radial-gradient(circle at 82% 16%, rgba(var(--cd-accent-rgb), 0.18) 0%, #070d17 68%) !important;
+  color: var(--cd-ink);
+}
+#cd-stage[data-style]:where(:not([data-style="cinematic"])) .cv-plan-slide[data-surface="dark"] [data-spot-label]::after {
+  color: #06140c !important;
 }
 
 #cd-stage[data-style]:where(:not([data-style="cinematic"])) .cv-plan-panel {
