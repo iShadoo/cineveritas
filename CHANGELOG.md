@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-10
+
+### Added
+- **Anti-Degradation Compile & Audit Quality Gates** (`scripts/deck_playbooks.py`, `scripts/audit_deck.py`):
+  - Enforces a visual density floor on full decks (≥6 slides must include ≥2 distinct chart primitives across ≥35% of body slides) to prevent wall-of-text card/table degeneration.
+  - Enforces an executive cover centerpiece rule (forbids raw `table` as the sole cover block).
+  - Enforces multi-step pacing (`>=1.5` average steps/slide) for progressive reveals and panel spotlighting.
+  - Detects and blocks unauthorized post-build DOM tampering in `index.html` (e.g., auto-clicking `.cd-launch-manual` or injecting `.brief-note`).
+- **Unstructured / PDF / Annual Review Ingestion Protocol** in `SKILL.md` so prose reports are normalized into structured CSV/JSON evidence tables before compilation.
+- Minimal zero-dependency `Dockerfile` and `.dockerignore` for Glama MCP introspection, plus Glama MCP Directory & Inspector links in `README.md` / `README.zh-CN.md`.
+- 5 new regression tests (`tests/test_anti_degradation_gates.py`, 42 unit tests total).
+
+### Fixed
+- `resources/report-styles.css`: preserved explicit `surface: "dark"` bookend covers/closings inside light report styles, fixed spotlight badge text contrast (`#ffffff`) and dimmed sibling readability (`opacity: 0.52`), and raised `.cd-footnote` clearance (`bottom: 64px`) so footnotes never collide with the bottom timeline bar.
+- `playbooks/strategy-option-memo/manifest.json`: upgraded `recommendedStyle` to `"cinematic"` and required true chart primitives instead of plain `table` blocks.
+
 ## [3.0.0] - Beta
 
 ### Added
