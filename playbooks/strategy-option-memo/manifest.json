@@ -7,7 +7,7 @@
   "recommendedStyle": "consulting",
   "surfaces": ["dark", "paper"],
   "slideRange": [6, 14],
-  "requiredBlocks": ["options", ["table", "bar", "dumbbell"], "roadmap"],
+  "requiredBlocks": ["options", ["bar", "dumbbell", "waterfall", "line", "quadrant"], "roadmap"],
   "recommendedOperators": ["where", "share", "percentile", "ratio"],
   "requireComparisonCheck": true,
   "beats": [

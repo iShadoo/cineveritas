@@ -125,6 +125,52 @@ def validate_plan_against_playbook(plan: dict, compiled_slides: list[dict], play
         has_check = any(bool(slide.get("checks")) for slide in plan.get("slides", []))
         _require(has_check, f"Playbook {playbook_id!r} requires at least one slide with explicit comparison checks")
 
+    if not allow_compact and count >= 6:
+        chart_blocks = {
+            "bar", "line", "waterfall", "rank", "ring", "dumbbell",
+            "particles", "quadrant", "stat-contrast", "galaxy", "bridge",
+        }
+        for slide in compiled_slides:
+            if slide.get("kind") == "cover":
+                cover_types = [
+                    b.get("type") for b in slide.get("blocks", []) if isinstance(b, dict)
+                ]
+                _require(
+                    cover_types != ["table"],
+                    f"Cover slide {slide['id']!r} must not use a raw 'table' as its sole centerpiece; "
+                    f"use 'kpi', 'galaxy', 'stat-contrast', or concise positioning 'cards'",
+                )
+
+        body_slides = [
+            s for s in compiled_slides
+            if s.get("kind") not in {"cover", "chapter", "closing"}
+        ]
+        used_chart_types = {
+            b.get("type")
+            for s in compiled_slides
+            for b in s.get("blocks", [])
+            if isinstance(b, dict) and b.get("type") in chart_blocks
+        }
+        chart_body_count = sum(
+            1 for s in body_slides
+            if any(isinstance(b, dict) and b.get("type") in chart_blocks for b in s.get("blocks", []))
+        )
+        min_chart_slides = max(2, int((len(body_slides) * 0.35) + 0.9999))
+        _require(
+            len(used_chart_types) >= 2 and chart_body_count >= min_chart_slides,
+            f"Playbook {playbook_id!r} anti-wall-of-text gate failed: found {len(used_chart_types)} chart type(s) "
+            f"across {chart_body_count}/{len(body_slides)} body slides (need >=2 distinct chart types and "
+            f">={min_chart_slides} chart-backed body slides; do not degenerate into text-only cards/tables)",
+        )
+
+        total_steps = sum(max(1, len(s.get("steps", []))) for s in compiled_slides)
+        avg_steps = total_steps / max(1, count)
+        _require(
+            avg_steps >= 1.5,
+            f"Playbook {playbook_id!r} pacing gate failed: average {avg_steps:.2f} steps/slide "
+            f"({total_steps} steps across {count} slides; need >=1.5 steps/slide with progressive reveals/spotlight)",
+        )
+
     return {
         "id": pack["id"],
         "title": pack["title"],

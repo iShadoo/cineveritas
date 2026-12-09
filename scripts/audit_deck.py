@@ -44,10 +44,16 @@ def verify_offline_safety(deck_root: Path, js_dir: Path, issues: list[str]) -> b
     if not entry.is_file():
         issues.append(f"Missing index.html at {entry}")
     else:
+        entry_html = entry.read_text(encoding="utf-8")
         assets = EntryAssets()
-        assets.feed(entry.read_text(encoding="utf-8"))
+        assets.feed(entry_html)
         if assets.module:
             issues.append("index.html contains type='module', violating file:// zero-CORS portability")
+        if re.search(r"\.cd-launch-manual\b[\s\S]{0,160}\.click\s*\(", entry_html) or "brief-note" in entry_html:
+            issues.append(
+                "index.html contains unauthorized post-build DOM tampering "
+                "(e.g., auto-clicking launch gate or injecting .brief-note); deliver authentic compiled output"
+            )
         scripts = []
         for tag, target in assets.references:
             if not target:
