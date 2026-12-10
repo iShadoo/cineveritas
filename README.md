@@ -31,9 +31,29 @@
 
 ---
 
+## 30-Second Quickstart (TL;DR)
+
+```bash
+# 1. Install globally for Claude Code, Codex, Cursor, Antigravity & more
+npx skills add iShadoo/cineveritas -g
+```
+
+2. Drop your `.csv` / `.tsv` / `.json` / `.md` (or annual review PDF) into a folder and tell your AI agent:
+   > *"Use `cineveritas` to compile `./data.csv` into an offline executive briefing in `./output-deck`, recompute every number from source, and run the quality audit."*
+3. **Double-click `./output-deck/index.html`** in any browser—zero server, zero internet, zero CORS errors.
+
+---
+
 ## Why CineVeritas?
 
 Most AI-generated slide decks fall into two traps: **bland bullet-point slides dressed up with vanity totals** (which collapse the moment an executive asks for row-level proof), or **fragile React/Vite web apps** that fail with CORS errors the moment someone double-clicks `index.html` offline.
+
+| Capability | **CineVeritas (真影)** | Cloud AI Slides (Gamma, etc.) | Dev Slides (Slidev / Marp) | Raw LLM-Written HTML |
+| :--- | :---: | :---: | :---: | :---: |
+| **True `file://` Double-Click Offline** (Zero Server / Zero CDN) | ✅ Native | ❌ Cloud-locked | ⚠️ Build step / server | ⚠️ Often breaks CORS |
+| **Deterministic Source Metric Recomputation** (Zero Math Hallucination) | ✅ Python stdlib + `evidence.json` | ❌ LLM mental math | ❌ Manual | ❌ LLM mental math |
+| **Live Row-Level Drill-Down & `.CSV` Export Ledger** | ✅ Built-in + Column Whitelist | ❌ Static slides | ❌ Manual code | ❌ Rare / fragile |
+| **Zero-Dependency Runtime (Skill + CLI + MCP)** | ✅ Python 3.10+ stdlib only | ❌ SaaS | ❌ Node.js + npm tree | ⚠️ Ad-hoc |
 
 Inspired by *Cinéma Vérité* (documentary realism), **CineVeritas** pairs an **AI narrative director (`SKILL.md` + `playbooks/`)** with a **zero-dependency deterministic Python compiler (`cineveritas` CLI)**:
 
@@ -73,7 +93,7 @@ CineVeritas ships with **6 horizontal Playbook Packs (`playbooks/`) × 6 present
 | **Budget Variance & Unit Economics Review**<br/>*(Board / CFO P&L accountability)* | `fpa-variance-bridge` | **Warm Serif Board Briefing (`board`)**: Budget-vs-actual Price-Volume-Mix (PVM) waterfall bridge + unit economics threshold + loss-making tail triage | *"Use `fpa-variance-bridge` to decompose Q4 budget vs. actual gross margin"* |
 | **Product Growth, Funnel & Retention Review**<br/>*(SaaS NDR, commerce repeat purchase)* | `cohort-growth-loop` | **Cinematic or Editorial Story (`cinematic` / `data-story`)**: North-Star decomposition + activation-to-paid funnel + fixed-cohort retention curves + experiment lift | *"Use `cohort-growth-loop` to review our last 6 monthly acquisition cohorts"* |
 | **Blameless Incident & Risk Postmortem**<br/>*(SRE reliability, fraud/security breach)* | `incident-risk-postmortem` | **High-Density Slate Workbench (`operations`)**: Blast-radius KPIs + minute-by-minute detection-to-mitigation timeline + Swiss-cheese defense bridge + owned P0/P1 remediations | *"Use `incident-risk-postmortem` to compile our payment gateway outage review"* |
-| **Strategic Investment & Option Appraisal**<br/>*(CapEx committee, build-vs-buy ARB)* | `strategy-option-memo` | **Cobalt-Framed Consulting Memo (`consulting`)**: Empirical bottleneck proof + status-quo cost of inaction + A/B/C option TCO/ROI trade-off matrix + gated roadmap | *"Use `strategy-option-memo` to compare Option A/B/C for our cloud migration"* |
+| **Strategic Investment & Option Appraisal**<br/>*(CapEx committee, build-vs-buy ARB)* | `strategy-option-memo` | **Dark Bookends + Editorial Paper (`cinematic`)**: Empirical bottleneck proof + status-quo cost of inaction + A/B/C option TCO/ROI trade-off matrix + gated roadmap | *"Use `strategy-option-memo` to compare Option A/B/C for our cloud migration"* |
 
 > 💡 See **[Domain Adapters (`playbooks/DOMAIN_ADAPTERS.md`)](./playbooks/DOMAIN_ADAPTERS.md)** for vertical metric hygiene & axis pairings across Engineering Effectiveness, Retail Store Fleet, B2B SaaS, FinTech Risk/Clearing, and Supply Chain.
 
@@ -289,10 +309,14 @@ Click any preview below to launch the live interactive stage in your browser via
 
 ## Repository Structure
 
+<details>
+<summary><b>Click to expand full repository directory layout</b></summary>
+
 ```text
 cineveritas/
-├── SKILL.md                                # Agent skill router, playbook matrix & 6 anti-vanity rules
-├── pyproject.toml                          # Zero-dependency Python package (`cineveritas` CLI entrypoint)
+├── SKILL.md                                # Agent skill router, playbook matrix & anti-degradation red lines
+├── pyproject.toml                          # Zero-dependency Python package (`cineveritas` CLI + `cineveritas-mcp`)
+├── Dockerfile                              # Minimal zero-dependency MCP container for Glama introspection
 ├── index.html                              # Bilingual showcase hub (GitHub Pages ready)
 ├── README.md                               # English documentation
 ├── README.zh-CN.md                         # Simplified Chinese documentation
@@ -312,19 +336,21 @@ cineveritas/
 │   ├── build_deck.py                       # Declarative deck-plan.json compiler & cross-slide link verifier
 │   ├── deck_evidence.py                    # Pure-stdlib tabular profiler & second-order metric engine
 │   ├── deck_governance.py                  # 2×2 quadrant, bridge, options & whitelisted ledger compiler
-│   ├── deck_playbooks.py                   # Playbook registry, contract validator & pack scaffolder
+│   ├── deck_playbooks.py                   # Playbook registry, anti-degradation contract validator & scaffolder
 │   ├── deck_galaxy.py                      # Verifiable 3D hierarchy galaxy compiler
 │   ├── deck_styles.py                      # 6 presentation style profiles & audience auto-router
 │   ├── init_deck.py                        # Hand-authored standalone deck scaffolder
 │   ├── build_timeline.py                   # Clause-level subtitle & audio timing compiler
 │   ├── render_voice.py                     # Multi-backend voice synthesizer & inline voice-pack bundler
-│   ├── audit_deck.py                       # Zero-CORS, syntax, license & timeline parity verifier
+│   ├── audit_deck.py                       # Zero-CORS, syntax, anti-tamper, license & timeline parity verifier
 │   └── stage_pages.py                      # Allowlisted GitHub Pages bundle builder
 ├── resources/                              # Self-contained 1920×1080 offline stage (CSS, PlotKit, 3D Galaxy)
 ├── references/                             # Complete deck-plan.json schema, component catalog & style docs
-├── tests/                                  # 32 unit tests + headless Chrome zero-network playback gates
+├── tests/                                  # 42 unit tests + headless Chrome zero-network playback gates
 └── examples/                               # Fully synthetic benchmarks (quadrant-governance, galaxy-logistics, etc.)
 ```
+
+</details>
 
 ---
 

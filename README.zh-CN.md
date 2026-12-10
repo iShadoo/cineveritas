@@ -31,9 +31,29 @@
 
 ---
 
+## 30 秒极速上手（TL;DR）
+
+```bash
+# 1. 全局一键安装（支持 Claude Code / Codex / Cursor / Antigravity 等）
+npx skills add iShadoo/cineveritas -g
+```
+
+2. 把 `.csv` / `.tsv` / `.json` / `.md`（或年度述职 PDF）放进目录，发给你的 AI 助手一句话：
+   > *“请使用 `cineveritas` 技能，读取 `./data.csv` 编译一份离线高管决策汇报到 `./output-deck`，所有数字从源表确定性复算并跑完质检。”*
+3. **直接双击 `./output-deck/index.html`** 即可全屏离线演播——零服务器、零外网、零 CORS 报错。
+
+---
+
 ## 为什么需要「真影 CineVeritas」？
 
 大多数 AI 生成的汇报材料容易陷入两个极端：要么是**堆砌虚荣总数的静态文字 PPT**（一被追问口径与明细就露怯），要么是**依赖 Node/Vite 本地服务的重前端工程**（打包发给老板双击 `index.html` 直接跨域白屏）。
+
+| 核心能力 | **CineVeritas（真影）** | 云端 AI PPT（Gamma 等） | 开发者幻灯片（Slidev / Marp） | 让 LLM 直接手写 HTML |
+| :--- | :---: | :---: | :---: | :---: |
+| **真 `file://` 双击离线直开**（零服务器/零外网） | ✅ 原生门禁保障 | ❌ 强依赖云端 | ⚠️ 需 Node 构建/起服 | ⚠️ 极易跨域白屏 |
+| **源表确定性复算**（零 AI 算术幻觉） | ✅ Python 标准库 + 证据账本 | ❌ 大模型心算 | ❌ 纯手工 | ❌ 大模型心算 |
+| **会中跨页下钻查账 & 导出 `.CSV`** | ✅ 内置 + 字段白名单脱敏 | ❌ 静态展示 | ❌ 需手写业务代码 | ❌ 极少且易崩 |
+| **零第三方依赖（Skill + CLI + MCP 三栖）** | ✅ 仅需 Python 3.10+ 标准库 | ❌ 闭源 SaaS | ❌ 庞大 npm 依赖树 | ⚠️ 不可复用 |
 
 **CineVeritas（真影）** 采用 **「AI 负责叙事洞察 + 确定性编译器负责重算与渲染」** 的双栖架构：
 
@@ -73,7 +93,7 @@
 | **季度预算偏差与经营损益复盘**<br/>*(向董事会/CFO 解释钱赚在哪亏在哪)* | `fpa-variance-bridge` | **董事会暖米色衬线纸感风（`board`）**：预算 vs 实际 PVM 量价结构归因瀑布桥 + 单元经济盈亏线 + 尾部亏损止损清单 | *“用 `fpa-variance-bridge` 董事会财报风格拆解 Q4 预算与实际毛利偏差”* |
 | **产品增长漏斗与客户留存复盘**<br/>*(SaaS 续费、电商复购、买量转化)* | `cohort-growth-loop` | **电影级或数据故事风（`cinematic` / `data-story`）**：北极星指标拆解 + 激活变现粒子漏斗 + 固定同期群留存折线 + A/B 实验增益 | *“用 `cohort-growth-loop` 增长留存母版分析近 6 个月新客激活与留存队列”* |
 | **线上重大故障 / 风控安全攻防复盘**<br/>*(高信任度无指责复盘与整改追责)* | `incident-risk-postmortem` | **深青灰高密度作战台风（`operations`）**：爆炸半径 KPI + 分钟级检测止血时间线 + 瑞士奶酪防线击穿桥 + P0/P1 整改责任表 | *“用 `incident-risk-postmortem` 作战复盘风格整理这次支付网关超时故障记录”* |
-| **新业务立项 / 技术架构方案比选**<br/>*(向投委会或架构委员会申请资源拍板)* | `strategy-option-memo` | **钴蓝白底咨询提案风（`consulting`）**：现状瓶颈实证 + 不作为代价推演 + A/B/C 方案 TCO/ROI 权衡矩阵 + 阶段里程碑路线图 | *“用 `strategy-option-memo` 咨询比选母版生成自建与采购三套方案的立项汇报”* |
+| **新业务立项 / 技术架构方案比选**<br/>*(向投委会或架构委员会申请资源拍板)* | `strategy-option-memo` | **深色首尾 + 暖白纸感正文（`cinematic`）**：现状瓶颈实证 + 不作为代价推演 + A/B/C 方案 TCO/ROI 权衡矩阵 + 阶段里程碑路线图 | *“用 `strategy-option-memo` 咨询比选母版生成自建与采购三套方案的立项汇报”* |
 
 > 💡 另有纵向 **[行业口径适配器指南 (`playbooks/DOMAIN_ADAPTERS.md`)](./playbooks/DOMAIN_ADAPTERS.md)**，预置研发效能、连锁零售、B2B SaaS、金融风控清算、供应链能源五大行业的脱水口径与横纵轴搭配词典。
 
@@ -289,10 +309,14 @@ cineveritas create-playbook hospital-drg-audit --title "医院科室 DRG 绩效�
 
 ## 仓库目录速览
 
+<details>
+<summary><b>点击展开完整仓库目录结构</b></summary>
+
 ```text
 cineveritas/
-├── SKILL.md                         # AI Agent 技能主入口、母版路由表与 6 条反虚荣铁律
-├── pyproject.toml                   # 零依赖 Python 包定义（注册 `cineveritas` CLI）
+├── SKILL.md                         # AI Agent 技能主入口、母版路由表与反退化红线
+├── pyproject.toml                   # 零依赖 Python 包定义（注册 `cineveritas` 与 `cineveritas-mcp`）
+├── Dockerfile                       # 极简零依赖 MCP 容器（供 Glama 自动评测使用）
 ├── playbooks/                       # 模块化母版剧本库（分析角度 lens.md + 叙事节拍 arc.md + 契约 manifest.json）
 │   ├── panoramic-searchlight/       #   01. 暗色电影级全景探照灯审计母版
 │   ├── quadrant-governance/         #   02. 浅底咨询四象限治理诊断书 + 现场交互查账台母版
@@ -307,14 +331,16 @@ cineveritas/
 │   ├── build_deck.py                #   声明式 deck-plan.json 编译器与跨页引用校验器
 │   ├── deck_evidence.py             #   确定性表格统计与二阶派生算子引擎
 │   ├── deck_governance.py           #   2×2 四象限散点、架构桥、阶梯选项与白名单查账台编译器
-│   ├── deck_playbooks.py            #   Playbook 注册表、契约校验器与新剧本脚手架生成器
+│   ├── deck_playbooks.py            #   Playbook 注册表、反退化契约校验器与新剧本脚手架生成器
 │   ├── render_voice.py              #   多后端离线配音合成与合一内嵌 voice-pack 打包器
-│   └── audit_deck.py                #   零外网请求、零 CORS、许可证与时间轴一致性门禁
+│   └── audit_deck.py                #   零外网请求、零 CORS、防魔改、许可证与时间轴一致性门禁
 ├── resources/                       # 1920×1080 离线舞台运行时（CSS 主题/深浅纸感 + SVG/Canvas/3D 星系）
 ├── references/                      # 完整的 deck-plan.json 协议规范、组件目录与叙事手册
 ├── examples/                        # 官方合成数据集与双旗舰案例（含 quadrant-governance、galaxy-logistics 等）
-└── tests/                           # 32 项单元测试与 Headless Chrome 零网络交互回放门禁
+└── tests/                           # 42 项单元测试与 Headless Chrome 零网络交互回放门禁
 ```
+
+</details>
 
 ---
 
